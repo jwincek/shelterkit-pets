@@ -77,6 +77,11 @@ register_activation_hook(
 		// first page load, when its pets would make it look like an upgrade.
 		if ( petsync_is_new_install() ) {
 			update_option( 'petsync_db_version', PETSYNC_DB_VERSION, true );
+			// The pet permissions and the Pet Staff role, which migration 13 gives
+			// an upgrading site. Only here, not on every activation: a site that
+			// took a pet permission away from a role would get it back each time
+			// the plugin was deactivated and activated again.
+			\Petsync\Core\Capabilities::install();
 		}
 
 		// Flush rewrite rules so /pets/ and taxonomy archives work immediately.
@@ -122,6 +127,9 @@ function petsync_init(): void {
 
 	// Which statuses the site shows, and why a synced pet is a draft.
 	\Petsync\Core\Pet_Visibility::init();
+
+	// Pet Staff into wp-admin on a WooCommerce site.
+	\Petsync\Core\Capabilities::init();
 
 	// Photos an import named by URL, downloaded after it.
 	\Petsync\Import\Photo_Queue::init();
@@ -348,7 +356,7 @@ add_action( 'plugins_loaded', 'petsync_init' );
  * plugin's DATA version and is deliberately independent of the release version
  * in the plugin header — most releases change no stored data at all.
  */
-define( 'PETSYNC_DB_VERSION', 12 );
+define( 'PETSYNC_DB_VERSION', 13 );
 
 /**
  * The oldest stored-data version this build can upgrade from.
@@ -375,12 +383,17 @@ define( 'PETSYNC_DB_VERSION_MIN', 12 );
  * petsync_is_new_install()). Every migration must be idempotent: the rail
  * retries one that fails.
  *
- * Empty since 3.0.0. The next change to stored data adds `13 => ...` here.
+ * 13 (3.1.0): pets get permissions of their own. Each role is given the pet
+ * permissions matching the post permissions it holds, so nobody's access
+ * changes, and the Pet Staff role is added. A new install gets the same at
+ * activation, or when the rail first sees it.
  *
  * @return array<int, callable> Migration callables keyed by target version.
  */
 function petsync_get_migrations(): array {
-	return array();
+	return array(
+		13 => array( \Petsync\Core\Capabilities::class, 'install' ),
+	);
 }
 
 /**
@@ -514,6 +527,10 @@ function petsync_run_migrations( bool $dry_run = false, ?callable $reporter = nu
 	if ( petsync_is_new_install() ) {
 		if ( ! $dry_run ) {
 			update_option( 'petsync_db_version', PETSYNC_DB_VERSION, true );
+			// A new install skips the migrations, so it gets the permissions
+			// migration 13 would have added here. Activation does the same,
+			// but a site can load the plugin without activating it.
+			\Petsync\Core\Capabilities::install();
 		}
 		$result['completed'] = PETSYNC_DB_VERSION;
 		$result['new']       = true;

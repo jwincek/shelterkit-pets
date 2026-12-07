@@ -92,7 +92,7 @@ final class VisitorStateSecurityTest extends PetTestCase {
 		$abilities = \Petsync\Core\Config::get_item( 'abilities', 'abilities', array() );
 
 		$this->assertSame(
-			'edit_posts',
+			'edit_pets',
 			$abilities['petsync/set-pet-gallery']['permission'] ?? null,
 			'content writes must not be declared public'
 		);

@@ -45,20 +45,52 @@ class CPT_Registry {
 			register_post_type(
 				$slug,
 				[
-					'labels'        => self::build_labels( $config['labels'] ),
-					'public'        => $config['public'] ?? false,
-					'show_ui'       => $config['show_ui'] ?? true,
-					'show_in_menu'  => $config['show_in_menu'] ?? true,
-					'show_in_rest'  => $config['show_in_rest'] ?? true,
-					'has_archive'   => $config['has_archive'] ?? false,
-					'rewrite'       => $config['rewrite'] ?? false,
-					'menu_icon'     => $config['menu_icon'] ?? 'dashicons-admin-post',
-					'menu_position' => $config['menu_position'] ?? null,
-					'supports'      => $config['supports'] ?? [ 'title', 'editor' ],
-					'hierarchical'  => $config['hierarchical'] ?? false,
+					'labels'          => self::build_labels( $config['labels'] ),
+					'public'          => $config['public'] ?? false,
+					'show_ui'         => $config['show_ui'] ?? true,
+					'show_in_menu'    => $config['show_in_menu'] ?? true,
+					'show_in_rest'    => $config['show_in_rest'] ?? true,
+					'has_archive'     => $config['has_archive'] ?? false,
+					'rewrite'         => $config['rewrite'] ?? false,
+					'menu_icon'       => $config['menu_icon'] ?? 'dashicons-admin-post',
+					'menu_position'   => $config['menu_position'] ?? null,
+					'supports'        => $config['supports'] ?? [ 'title', 'editor' ],
+					'hierarchical'    => $config['hierarchical'] ?? false,
+					// Pets have permissions of their own, apart from blog
+					// posts: see Capabilities.
+					'capability_type' => $config['capability_type'] ?? 'post',
+					'map_meta_cap'    => $config['map_meta_cap'] ?? null,
 				]
 			);
 		}
+	}
+
+	/**
+	 * The permissions for a taxonomy's terms, taken from its post type's.
+	 *
+	 * Left to WordPress, every pet category would require manage_categories
+	 * to edit its terms and edit_posts to assign them. Those are blog
+	 * permissions, so the Pet Staff role could not choose a pet's breed.
+	 * Instead, anyone who can edit a pet can assign its terms, and anyone who
+	 * can edit everyone's pets (Editors and Pet Staff) can add, rename and
+	 * delete them. Administrators and Editors keep what they had.
+	 *
+	 * @param string[] $post_types The taxonomy's post types; the first decides.
+	 * @return array<string, string>|null Null leaves WordPress's defaults.
+	 */
+	private static function term_capabilities( array $post_types ): ?array {
+		$post_type = get_post_type_object( (string) ( $post_types[0] ?? '' ) );
+
+		if ( ! $post_type || 'edit_posts' === $post_type->cap->edit_posts ) {
+			return null;
+		}
+
+		return [
+			'manage_terms' => $post_type->cap->edit_others_posts,
+			'edit_terms'   => $post_type->cap->edit_others_posts,
+			'delete_terms' => $post_type->cap->edit_others_posts,
+			'assign_terms' => $post_type->cap->edit_posts,
+		];
 	}
 
 	/**
@@ -78,6 +110,11 @@ class CPT_Registry {
 				'rest_base'         => $config['rest_base'] ?? $slug,
 				'show_admin_column' => $config['show_admin_column'] ?? false,
 			];
+
+			$capabilities = self::term_capabilities( (array) ( $config['post_types'] ?? [] ) );
+			if ( null !== $capabilities ) {
+				$args['capabilities'] = $capabilities;
+			}
 
 			// A term WordPress assigns when a post is saved with none chosen.
 			//
@@ -175,6 +212,13 @@ class CPT_Registry {
 			$registered = [];
 			$staff_only = (array) ( $config['staff_only_fields'] ?? [] );
 
+			// Writing a pet's fields takes the pet permission, not the blog's
+			// edit_posts. WordPress has already checked that the user may edit
+			// this particular pet before it asks.
+			$type_object = get_post_type_object( $post_type );
+			$edit_cap    = $type_object ? $type_object->cap->edit_posts : 'edit_posts';
+			$can_edit    = static fn(): bool => current_user_can( $edit_cap );
+
 			foreach ( $config['fields'] ?? [] as $field => $field_config ) {
 				$declared = $field_config['type'] ?? 'string';
 				$schema   = self::get_rest_schema( $declared );
@@ -192,7 +236,7 @@ class CPT_Registry {
 						// which in the editor looks like a control that does nothing.
 						'show_in_rest'      => self::rest_visibility( $in_rest, $schema, $declared, in_array( $field, $staff_only, true ) ),
 						'sanitize_callback' => self::get_sanitizer( $declared ),
-						'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
+						'auth_callback'     => $can_edit,
 					]
 				);
 
@@ -235,7 +279,7 @@ class CPT_Registry {
 						'single'            => true,
 						'show_in_rest'      => self::rest_visibility( true, null, $declared_type, in_array( $field, $staff_only, true ) ),
 						'sanitize_callback' => self::get_sanitizer( $declared_type ),
-						'auth_callback'     => fn() => current_user_can( 'edit_posts' ),
+						'auth_callback'     => $can_edit,
 					]
 				);
 			}

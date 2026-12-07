@@ -344,7 +344,7 @@ final class Pet_Visibility {
 	 * @return array<string, mixed>
 	 */
 	public static function hide_from_rest_listing( $args ) {
-		if ( current_user_can( 'edit_posts' ) ) {
+		if ( current_user_can( Capabilities::EDIT_PETS ) ) {
 			return $args;
 		}
 
@@ -363,7 +363,7 @@ final class Pet_Visibility {
 	 * @return mixed
 	 */
 	public static function refuse_hidden_term( $response, $handler, $request ) {
-		if ( null !== $response || ! $request instanceof \WP_REST_Request || current_user_can( 'edit_posts' ) ) {
+		if ( null !== $response || ! $request instanceof \WP_REST_Request || current_user_can( Capabilities::EDIT_PETS ) ) {
 			return $response;
 		}
 

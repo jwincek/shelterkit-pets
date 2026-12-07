@@ -60,6 +60,25 @@
 		</properties>
 	</rule>
 
+	<!-- The pet permissions (Petsync\Core\Capabilities), so a misspelt one is
+	     still flagged. -->
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<property name="custom_capabilities" type="array">
+				<element value="edit_vcps_pets"/>
+				<element value="edit_others_vcps_pets"/>
+				<element value="edit_private_vcps_pets"/>
+				<element value="edit_published_vcps_pets"/>
+				<element value="publish_vcps_pets"/>
+				<element value="read_private_vcps_pets"/>
+				<element value="delete_vcps_pets"/>
+				<element value="delete_private_vcps_pets"/>
+				<element value="delete_published_vcps_pets"/>
+				<element value="delete_others_vcps_pets"/>
+			</property>
+		</properties>
+	</rule>
+
 	<!-- Prefixes for global functions, classes, hooks -->
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<properties>
