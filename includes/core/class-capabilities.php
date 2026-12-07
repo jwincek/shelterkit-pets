@@ -75,6 +75,31 @@ final class Capabilities {
 
 	public static function init(): void {
 		add_filter( 'woocommerce_disable_admin_bar', [ self::class, 'keep_pet_editors_in_the_admin' ] );
+		add_filter( 'login_redirect', [ self::class, 'land_pet_editors_on_the_pets' ], 10, 3 );
+	}
+
+	/**
+	 * After logging in, send someone who can edit pets but not posts to the
+	 * pet list.
+	 *
+	 * WordPress sends anyone without edit_posts to their own profile, which is
+	 * not what a volunteer logged in to do. A page they were on their way to,
+	 * such as a pet's edit screen, is left alone.
+	 *
+	 * @param mixed $redirect_to Where WordPress will send them.
+	 * @param mixed $requested   Where the login form was asked to send them.
+	 * @param mixed $user        The user, or an error if the login failed.
+	 * @return mixed
+	 */
+	public static function land_pet_editors_on_the_pets( $redirect_to, $requested, $user ) {
+		// WordPress's own test for "nowhere in particular".
+		$default = in_array( (string) $redirect_to, [ '', 'wp-admin/', admin_url() ], true );
+
+		if ( ! $default || ! $user instanceof \WP_User || $user->has_cap( 'edit_posts' ) || ! $user->has_cap( self::EDIT_PETS ) ) {
+			return $redirect_to;
+		}
+
+		return admin_url( 'edit.php?post_type=vcps_pet' );
 	}
 
 	/**

@@ -268,6 +268,22 @@ final class CapabilitiesTest extends PetTestCase {
 		$this->assertTrue( apply_filters( 'woocommerce_disable_admin_bar', true ), 'customers stay out' );
 	}
 
+	/**
+	 * WordPress sends anyone without edit_posts to their profile after
+	 * logging in. Pet Staff came for the pets.
+	 */
+	public function test_pet_staff_land_on_the_pets_after_logging_in(): void {
+		$staff  = get_user_by( 'id', self::factory()->user->create( array( 'role' => Capabilities::ROLE ) ) );
+		$editor = get_user_by( 'id', self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$pets   = admin_url( 'edit.php?post_type=vcps_pet' );
+		$edit   = admin_url( 'post.php?post=5&action=edit' );
+
+		$this->assertSame( $pets, apply_filters( 'login_redirect', admin_url(), '', $staff ) );
+		$this->assertSame( $edit, apply_filters( 'login_redirect', $edit, $edit, $staff ), 'a page they were on their way to is kept' );
+		$this->assertSame( admin_url(), apply_filters( 'login_redirect', admin_url(), '', $editor ), 'anyone with edit_posts is left to WordPress' );
+		$this->assertSame( admin_url(), apply_filters( 'login_redirect', admin_url(), '', new \WP_Error( 'incorrect_password' ) ) );
+	}
+
 	// ── Helpers ──────────────────────────────────────────────────────────────
 
 	/**

@@ -16,9 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`edit_vcps_pets`, `edit_others_vcps_pets` and the rest) and nothing else
   but `read` and `upload_files`. Pet Staff add and edit every pet, upload
   photos, manage the pet categories and print kennel cards. Spreadsheet import
-  and export, Sync Settings and Shelter Details stay with administrators. On a
-  WooCommerce site, anyone who can edit pets is let into wp-admin and keeps the
-  toolbar; WooCommerce otherwise keeps out anyone who cannot edit posts. (#156)
+  and export, Sync Settings and Shelter Details stay with administrators.
+  After logging in, Pet Staff land on the pet list, where WordPress would
+  have shown them their profile. On a WooCommerce site, anyone who can edit
+  pets is let into wp-admin and keeps the toolbar; WooCommerce otherwise keeps
+  out anyone who cannot edit posts. (#156)
 
 ### Changed
 - **Each role keeps the pet access it had.** Updating gives every role,
