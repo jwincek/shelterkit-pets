@@ -181,6 +181,50 @@ final class KennelCardsTest extends PetTestCase {
 		);
 	}
 
+	/**
+	 * A font size set on one of the card's blocks in the Site Editor is a
+	 * clamp() of vw in the block's style attribute. Like the theme's, it is
+	 * measured against the sheet rather than the browser window, so the
+	 * preview is the size it prints (#155).
+	 */
+	public function test_the_cards_fluid_inline_sizes_are_measured_against_the_sheet(): void {
+		add_filter(
+			'get_block_templates',
+			static function ( array $templates ): array {
+				foreach ( $templates as $template ) {
+					if ( 'kennel-card' === $template->slug ) {
+						$template->content = '<p class="probe" style="font-size:clamp(1rem, 1rem + 2vw, 3rem)" data-note="2vw">Fluid</p>';
+					}
+				}
+				return $templates;
+			}
+		);
+
+		$html = $this->call( 'render_card', $this->make_manual_pet() );
+
+		$this->assertStringContainsString( 'style="font-size:clamp(1rem, 1rem + 2cqw, 3rem)"', $html );
+		$this->assertStringContainsString( 'data-note="2vw"', $html, 'only style attributes' );
+	}
+
+	/**
+	 * The print view's script marks a card that had rows left off to fit its
+	 * cell, with the label the screen carries, and shows the notice (#155).
+	 */
+	public function test_the_print_view_carries_the_shortened_notice_and_label(): void {
+		$_GET['pets'] = array( (string) $this->make_manual_pet() );
+		$_GET['size'] = 'index';
+
+		ob_start();
+		$this->call( 'render_print_sheet' );
+		$html = (string) ob_get_clean();
+
+		unset( $_GET['pets'], $_GET['size'] );
+
+		$this->assertStringContainsString( 'data-petsync-shortened="Shortened to fit"', $html );
+		$this->assertMatchesRegularExpression( '#<div class="notice notice-warning petsync-kennel__shortened" hidden>#', $html, 'hidden until a card is shortened' );
+		$this->assertStringContainsString( '“Shortened to fit”', $html, 'the notice names the label' );
+	}
+
 	public function test_the_design_edit_url_points_at_the_card_part(): void {
 		$url = $this->call( 'get_design_edit_url' );
 

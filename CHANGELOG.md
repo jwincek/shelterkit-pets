@@ -117,6 +117,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   22px where other admin screens use 13px. The theme's styles, and any
   Additional CSS from the Site Editor, now apply only inside the cards. The
   cards themselves look and print exactly as before. (#163)
+- **An index-size kennel card could print without the shelter's contact
+  details.** A card taller than its quarter of the sheet was cut off at the
+  bottom, and the footer comes last: the shelter's name, address and phone
+  number, and the pet's web address. A one-sentence special-needs note and a
+  long web address were enough. Nothing on screen or paper said anything
+  was missing. The footer now always prints, at the bottom of the card, so
+  every footer on a sheet lines up. A card that runs long leaves off its
+  last rows of details instead, whole rows rather than half of one. The
+  print view marks it "Shortened to fit", with a note above the sheets
+  saying a larger size prints it in full. (#155)
+- **The kennel card preview was taller than the printout.** The theme's type
+  and spacing grew with the browser window, so in a wide window a card was
+  drawn up to 31px taller than it printed, and could look as though it did
+  not fit when it did. They now follow the width of the sheet, which is the
+  width of the paper, and the preview matches the printout. (#155)
 
 ### Changed
 - **The editor offers the style options the site already applied.** (#167)

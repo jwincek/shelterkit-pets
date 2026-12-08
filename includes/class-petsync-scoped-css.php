@@ -33,6 +33,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   themselves, so it stays page-wide.
  * - Rules inside `@media`, `@supports`, `@container` and `@layer` are scoped
  *   the same way; other at-rules (`@font-face`, `@keyframes`) are left alone.
+ *
+ * container_units() does the same for sizes: what was measured against the
+ * window is measured against a containing element instead (#155).
  */
 final class Petsync_Scoped_CSS {
 
@@ -79,6 +82,31 @@ final class Petsync_Scoped_CSS {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * Measure viewport widths against the nearest container instead: 2vw
+	 * becomes 2cqw.
+	 *
+	 * The theme's fluid font sizes and spacing are clamp()s of vw, so on the
+	 * Kennel Cards screen they followed the browser window, while on paper vw
+	 * is the printable width of the page. A card previewed in a 1300px window
+	 * was drawn up to 31px taller than it printed (#155). The sheet is drawn
+	 * at the page's printable width and is the container its cards measure
+	 * against, so the preview and the paper now agree. Outside any container,
+	 * cqw is the viewport's width again.
+	 *
+	 * Strings and url()s are left alone.
+	 *
+	 * @param string $css CSS, or the value of a style attribute.
+	 * @return string The same, with vw as cqw.
+	 */
+	public static function container_units( string $css ): string {
+		return (string) preg_replace_callback(
+			'/("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|url\([^)]*\))|(?<![\w.-])([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)vw\b/i',
+			static fn( array $m ): string => '' !== $m[1] ? $m[1] : $m[2] . 'cqw',
+			$css
+		);
 	}
 
 	/**

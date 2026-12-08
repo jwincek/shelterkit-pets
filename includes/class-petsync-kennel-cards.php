@@ -147,6 +147,8 @@ class Petsync_Kennel_Cards {
 	 * - Each rule keeps the specificity it had page-wide, so it ties with this
 	 *   plugin's card styles as before. Petsync_Scoped_CSS explains how, and
 	 *   why core's own scoping does not do here.
+	 * - Fluid sizes are measured against the sheet rather than the browser
+	 *   window, as on paper (#155).
 	 *
 	 * @since 3.1.0
 	 */
@@ -174,7 +176,7 @@ class Petsync_Kennel_Cards {
 			$css .= $tree->get_styles_for_block( $metadata );
 		}
 
-		return Petsync_Scoped_CSS::scope( $css, '.petsync-cards__cell' );
+		return Petsync_Scoped_CSS::container_units( Petsync_Scoped_CSS::scope( $css, '.petsync-cards__cell' ) );
 	}
 
 	// === Screens ===
@@ -473,8 +475,12 @@ class Petsync_Kennel_Cards {
 			),
 			admin_url( 'edit.php' )
 		);
+
+		// Marks a card whose last details were left off to fit its cell; see
+		// assets/js/kennel-cards.js (#155).
+		$shortened = __( 'Shortened to fit', 'shelterkit-pets' );
 		?>
-		<div class="wrap petsync-kennel petsync-kennel--print">
+		<div class="wrap petsync-kennel petsync-kennel--print" data-petsync-shortened="<?php echo esc_attr( $shortened ); ?>">
 			<p class="petsync-kennel__toolbar">
 				<a href="<?php echo esc_url( $back ); ?>" class="button"><?php esc_html_e( '← Choose different pets', 'shelterkit-pets' ); ?></a>
 				<button type="button" class="button button-primary" onclick="window.print()"><?php esc_html_e( 'Print', 'shelterkit-pets' ); ?></button>
@@ -500,6 +506,19 @@ class Petsync_Kennel_Cards {
 				<div class="notice notice-warning"><p><?php esc_html_e( 'No pets were selected.', 'shelterkit-pets' ); ?></p></div>
 				<?php return; ?>
 			<?php endif; ?>
+
+			<?php // Shown by assets/js/kennel-cards.js when a card is shortened. ?>
+			<div class="notice notice-warning petsync-kennel__shortened" hidden>
+				<p>
+					<?php
+					printf(
+						/* translators: %s: the label on a kennel card that was shortened to fit, "Shortened to fit". */
+						esc_html__( 'Some cards have more details than fit at this size, so their last rows are left off. They are marked “%s” below. A larger size prints them in full.', 'shelterkit-pets' ),
+						esc_html( $shortened )
+					);
+					?>
+				</p>
+			</div>
 
 			<?php
 			// Guard the post type here rather than trusting the query string —
@@ -563,7 +582,7 @@ class Petsync_Kennel_Cards {
 		$post = get_post( $pet_id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restored below.
 		setup_postdata( $post );
 
-		$html = do_blocks( $template->content );
+		$html = self::container_units( do_blocks( $template->content ) );
 
 		// Restore whatever the caller had, rather than whatever the main query
 		// holds. wp_reset_postdata() re-reads $wp_query, so calling it after
@@ -580,6 +599,28 @@ class Petsync_Kennel_Cards {
 		}
 
 		return $html;
+	}
+
+	/**
+	 * The card's inline styles, with fluid sizes measured against the sheet
+	 * rather than the browser window, as theme_styles() does for the theme's
+	 * (#155). A font size set on a block in the Site Editor is a clamp() of vw,
+	 * printed in the block's style attribute.
+	 */
+	private static function container_units( string $html ): string {
+		if ( ! str_contains( $html, 'vw' ) ) {
+			return $html;
+		}
+
+		$tags = new WP_HTML_Tag_Processor( $html );
+		while ( $tags->next_tag() ) {
+			$style = $tags->get_attribute( 'style' );
+			if ( is_string( $style ) && str_contains( $style, 'vw' ) ) {
+				$tags->set_attribute( 'style', Petsync_Scoped_CSS::container_units( $style ) );
+			}
+		}
+
+		return $tags->get_updated_html();
 	}
 
 	/**
