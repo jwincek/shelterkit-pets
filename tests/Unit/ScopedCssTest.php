@@ -140,6 +140,38 @@ final class ScopedCssTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Fluid sizes measured against the sheet rather than the window (#155).
+	 *
+	 * @return array<string, array{string, string}>
+	 */
+	public static function units(): array {
+		return array(
+			'core\'s fluid font size'   => array(
+				'font-size:clamp(1.125rem, 1.125rem + ((1vw - 0.2rem) * 0.784), 1.375rem)',
+				'font-size:clamp(1.125rem, 1.125rem + ((1cqw - 0.2rem) * 0.784), 1.375rem)',
+			),
+			'a decimal'                 => array( 'padding:0.5vw .25vw', 'padding:0.5cqw .25cqw' ),
+			'a sign'                    => array( 'margin:-2vw +3vw', 'margin:-2cqw +3cqw' ),
+			'any case'                  => array( 'width:50VW', 'width:50cqw' ),
+			'a custom property'         => array( ':root{--wp--preset--spacing--50:clamp(30px, 5vw, 50px)}', ':root{--wp--preset--spacing--50:clamp(30px, 5cqw, 50px)}' ),
+
+			// Not lengths.
+			'a custom property\'s name' => array( '--size-1vw:1px;width:var(--size-1vw)', '--size-1vw:1px;width:var(--size-1vw)' ),
+			'a url'                     => array( 'background:url(/img/2vw.png)', 'background:url(/img/2vw.png)' ),
+			'a quoted url'              => array( "background:url('2vw.png')", "background:url('2vw.png')" ),
+			'a string'                  => array( 'content:"3vw"', 'content:"3vw"' ),
+			'a longer unit'             => array( 'width:4vwx;height:5vh;inline-size:6svw', 'width:4vwx;height:5vh;inline-size:6svw' ),
+		);
+	}
+
+	/**
+	 * @dataProvider units
+	 */
+	public function test_viewport_widths_become_container_widths( string $css, string $expected ): void {
+		$this->assertSame( $expected, Petsync_Scoped_CSS::container_units( $css ) );
+	}
+
 	public function test_an_empty_stylesheet(): void {
 		$this->assertSame( '', Petsync_Scoped_CSS::scope( '', self::SCOPE ) );
 		$this->assertSame( ' ', Petsync_Scoped_CSS::scope( ' ', self::SCOPE ) );

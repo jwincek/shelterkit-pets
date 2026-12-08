@@ -22,6 +22,7 @@ declare( strict_types = 1 );
 namespace Petsync\Tests\Integration;
 
 use Petsync_Kennel_Cards;
+use Petsync_Scoped_CSS;
 use WP_Theme_JSON_Data;
 
 final class KennelCardsThemeStylesTest extends PetTestCase {
@@ -180,7 +181,8 @@ final class KennelCardsThemeStylesTest extends PetTestCase {
 	 * The cards get exactly the rules wp_enqueue_global_styles() printed on
 	 * this screen before #163, in its order, which decides ties: same
 	 * declarations, same number of selectors, rule for rule. Only where the
-	 * selectors reach has changed, which the test above checks.
+	 * selectors reach has changed, which the test above checks, and what vw
+	 * is measured against (#155), which the test below does.
 	 *
 	 * The order is easy to get wrong. On an admin screen core prints each
 	 * block's theme.json styles last, after the custom CSS, as the site
@@ -212,7 +214,22 @@ final class KennelCardsThemeStylesTest extends PetTestCase {
 		);
 
 		$this->assertNotEmpty( $shape( $core ) );
-		$this->assertSame( $shape( $core ), $shape( $cards ) );
+		$this->assertSame( $shape( Petsync_Scoped_CSS::container_units( $core ) ), $shape( $cards ) );
+	}
+
+	/**
+	 * On paper vw is the printable width of the page, on screen the browser
+	 * window. The theme's fluid sizes are measured against the sheet instead,
+	 * which is the printable width in both, so the preview is the size it
+	 * prints (#155).
+	 */
+	public function test_fluid_sizes_are_measured_against_the_sheet(): void {
+		$this->use_theme( 'twentytwentyfive' );
+
+		$css = Petsync_Kennel_Cards::theme_styles();
+
+		$this->assertStringContainsString( 'cqw', $css, "Twenty Twenty-Five's font sizes are fluid" );
+		$this->assertDoesNotMatchRegularExpression( '/\dvw\b/i', $css );
 	}
 
 	/**

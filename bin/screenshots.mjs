@@ -240,16 +240,16 @@ async function archive( { visitor, facts } ) {
 
 // 2. Kennel cards as printed, four to a sheet. The bonded pair show their
 // line, and every card is checked to fit its cell first: a screenshot of a
-// clipped card would advertise the problem #107 is about.
+// shortened card would advertise the problem #107 and #155 are about. The
+// print view measures that itself, once fonts and photos are in, and marks
+// any card that had rows left off or still overflows.
 async function kennelSheet( { admin, facts } ) {
 	const ids  = [ 'rocco', 'oreo', 'domino', 'cocoa' ].map( ( slug ) => facts.pets[ slug ] );
 	const page = await open( admin, `${ SITE }/wp-admin/edit.php?post_type=vcps_pet&page=petsync-kennel-cards&view=print&size=index&${ ids.map( ( id ) => `pets%5B%5D=${ id }` ).join( '&' ) }` );
-	const clipped = await page.$$eval( '.petsync-cards__cell', ( cells ) => cells.filter( ( cell ) => {
-		const card = cell.querySelector( '.kennel-card' );
-		return card && card.scrollHeight > cell.clientHeight;
-	} ).map( ( cell ) => cell.querySelector( '.kennel-card__name' )?.textContent.trim() ) );
-	if ( clipped.length ) {
-		throw new Error( `screenshot-2: these cards overflow their cell: ${ clipped.join( ', ' ) }` );
+	await page.waitForFunction( () => document.querySelector( '.petsync-kennel--print' )?.dataset.petsyncFitted !== undefined );
+	const shortened = await page.$$eval( '.petsync-cards__cell--shortened', ( cells ) => cells.map( ( cell ) => cell.querySelector( '.kennel-card__name' )?.textContent.trim() ) );
+	if ( shortened.length ) {
+		throw new Error( `screenshot-2: these cards do not fit their cell: ${ shortened.join( ', ' ) }` );
 	}
 	await shot( page, 2, '.petsync-cards__page', { settle: 1200 } );
 }
