@@ -26,6 +26,10 @@ Add animals by hand, import a spreadsheet, or sync from
 - **21 blocks:** pet cards, listing grid, slider, filters, gallery,
   comparison, favorites, adoption call to action and more. Favorites and
   comparison work for visitors without an account.
+- **A Pet Staff role** for volunteers and kennel staff: every pet, photos and
+  kennel cards, and nothing else on the site. Pets have permissions of their
+  own (`edit_vcps_pets` and the rest), so a role editor can give pet access
+  to any role.
 - **Shelter Details:** your shelter's name, address and phone, entered once
   and shared with the other ShelterKit plugins.
 - **Optional `AnimalShelter` structured data** that refines what an SEO plugin

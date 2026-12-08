@@ -259,14 +259,16 @@ final class KennelCardsTest extends PetTestCase {
 
 		$this->assertIsString( $capability );
 
-		foreach ( array( 'administrator', 'editor' ) as $name ) {
+		$read_unpublished = get_post_type_object( 'vcps_pet' )->cap->read_private_posts;
+
+		foreach ( array( 'administrator', 'editor', \Petsync\Core\Capabilities::ROLE ) as $name ) {
 			$role = get_role( $name );
 			$this->assertTrue(
 				(bool) $role?->has_cap( $capability ),
 				"$name should be able to print kennel cards"
 			);
 			$this->assertTrue(
-				(bool) $role?->has_cap( 'read_private_posts' ),
+				(bool) $role?->has_cap( $read_unpublished ),
 				"$name can print cards, so must also be entitled to read unpublished pets"
 			);
 		}

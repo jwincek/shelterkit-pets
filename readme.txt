@@ -118,6 +118,12 @@ Yes. Go to **Pets → Kennel Cards**, choose the animals and a size, and print. 
 
 The design is a block template part. Open **Edit card design** to rearrange it in the Site Editor — move the photo, add or remove details, put your shelter's contact information in the footer — and every card printed afterwards follows the new layout.
 
+= Can volunteers update pets without access to the rest of the site? =
+
+Yes. Give them the **Pet Staff** role under **Users**. Pet Staff can add and edit every pet, upload photos, set breeds and the other pet details, and print kennel cards. They cannot edit pages or posts, moderate comments or change settings. Spreadsheet import and export, Sync Settings and Shelter Details stay with administrators.
+
+Pets have permissions of their own, separate from posts. When you update from 3.0, each role keeps the pet access it had: Editors edit every pet, Authors add pets and edit their own, and Contributors submit pets for review. A role editor plugin can change that, or give pet access to any other role.
+
 = Something on my kennel cards is cut off. What do I change? =
 
 A card prints in a fixed space, so if an animal's details run longer than that space the bottom of the card is trimmed — and because the shelter's contact line sits at the foot of the card, that is usually the first thing to go. Long breed names and long age wording are the common causes.
@@ -166,7 +172,7 @@ Back up your Media Library folder (`wp-content/uploads/`) too. Photos you upload
 
 = What happens to my data if I delete the plugin? =
 
-By default, deleting the plugin keeps your data — imported pets, settings, and template customizations all stay in place, so you can delete and reinstall without losing anything. Only temporary state (the sync schedule and caches) is cleaned up. To remove the plugin's data on deletion instead, enable **Delete all data when this plugin is deleted** under Pets → Sync Settings first. That deletes every pet however it was added, the pet categories, your kennel card design changes, the plugin's settings, and visitors' saved favorites and comparisons. Imported pets can always be re-fetched with one Sync Now; pets you entered by hand or from a spreadsheet exist only in WordPress, so keep the default unless you mean it.
+By default, deleting the plugin keeps your data — imported pets, settings, and template customizations all stay in place, so you can delete and reinstall without losing anything. Only temporary state (the sync schedule and caches) is cleaned up. To remove the plugin's data on deletion instead, enable **Delete all data when this plugin is deleted** under Pets → Sync Settings first. That deletes every pet however it was added, the pet categories, your kennel card design changes, the plugin's settings, the Pet Staff role and the pet permissions, and visitors' saved favorites and comparisons. Imported pets can always be re-fetched with one Sync Now; pets you entered by hand or from a spreadsheet exist only in WordPress, so keep the default unless you mean it.
 
 Pet photos are kept either way. They are ordinary Media Library items and may be in use elsewhere on your site, so delete any you no longer want from **Media → Library**, where they show as unattached.
 

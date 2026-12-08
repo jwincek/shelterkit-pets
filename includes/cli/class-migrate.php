@@ -30,11 +30,13 @@ class Migrate {
 	 * Keyed by version. A migration with no entry still runs; it just gets no
 	 * description, which is a prompt to add one rather than a failure.
 	 *
-	 * Empty since 3.0.0, which removed migrations 1 to 12 from the rail.
+	 * 3.0.0 removed migrations 1 to 12 from the rail.
 	 *
 	 * @var array<int, string>
 	 */
-	private const DESCRIPTIONS = array();
+	private const DESCRIPTIONS = array(
+		13 => 'Give each role the pet permissions matching its post permissions, so no one\'s access changes, and add the Pet Staff role.',
+	);
 
 	/**
 	 * Run pending database migrations.

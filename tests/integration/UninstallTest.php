@@ -19,6 +19,7 @@ declare( strict_types = 1 );
 
 namespace Petsync\Tests\Integration;
 
+use Petsync\Core\Capabilities;
 use Petsync\Core\CPT_Registry;
 use Petsync\Core\Editor_Preview;
 
@@ -120,6 +121,43 @@ final class UninstallTest extends PetTestCase {
 	}
 
 	/**
+	 * Who could work with pets goes with the pets: on the destructive tier
+	 * only, so a reinstall that kept the data keeps everyone's access too.
+	 */
+	public function test_the_pet_permissions_go_only_with_the_data(): void {
+		global $wpdb;
+
+		// Read inside the run: run_uninstall() puts the roles back afterwards.
+		$state = static function () use ( $wpdb ): array {
+			$held = array();
+			foreach ( wp_roles()->role_objects as $name => $role ) {
+				foreach ( Capabilities::all() as $cap ) {
+					if ( $role->has_cap( $cap ) ) {
+						$held[] = "$name:$cap";
+					}
+				}
+			}
+
+			return array(
+				'role'   => null !== get_role( Capabilities::ROLE ),
+				'stored' => array_key_exists( Capabilities::ROLE, (array) get_option( $wpdb->prefix . 'user_roles' ) ),
+				'held'   => $held,
+			);
+		};
+
+		$this->opt_in( false );
+		$kept = $this->run_uninstall( $state );
+		$this->assertTrue( $kept['role'], 'the default keeps the Pet Staff role' );
+		$this->assertContains( 'editor:' . Capabilities::EDIT_OTHERS_PETS, $kept['held'], 'and the pet permissions' );
+
+		$this->opt_in( true );
+		$gone = $this->run_uninstall( $state );
+		$this->assertFalse( $gone['role'], 'opting in removes the Pet Staff role' );
+		$this->assertFalse( $gone['stored'], 'from the database, not only from memory' );
+		$this->assertSame( array(), $gone['held'], 'and every pet permission from every role' );
+	}
+
+	/**
 	 * The pet taxonomies were named pet_* before 2.0. On any site this version
 	 * runs on, a pet_* taxonomy is another plugin's, active or not, and
 	 * deleting this plugin must leave its terms.
@@ -210,6 +248,11 @@ final class UninstallTest extends PetTestCase {
 			CPT_Registry::register_post_types();
 			CPT_Registry::register_taxonomies();
 			CPT_Registry::register_meta();
+
+			// The roles live in memory as well as in the database, and the
+			// rollback after each test restores only the database. Every later
+			// test would otherwise run with no pet permissions at all.
+			Capabilities::install();
 		}
 	}
 }

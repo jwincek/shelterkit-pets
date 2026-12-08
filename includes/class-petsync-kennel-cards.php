@@ -39,14 +39,17 @@ class Petsync_Kennel_Cards {
 	 * guards the post TYPE it does not check post status — so a pet drafted by
 	 * the sync (a withdrawn or adopted listing; see remove_stale_pets() and the
 	 * dont_show_in_public_search mapping) could be rendered by someone with no
-	 * right to read it. `edit_others_posts` is Editor and up, and those roles
-	 * already hold read_private_posts, so the status question resolves itself
-	 * rather than needing a second per-post check on every card.
+	 * right to read it. Editing everyone's pets is Editor and up, plus the Pet
+	 * Staff role, and every one of those also holds read_private_vcps_pets, so
+	 * the status question resolves itself rather than needing a second
+	 * per-post check on every card.
 	 *
-	 * The CPT uses the default 'post' capability_type, so this maps to the
-	 * standard role grants.
+	 * Until 3.1.0 this was `edit_others_posts`, when pets used the blog-post
+	 * permissions. The pet permission is held by the same roles (see
+	 * Capabilities::install()), plus Pet Staff, without opening the rest of
+	 * the site to a volunteer who prints cards.
 	 */
-	private const CAPABILITY = 'edit_others_posts';
+	private const CAPABILITY = \Petsync\Core\Capabilities::EDIT_OTHERS_PETS;
 
 	/**
 	 * Card sizes, as CSS class plus how many fit a Letter/A4 sheet.

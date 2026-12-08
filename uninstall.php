@@ -20,6 +20,7 @@
  *    wp_theme term), plus that term itself
  *  - settings, sync-state and editor-preview options
  *  - per-user favorites/comparison meta
+ *  - the Pet Staff role, and the pet permissions given to every role
  *
  * Kept even then: pet photos. They are ordinary Media Library attachments,
  * and a photo may be in use on a page or post that has nothing to do with
@@ -34,6 +35,11 @@
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
+}
+
+// The plugin is not loaded during uninstall, so its autoloader is not either.
+if ( ! class_exists( 'Petsync\\Core\\Capabilities', false ) ) {
+	require_once __DIR__ . '/includes/core/class-capabilities.php';
 }
 
 /**
@@ -188,6 +194,11 @@ function petsync_uninstall_site(): bool {
 	// preserve-by-default path keeps its stored data correctly versioned for
 	// a later reinstall.
 	delete_option( 'petsync_db_version' );
+
+	// Who could work with pets: the Pet Staff role, and the pet permissions
+	// given to every role. Kept on the default path, like the pets themselves,
+	// so a reinstall finds everyone's access as it was.
+	\Petsync\Core\Capabilities::uninstall();
 
 	// NOT deleted: shelterkit_organization. The shelter's own name, address and
 	// phone are shared with the other ShelterKit plugins, so removing Pets must

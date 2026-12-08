@@ -274,6 +274,11 @@ that can be reached to fix it up.
 - The options `petsync_settings`, `petsync_last_sync`,
   `petsync_last_sync_stats`, `petsync_sync_log`, `petsync_db_version` and
   `petsync_preview_pet_id`, and the shared `shelterkit_organization`
+- The capability type `vcps_pet`, the ten capabilities WordPress derives
+  from it (`edit_vcps_pets`, `edit_others_vcps_pets` and the rest, listed in
+  `Petsync\Core\Capabilities`), and the role `vcps_pet_staff`. They are
+  stored in every site's roles, and role editors and other plugins check them
+  by name. `phpcs.xml.dist` lists the ten too.
 - The cron hook `petsync_scheduled_sync`
 - **The 21 `petsync/*` block names, their attribute names and enum values**
   (including the adoption action's `formMode` value `petstablished`), and the

@@ -255,7 +255,7 @@ foreach ( glob( $root . '/includes/abilities/*.php' ) as $af ) {
 	}
 }
 
-$known_perms = [ 'public', 'logged_in', 'public_with_session', 'admin', 'manage_options', 'edit_posts' ];
+$known_perms = [ 'public', 'logged_in', 'public_with_session', 'admin', 'manage_options', 'edit_posts', 'edit_pets' ];
 foreach ( $ability_names as $name ) {
 	if ( ! isset( $explicit_map[ $name ] ) ) {
 		$add( 'error', 'abilities', "ability '$name' has no callback mapping in Provider::resolve_callback() \$explicit_map — it will not register." );

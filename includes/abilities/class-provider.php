@@ -213,6 +213,9 @@ class Provider {
 
 				'edit_posts' => fn() => current_user_can( 'edit_posts' ),
 
+				// Anyone who can edit pets, whatever else they may edit.
+				'edit_pets' => fn() => current_user_can( \Petsync\Core\Capabilities::EDIT_PETS ),
+
 				default => fn() => current_user_can( $permission ),
 			};
 		}

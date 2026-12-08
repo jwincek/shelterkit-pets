@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **The Pet Staff role, and permissions of pets' own.** Pets used the
+  blog-post permissions, so a volunteer who printed kennel cards had to be an
+  Editor, and could then edit every page on the site. An Author who added pets
+  could also publish blog posts. Pets now have a capability type of their own,
+  `vcps_pet`, and the new Pet Staff role holds its ten capabilities
+  (`edit_vcps_pets`, `edit_others_vcps_pets` and the rest) and nothing else
+  but `read` and `upload_files`. Pet Staff add and edit every pet, upload
+  photos, manage the pet categories and print kennel cards. Spreadsheet import
+  and export, Sync Settings and Shelter Details stay with administrators.
+  After logging in, Pet Staff land on the pet list, where WordPress would
+  have shown them their profile. On a WooCommerce site, anyone who can edit
+  pets is let into wp-admin and keeps the toolbar; WooCommerce otherwise keeps
+  out anyone who cannot edit posts. (#156)
+
+### Changed
+- **Each role keeps the pet access it had.** Updating gives every role,
+  custom roles included, the pet permissions matching the post permissions it
+  holds (migration 13), so Editors still edit every pet, Authors their own,
+  and Contributors submit pets for review. A new install gets the same when it
+  is activated. It is done once: a pet permission the site later takes away
+  from a role stays away, even when the plugin is reactivated.
+- Adding, renaming and deleting breeds and the other pet categories takes the
+  permission to edit everyone's pets, `edit_others_vcps_pets`, instead of
+  `manage_categories`. Assigning them takes `edit_vcps_pets` instead of
+  `edit_posts`. For WordPress's own roles these are the same people as before.
+- Kennel Cards takes `edit_others_vcps_pets` instead of `edit_others_posts`,
+  and the `petsync/set-pet-gallery` ability `edit_vcps_pets` instead of
+  `edit_posts`. Code that checks `edit_posts` to decide who may work with pets
+  should check `edit_vcps_pets`.
+- Deleting the plugin with **Delete all data when this plugin is deleted** on
+  also removes the Pet Staff role and the pet permissions. The default keeps
+  them, with the pets.
+
 ## [3.0.0] - 2026-11-25
 
 ### Removed

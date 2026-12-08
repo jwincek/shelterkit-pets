@@ -881,7 +881,7 @@
       "label": "Set Pet Gallery",
       "description": "Replaces a pet's hand-curated gallery with the given attachments. An empty list clears it, which for an imported pet restores its provider images.",
       "category": "pets",
-      "permission": "edit_posts",
+      "permission": "edit_pets",
       "meta": {
         "annotations": {
           "readonly": false,

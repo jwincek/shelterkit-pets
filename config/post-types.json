@@ -11,6 +11,9 @@
       "show_in_rest": true,
       "rewrite": { "slug": "adopt/pets" },
       "menu_icon": "dashicons-pets",
+      "_comment_capability_type": "Pets have permissions of their own (edit_vcps_pets, publish_vcps_pets and so on), so a role can work with pets without editing the rest of the site. The names are stored in every site's roles and must never change. Must match Petsync\\Core\\Capabilities::TYPE.",
+      "capability_type": [ "vcps_pet", "vcps_pets" ],
+      "map_meta_cap": true,
       "supports": [ "title", "editor", "thumbnail", "excerpt", "custom-fields" ]
     }
   }
