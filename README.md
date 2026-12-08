@@ -55,7 +55,7 @@ build step.
 2. Activate it.
 3. Add an animal under **Pets → Add New**, or import a spreadsheet from
    **Pets → Import**. Using Petstablished? Enter your public key under
-   **Pets → Sync Settings** and click **Sync Now** instead.
+   **Pets → Settings** and click **Sync Now** instead.
 4. Add the pet blocks to your pages from the block inserter.
 
 Install the release zip, not a clone of this repository. The repository also

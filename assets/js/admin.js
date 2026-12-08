@@ -1,5 +1,5 @@
 /**
- * Sync Settings and Sync Log screens (No Build)
+ * Settings and Sync Log screens (No Build)
  *
  * The batched "Sync Now" runner, and the Show/Hide details toggle on the
  * log. Both were inline <script> blocks printed by Petsync_Admin; they live

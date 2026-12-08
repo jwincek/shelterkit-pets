@@ -18,6 +18,12 @@ class Petsync_Admin {
 	public const PAGE_SLUG     = 'shelterkit-pets';
 	public const LOG_PAGE_SLUG = 'shelterkit-pets-log';
 
+	/**
+	 * The HTML id of the Petstablished section on the Settings screen, for
+	 * links straight to it.
+	 */
+	public const PETSTABLISHED_SECTION = 'petsync-settings-petstablished';
+
 	public function __construct() {
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
@@ -30,8 +36,8 @@ class Petsync_Admin {
 	public function add_menu(): void {
 		add_submenu_page(
 			'edit.php?post_type=vcps_pet',
-			__( 'Petstablished Sync', 'shelterkit-pets' ),
-			__( 'Sync Settings', 'shelterkit-pets' ),
+			__( 'Settings', 'shelterkit-pets' ),
+			__( 'Settings', 'shelterkit-pets' ),
 			'manage_options',
 			self::PAGE_SLUG,
 			array( $this, 'render_settings_page' )
@@ -58,39 +64,51 @@ class Petsync_Admin {
 			)
 		);
 
-		// API Settings Section.
+		// Two sections: what applies however pets are added, and the
+		// Petstablished connection, which most shelters never use. A shelter
+		// adding pets by hand used to find the data-removal switch on a page
+		// named after a platform it has no account with. Another platform
+		// becomes another section, not another page.
 		add_settings_section(
-			'api_settings',
-			__( 'API Configuration', 'shelterkit-pets' ),
-			fn() => printf( '<p>%s</p>', esc_html__( 'Connect to your Petstablished account.', 'shelterkit-pets' ) ),
-			self::PAGE_SLUG
+			'general',
+			__( 'General', 'shelterkit-pets' ),
+			fn() => printf( '<p>%s</p>', esc_html__( 'These apply however your pets are added.', 'shelterkit-pets' ) ),
+			self::PAGE_SLUG,
+			self::section_wrapper( 'petsync-settings-general' )
 		);
 
-		add_settings_field( 'public_key', __( 'Public Key', 'shelterkit-pets' ), array( $this, 'render_public_key_field' ), self::PAGE_SLUG, 'api_settings' );
+		add_settings_field( 'delete_data_on_uninstall', __( 'Data Removal', 'shelterkit-pets' ), array( $this, 'render_delete_data_field' ), self::PAGE_SLUG, 'general' );
 
-		// Sync Settings Section.
 		add_settings_section(
-			'sync_settings',
-			__( 'Sync Options', 'shelterkit-pets' ),
-			fn() => printf( '<p>%s</p>', esc_html__( 'Configure automatic synchronization.', 'shelterkit-pets' ) ),
-			self::PAGE_SLUG
+			'petstablished',
+			__( 'Petstablished', 'shelterkit-pets' ),
+			fn() => printf( '<p>%s</p>', esc_html__( 'Import your animals from your Petstablished account and keep them up to date. Not needed if you add pets by hand or from a spreadsheet.', 'shelterkit-pets' ) ),
+			self::PAGE_SLUG,
+			self::section_wrapper( self::PETSTABLISHED_SECTION )
 		);
 
-		add_settings_field( 'auto_sync', __( 'Auto Sync', 'shelterkit-pets' ), array( $this, 'render_auto_sync_field' ), self::PAGE_SLUG, 'sync_settings' );
-		add_settings_field( 'sync_interval', __( 'Sync Interval', 'shelterkit-pets' ), array( $this, 'render_sync_interval_field' ), self::PAGE_SLUG, 'sync_settings' );
-		add_settings_field( 'batch_size', __( 'Batch Size', 'shelterkit-pets' ), array( $this, 'render_batch_size_field' ), self::PAGE_SLUG, 'sync_settings' );
-		add_settings_field( 'sync_species', __( 'Species to sync', 'shelterkit-pets' ), array( $this, 'render_sync_species_field' ), self::PAGE_SLUG, 'sync_settings', array( 'label_for' => 'petsync_sync_species' ) );
-		add_settings_field( 'public_statuses', __( 'Statuses shown on the site', 'shelterkit-pets' ), array( $this, 'render_public_statuses_field' ), self::PAGE_SLUG, 'sync_settings' );
+		add_settings_field( 'public_key', __( 'Public Key', 'shelterkit-pets' ), array( $this, 'render_public_key_field' ), self::PAGE_SLUG, 'petstablished' );
+		add_settings_field( 'auto_sync', __( 'Auto Sync', 'shelterkit-pets' ), array( $this, 'render_auto_sync_field' ), self::PAGE_SLUG, 'petstablished' );
+		add_settings_field( 'sync_interval', __( 'Sync Interval', 'shelterkit-pets' ), array( $this, 'render_sync_interval_field' ), self::PAGE_SLUG, 'petstablished' );
+		add_settings_field( 'batch_size', __( 'Batch Size', 'shelterkit-pets' ), array( $this, 'render_batch_size_field' ), self::PAGE_SLUG, 'petstablished' );
+		add_settings_field( 'sync_species', __( 'Species to sync', 'shelterkit-pets' ), array( $this, 'render_sync_species_field' ), self::PAGE_SLUG, 'petstablished', array( 'label_for' => 'petsync_sync_species' ) );
+		// Only synced pets: staff publish a pet they added themselves, or not.
+		add_settings_field( 'public_statuses', __( 'Publish synced pets with these statuses', 'shelterkit-pets' ), array( $this, 'render_public_statuses_field' ), self::PAGE_SLUG, 'petstablished' );
+	}
 
-		// Uninstall Section.
-		add_settings_section(
-			'uninstall_settings',
-			__( 'Uninstall', 'shelterkit-pets' ),
-			fn() => printf( '<p>%s</p>', esc_html__( 'What happens when the plugin is deleted from the Plugins screen.', 'shelterkit-pets' ) ),
-			self::PAGE_SLUG
+	/**
+	 * A settings section wrapped in an element with the id, so a link can go
+	 * straight to it.
+	 *
+	 * @param string $id HTML id.
+	 * @return array{before_section: string, after_section: string, section_class: string}
+	 */
+	private static function section_wrapper( string $id ): array {
+		return array(
+			'before_section' => '<div id="' . esc_attr( $id ) . '" class="%s">',
+			'after_section'  => '</div>',
+			'section_class'  => 'petsync-settings-section',
 		);
-
-		add_settings_field( 'delete_data_on_uninstall', __( 'Data Removal', 'shelterkit-pets' ), array( $this, 'render_delete_data_field' ), self::PAGE_SLUG, 'uninstall_settings' );
 	}
 
 	public const SCHEDULE_6PM_SKIP_SUNDAY = 'daily_6pm_skip_sunday';
@@ -376,8 +394,19 @@ class Petsync_Admin {
 		$next_cron  = $settings['auto_sync'] ? wp_next_scheduled( 'petsync_scheduled_sync' ) : false;
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Petstablished Sync', 'shelterkit-pets' ); ?></h1>
+			<h1><?php esc_html_e( 'Settings', 'shelterkit-pets' ); ?></h1>
 
+			<?php
+			// "Settings saved." WordPress prints it only on its own Settings
+			// screens, so a save here used to come back without a word.
+			settings_errors();
+
+			// The sync status and Sync Now only mean something once there is
+			// a key. Without one this card said, in red, to enter it: on what
+			// is now the only Settings screen, that read as an error to every
+			// shelter that adds its pets itself.
+			if ( '' !== (string) $settings['public_key'] ) :
+				?>
 			<!-- Sync Status Card -->
 			<div class="card" style="max-width: 600px; margin-bottom: 20px;">
 				<h2><?php esc_html_e( 'Sync Status', 'shelterkit-pets' ); ?></h2>
@@ -418,7 +447,7 @@ class Petsync_Admin {
 				</div>
 
 				<p>
-					<button type="button" id="sync-button" class="button button-primary" <?php echo empty( $settings['public_key'] ) ? 'disabled' : ''; ?>>
+					<button type="button" id="sync-button" class="button button-primary">
 						<?php esc_html_e( 'Sync Now', 'shelterkit-pets' ); ?>
 					</button>
 					
@@ -430,13 +459,8 @@ class Petsync_Admin {
 						<?php printf( /* translators: %d: number of pets */ esc_html__( '%d pets in database', 'shelterkit-pets' ), (int) $total ); ?>
 					</span>
 				</p>
-
-				<?php if ( empty( $settings['public_key'] ) ) : ?>
-					<p class="description" style="color: #d63638;">
-						<?php esc_html_e( 'Please enter your Public Key below to enable syncing.', 'shelterkit-pets' ); ?>
-					</p>
-				<?php endif; ?>
 			</div>
+			<?php endif; ?>
 
 			<!-- Settings Form -->
 			<form method="post" action="options.php">
@@ -473,8 +497,8 @@ class Petsync_Admin {
 				<div class="card" style="max-width: 600px;">
 					<p><?php esc_html_e( 'No syncs have been recorded yet.', 'shelterkit-pets' ); ?></p>
 					<p>
-						<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=vcps_pet&page=' . self::PAGE_SLUG ) ); ?>">
-							<?php esc_html_e( 'Go to Sync Settings', 'shelterkit-pets' ); ?>
+						<a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=vcps_pet&page=' . self::PAGE_SLUG ) . '#' . self::PETSTABLISHED_SECTION ); ?>">
+							<?php esc_html_e( 'Go to Settings', 'shelterkit-pets' ); ?>
 						</a>
 					</p>
 				</div>

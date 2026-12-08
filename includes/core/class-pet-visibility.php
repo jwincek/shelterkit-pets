@@ -14,7 +14,7 @@
  *
  * - A synced pet is published only if its status is one the site shows.
  *   Available, Adoption Pending and On Hold by default; a shelter can choose
- *   others on the Sync Settings screen. Pets entered by hand are left to
+ *   others under Pets → Settings. Pets entered by hand are left to
  *   staff, who publish them or not themselves.
  * - Only an available pet offers the adoption application.
  * - Visitors cannot list the statuses the site does not show. Staff can.
