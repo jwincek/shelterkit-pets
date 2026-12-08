@@ -13,6 +13,8 @@
       "hierarchical": false,
       "show_in_rest": true,
       "show_admin_column": true,
+      "_comment_single_choice": "One status per pet, chosen from a dropdown of existing statuses in the editor, Quick Edit and Bulk Edit, never typed: a typo would make a status none of the plugin's rules recognise, so the pet would stop taking applications or never be reported adopted. New statuses come from the sync or Pets > Statuses. Needs show_admin_column, because Quick Edit's dropdown hangs off the column.",
+      "single_choice": true,
       "_comment_default_term": "Assigned by WordPress when a pet is saved with no status chosen. Hand-created pets would otherwise have none, and the listing grid filters on 'available' — so they would render on their own page but never on the archive.",
       "default_term": "available",
       "default_terms": [
@@ -50,6 +52,9 @@
       "hierarchical": false,
       "show_in_rest": true,
       "show_admin_column": true,
+      "_comment_single_choice": "One species per pet, chosen from a dropdown like the status. Unlike statuses, a shelter's species are not a fixed list, so the editor also offers Add new to anyone allowed to create terms: a deliberate step rather than a free-text box where a typo makes a species.",
+      "single_choice": true,
+      "add_new_in_editor": true,
       "rewrite": {
         "slug": "pet_animal"
       },

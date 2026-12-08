@@ -21,6 +21,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   have shown them their profile. On a WooCommerce site, anyone who can edit
   pets is let into wp-admin and keeps the toolbar; WooCommerce otherwise keeps
   out anyone who cannot edit posts. (#156)
+- **Mark adopted and Print kennel card on the Pets list.** Each row offers
+  the two things done to a pet most days. Mark adopted sets the status in one
+  click, for a pet entered by hand; a synced pet's status comes from its
+  platform. Print kennel card opens Kennel Cards with that pet already ticked.
+  (#157)
+
+### Fixed
+- **A typo in Quick Edit made a new status.** Quick Edit showed Status and
+  Species as free text, and WordPress turns a name that matches no term into
+  a new term. A volunteer who typed "Adoptd" made a status none of the
+  plugin's rules recognise, so the pet stopped taking applications, or a
+  partner site never heard it was adopted, and nothing on screen said so.
+  Anyone who could edit the pet could do it, Authors included. Status and
+  Species are now dropdowns of the terms that exist, in Quick Edit, Bulk Edit
+  and the block editor, where a pet could also collect several of each. New
+  statuses come from the sync or **Pets → Statuses**; a new species can still
+  be added in the editor, as a deliberate step, by anyone allowed to create
+  terms. A synced pet's status and species are left to its platform, which
+  would put them back on the next sync. Breed stays free text: it is an open
+  list. (#157)
 
 ### Changed
 - **Each role keeps the pet access it had.** Updating gives every role,

@@ -101,14 +101,18 @@ class CPT_Registry {
 
 		foreach ( $taxonomies as $slug => $config ) {
 			$args = [
-				'labels'            => self::build_labels( $config['labels'] ),
-				'public'            => $config['public'] ?? true,
-				'show_ui'           => $config['show_ui'] ?? true,
-				'show_in_rest'      => $config['show_in_rest'] ?? true,
-				'hierarchical'      => $config['hierarchical'] ?? false,
-				'rewrite'           => $config['rewrite'] ?? [ 'slug' => $slug ],
-				'rest_base'         => $config['rest_base'] ?? $slug,
-				'show_admin_column' => $config['show_admin_column'] ?? false,
+				'labels'             => self::build_labels( $config['labels'] ),
+				'public'             => $config['public'] ?? true,
+				'show_ui'            => $config['show_ui'] ?? true,
+				'show_in_rest'       => $config['show_in_rest'] ?? true,
+				'hierarchical'       => $config['hierarchical'] ?? false,
+				'rewrite'            => $config['rewrite'] ?? [ 'slug' => $slug ],
+				'rest_base'          => $config['rest_base'] ?? $slug,
+				'show_admin_column'  => $config['show_admin_column'] ?? false,
+				// Quick Edit's own box for a non-hierarchical taxonomy is free
+				// text that creates any name it does not recognise. A
+				// single-choice taxonomy gets Petsync_Pet_List's dropdown instead.
+				'show_in_quick_edit' => empty( $config['single_choice'] ),
 			];
 
 			$capabilities = self::term_capabilities( (array) ( $config['post_types'] ?? [] ) );

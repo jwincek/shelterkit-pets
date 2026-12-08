@@ -48,6 +48,9 @@
  *                     taxonomies.json declares.
  *  17. directive-ids — a second watch, init or run directive on one element
  *                     is told apart with three hyphens, not two.
+ *  18. single-choice — a single_choice taxonomy shows its admin column, which
+ *                     Quick Edit's dropdown hangs off, and add_new_in_editor
+ *                     appears only on a single_choice taxonomy.
  *
  * Usage:
  *   php bin/validate-config.php [--format=human|json]
@@ -1256,6 +1259,20 @@ foreach ( $directive_files as $directive_file ) {
 			$line = substr_count( substr( $source, 0, $offset ), "\n" ) + 1;
 			$add( 'error', 'directive-ids', substr( $directive_file, strlen( $root ) + 1 ) . ":$line uses a two-hyphen unique ID ({$match}…), which WordPress 7.2 ignores. Use three hyphens: data-wp-watch---name." );
 		}
+	}
+}
+
+// ── Check 18: single-choice taxonomies can be edited where they are offered ──
+// WordPress prints a Quick Edit box per list column, and Petsync_Pet_List puts
+// a single-choice taxonomy's dropdown in its column's. Without the column the
+// dropdown never prints, and the free-text box it replaces is gone too, so the
+// taxonomy could not be set from Quick Edit at all, with no error anywhere.
+foreach ( (array) ( $taxonomies_json['taxonomies'] ?? [] ) as $tax_slug => $tax_cfg ) {
+	if ( ! empty( $tax_cfg['single_choice'] ) && empty( $tax_cfg['show_admin_column'] ) ) {
+		$add( 'error', 'single-choice', "taxonomies.json: '$tax_slug' is single_choice but not show_admin_column, so Quick Edit would offer no way to set it." );
+	}
+	if ( ! empty( $tax_cfg['add_new_in_editor'] ) && empty( $tax_cfg['single_choice'] ) ) {
+		$add( 'error', 'single-choice', "taxonomies.json: '$tax_slug' has add_new_in_editor without single_choice, which nothing reads." );
 	}
 }
 
