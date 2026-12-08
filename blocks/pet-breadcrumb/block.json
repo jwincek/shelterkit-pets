@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Breadcrumb",
 	"category": "petsync",
-	"description": "Breadcrumb trail: Home › Adoptable Pets › Pet Name.",
+	"icon": "arrow-left-alt",
+	"description": "Goes inside Pet Details. A trail back to your pets page, such as Home › Adoptable Pets › Biscuit.",
 	"keywords": ["pet", "breadcrumb", "navigation", "back"],
 	"ancestor": ["petsync/pet-details"],
 	"textdomain": "shelterkit-pets",
@@ -31,5 +32,6 @@
 			"margin": true
 		}
 	},
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php"
 }

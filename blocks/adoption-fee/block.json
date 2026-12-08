@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Adoption Fee",
 	"category": "petsync",
-	"description": "Displays the adoption fee. Renders nothing automatically if no fee is set for the pet.",
+	"icon": "tag",
+	"description": "Goes inside Pet Adoption CTA. The pet's adoption fee, or nothing when no fee is set.",
 	"keywords": ["pet", "adoption", "fee", "price"],
 	"ancestor": ["petsync/pet-adoption-cta"],
 	"textdomain": "shelterkit-pets",
@@ -15,5 +16,6 @@
 		"html": false,
 		"reusable": false
 	},
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php"
 }

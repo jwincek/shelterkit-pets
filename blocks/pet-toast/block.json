@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Notifications",
 	"category": "petsync",
-	"description": "Floating toast that surfaces favorites, comparison, and sharing confirmations. Add once per page (bundled in the Pet Floating UI template part).",
+	"icon": "megaphone",
+	"description": "Short messages that confirm a visitor's favorites, comparisons and shares. Add it once per page. Included in the Pet Floating UI template part.",
 	"keywords": ["toast", "notification", "feedback", "status"],
 	"textdomain": "shelterkit-pets",
 	"supports": {
@@ -14,6 +15,7 @@
 		"reusable": false,
 		"interactivity": true
 	},
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
 }

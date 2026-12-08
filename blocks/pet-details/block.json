@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Details",
 	"category": "petsync",
-	"description": "Display comprehensive pet information using customizable inner blocks with pet data bindings.",
+	"icon": "pets",
+	"description": "A pet's full profile, for the single pet template. The blocks that go inside it, from photos to the adoption button, can be rearranged or removed.",
 	"keywords": ["pet", "details", "profile", "adoption"],
 	"textdomain": "shelterkit-pets",
 	"attributes": {

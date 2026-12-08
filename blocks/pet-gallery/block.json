@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Gallery",
 	"category": "petsync",
-	"description": "Display pet photos with lightbox functionality.",
+	"icon": "format-gallery",
+	"description": "Goes inside Pet Details. The pet's photos and videos, opening full size when clicked.",
 	"keywords": [
 		"pet",
 		"gallery",
@@ -71,6 +72,7 @@
 		"interactivity": true
 	},
 	"viewScriptModule": "file:./view.js",
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
 }

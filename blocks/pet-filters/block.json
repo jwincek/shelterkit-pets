@@ -3,9 +3,10 @@
 	"apiVersion": 3,
 	"name": "petsync/pet-filters",
 	"version": "3.0.0",
-	"title": "Pet Filters",
+	"title": "Pet Filters (deprecated)",
 	"category": "theme",
-	"description": "Filter form for pet listings. Works without JavaScript via URL parameters.",
+	"icon": "filter",
+	"description": "Replaced by the filters built into Pet Listing Grid. Kept so pages that already use it keep working.",
 	"keywords": [
 		"pet",
 		"filter",
@@ -104,6 +105,7 @@
 		"interactivity": true
 	},
 	"viewScriptModule": "file:./view.js",
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
 }

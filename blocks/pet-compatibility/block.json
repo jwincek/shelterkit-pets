@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Compatibility",
 	"category": "petsync",
-	"description": "Display pet compatibility with dogs, cats, and children.",
+	"icon": "groups",
+	"description": "Goes inside Pet Details. Whether the pet gets along with dogs, cats and children.",
 	"keywords": ["pet", "compatibility", "dogs", "cats", "kids", "good with"],
 	"ancestor": ["petsync/pet-details"],
 	"textdomain": "shelterkit-pets",
@@ -37,6 +38,7 @@
 		},
 		"interactivity": true
 	},
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
 }

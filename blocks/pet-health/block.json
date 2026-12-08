@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Health",
 	"category": "petsync",
-	"description": "Display pet health information like vaccinations, spay/neuter status, and more.",
+	"icon": "plus-alt",
+	"description": "Goes inside Pet Details. Spay/neuter, vaccinations, house training and other health notes, each of which can be switched off.",
 	"keywords": ["pet", "health", "vaccinations", "spayed", "neutered", "hypoallergenic", "declawed"],
 	"ancestor": ["petsync/pet-details"],
 	"textdomain": "shelterkit-pets",
@@ -33,6 +34,7 @@
 		},
 		"interactivity": true
 	},
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
 }

@@ -3,9 +3,10 @@
 	"apiVersion": 3,
 	"name": "petsync/pet-favorites-toggle",
 	"version": "3.0.0",
-	"title": "Favorites Toggle",
+	"title": "Favorites Toggle (deprecated)",
 	"category": "theme",
-	"description": "Button to show only favorited pets in a listing.",
+	"icon": "heart",
+	"description": "Replaced by Pet Favorites Modal. Kept so pages that already use it keep working.",
 	"keywords": [
 		"pet",
 		"favorites",
@@ -22,6 +23,7 @@
 		"html": false,
 		"interactivity": true
 	},
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
 }

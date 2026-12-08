@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Adoption CTA",
 	"category": "petsync",
-	"description": "Display adoption fee and application link or downloadable PDF form.",
+	"icon": "heart",
+	"description": "Goes inside Pet Details. The adoption fee and the button to apply.",
 	"keywords": ["pet", "adoption", "cta", "fee", "apply", "pdf", "form"],
 	"parent": ["petsync/pet-details"],
 	"textdomain": "shelterkit-pets",
@@ -20,6 +21,7 @@
 		},
 		"interactivity": true
 	},
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
 }

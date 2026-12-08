@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Slider",
 	"category": "widgets",
-	"description": "A carousel slider showcasing available pets. Perfect for home pages, 404 pages, or anywhere you want to highlight adoptable pets.",
+	"icon": "slides",
+	"description": "A carousel of adoptable pets for your home page, a 404 page or anywhere you want to feature them. It can also show pets similar to the one being viewed.",
 	"keywords": ["pet", "slider", "carousel", "adoptable", "featured", "hero", "404", "similar"],
 	"textdomain": "shelterkit-pets",
 	"usesContext": ["postId", "postType"],
@@ -141,6 +142,7 @@
 		"interactivity": true
 	},
 	"viewScriptModule": "file:./view.js",
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
 }
