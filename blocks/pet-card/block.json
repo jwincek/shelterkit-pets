@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Card",
 	"category": "theme",
-	"description": "Display a pet card with image, name, and quick actions.",
+	"icon": "id-alt",
+	"description": "One pet as a card, with their photo, name, and buttons to favorite or compare them. Use it inside a Query Loop of pets.",
 	"keywords": [
 		"pet",
 		"animal",
@@ -45,6 +46,7 @@
 		},
 		"interactivity": true
 	},
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
 }

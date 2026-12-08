@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Back to Top",
 	"category": "petsync",
-	"description": "Floating button that scrolls back to the top of the page. Appears after scrolling down.",
+	"icon": "arrow-up-alt",
+	"description": "A floating button that takes visitors back to the top once they have scrolled down. Included in the Pet Floating UI template part.",
 	"keywords": ["back", "top", "scroll", "navigation"],
 	"textdomain": "shelterkit-pets",
 	"attributes": {
@@ -24,6 +25,7 @@
 		"multiple": false,
 		"interactivity": true
 	},
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css",
 	"viewScriptModule": "file:./view.js"

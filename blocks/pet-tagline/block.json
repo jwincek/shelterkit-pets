@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Tagline",
 	"category": "petsync",
-	"description": "Quick-facts tagline with taxonomy filter links (e.g. Dog · Labrador · Young · Male · Medium).",
+	"icon": "tag",
+	"description": "Goes inside Pet Details. A one-line summary, such as Dog · Labrador · Young · Male, where each part links to similar pets.",
 	"keywords": ["pet", "tagline", "quick", "facts", "summary"],
 	"ancestor": ["petsync/pet-details"],
 	"textdomain": "shelterkit-pets",
@@ -23,5 +24,6 @@
 			"margin": true
 		}
 	},
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php"
 }

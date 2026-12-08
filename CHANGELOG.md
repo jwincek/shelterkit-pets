@@ -70,6 +70,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   entered, instead of a red note asking for one. Saving now says "Settings
   saved.", which it never did. The address and the stored settings are
   unchanged. (#159)
+- **Every block has a description and an icon, in the editor and on the
+  plugin's WordPress.org page.** The page listed 20 of the 21 blocks by title
+  alone. WordPress.org skips a block.json that names no editor script, and
+  those 20 loaded theirs from a shared file. They now name it. Each block's
+  title, description and icon live only in its block.json. The editor had
+  shown a second copy, which had drifted from the first. The descriptions are
+  rewritten for whoever is choosing a block. The ten blocks that work only
+  inside Pet Details or Pet Adoption CTA now say so. Pet Card, Pet Details,
+  Pet Listing Grid and Pet Slider shared one paw icon, and now have one each;
+  Pet Details keeps the paw. (#165)
 - **Each role keeps the pet access it had.** Updating gives every role,
   custom roles included, the pet permissions matching the post permissions it
   holds (migration 13), so Editors still edit every pet, Authors their own,

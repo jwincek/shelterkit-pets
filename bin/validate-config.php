@@ -51,6 +51,9 @@
  *  18. single-choice — a single_choice taxonomy shows its admin column, which
  *                     Quick Edit's dropdown hangs off, and add_new_in_editor
  *                     appears only on a single_choice taxonomy.
+ *  19. wporg-blocks  — every block.json is one the WordPress.org listing
+ *                     accepts, with a title, description and dashicon, and no
+ *                     registerBlockType() call repeats those three.
  *
  * Usage:
  *   php bin/validate-config.php [--format=human|json]
@@ -1273,6 +1276,65 @@ foreach ( (array) ( $taxonomies_json['taxonomies'] ?? [] ) as $tax_slug => $tax_
 	}
 	if ( ! empty( $tax_cfg['add_new_in_editor'] ) && empty( $tax_cfg['single_choice'] ) ) {
 		$add( 'error', 'single-choice', "taxonomies.json: '$tax_slug' has add_new_in_editor without single_choice, which nothing reads." );
+	}
+}
+
+// ── Check 19: every block appears properly on the WordPress.org listing ──────
+// The plugin page's Blocks section is built from block.json. The directory's
+// importer discards a block.json that declares neither script nor editorScript.
+// It then scrapes the title out of the JavaScript, so the block is listed with
+// no description and the default icon: 20 of the 21 blocks were (#165). The
+// icon is read from block.json only. The editor draws a string icon only as a
+// dashicon, so block.json cannot carry an SVG.
+//
+// The same three settings must not be repeated in a registerBlockType() call.
+// Settings passed there override block.json in the editor, so the editor shows
+// a copy the listing never sees. The descriptions of 11 blocks had drifted that
+// way. The scan reads a call's own settings at two tabs of indentation, which
+// is how the formatter lays them out; nested objects sit deeper.
+foreach ( glob( $root . '/blocks/*/block.json' ) as $block_json ) {
+	$rel  = substr( $block_json, strlen( $root ) + 1 );
+	$json = json_decode( (string) file_get_contents( $block_json ), true );
+
+	if ( ! is_array( $json ) ) {
+		$add( 'error', 'wporg-blocks', "$rel is not valid JSON." );
+		continue;
+	}
+
+	if ( empty( $json['script'] ) && empty( $json['editorScript'] ) ) {
+		$add( 'error', 'wporg-blocks', "$rel declares neither script nor editorScript, so the WordPress.org listing ignores it and shows the block with no description or icon." );
+	}
+
+	foreach ( [ 'title', 'description', 'icon' ] as $key ) {
+		if ( ! is_string( $json[ $key ] ?? null ) || '' === trim( $json[ $key ] ) ) {
+			$add( 'error', 'wporg-blocks', "$rel has no $key. The WordPress.org listing reads it from block.json only." );
+		}
+	}
+
+	if ( is_string( $json['icon'] ?? null ) && ! preg_match( '/^[a-z0-9-]+$/', $json['icon'] ) ) {
+		$add( 'error', 'wporg-blocks', "$rel: icon must be a dashicon name. The editor draws a string icon only as a dashicon." );
+	}
+}
+
+foreach ( array_merge( glob( $root . '/assets/js/*.js' ) ?: [], glob( $root . '/blocks/*/*.js' ) ?: [] ) as $js_file ) {
+	$js_src = (string) file_get_contents( $js_file );
+
+	if ( ! preg_match_all( "/registerBlockType\(\s*'([^']+)'/", $js_src, $m, PREG_OFFSET_CAPTURE ) ) {
+		continue;
+	}
+
+	$count = count( $m[0] );
+	foreach ( $m[1] as $i => $hit ) {
+		$start = (int) $m[0][ $i ][1];
+		$end   = ( $i + 1 < $count ) ? (int) $m[0][ $i + 1 ][1] : strlen( $js_src );
+
+		if ( preg_match_all( '/^\t\t(title|description|icon)\s*:/m', substr( $js_src, $start, $end - $start ), $keys ) ) {
+			$add(
+				'error',
+				'wporg-blocks',
+				substr( $js_file, strlen( $root ) + 1 ) . ": registerBlockType( '{$hit[0]}' ) sets " . implode( ', ', array_unique( $keys[1] ) ) . '. It overrides block.json in the editor, and the WordPress.org listing shows the block.json copy.'
+			);
+		}
 	}
 }
 

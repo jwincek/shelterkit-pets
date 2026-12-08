@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Adoption Action",
 	"category": "petsync",
-	"description": "Adoption application button — links to Petstablished form, an internal page, or provides a PDF download.",
+	"icon": "download",
+	"description": "Goes inside Pet Adoption CTA. The button to apply: to your Petstablished form, a page on your site, or a PDF application to download.",
 	"keywords": ["pet", "adoption", "button", "apply", "pdf", "form", "page"],
 	"ancestor": ["petsync/pet-adoption-cta"],
 	"textdomain": "shelterkit-pets",
@@ -52,6 +53,7 @@
 			"padding": true
 		}
 	},
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
 }

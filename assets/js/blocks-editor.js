@@ -32,26 +32,6 @@
 
 	// === SVG Icon Library ===
 	const icons = {
-		paw: el(
-			'svg',
-			{
-				width: 24,
-				height: 24,
-				viewBox: '0 0 24 24',
-				fill: 'none',
-				stroke: 'currentColor',
-				strokeWidth: 2,
-			},
-			el( 'path', {
-				d: 'M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5M14 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.96-1.45-2.344-2.5',
-			} ),
-			el( 'path', {
-				d: 'M8 14v.5M16 14v.5M11.25 16.25h1.5L12 17l-.75-.75Z',
-			} ),
-			el( 'path', {
-				d: 'M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444c0-1.061-.162-2.2-.493-3.309',
-			} )
-		),
 		dog: el(
 			'svg',
 			{
@@ -220,18 +200,17 @@
 		),
 	};
 
-	// Common icon for pet blocks.
-	const pawIcon = icons.paw;
+	/*
+	 * Each block's title, description and icon come from its block.json, which
+	 * WordPress passes to the editor before this file runs. They are not repeated
+	 * here: settings given to registerBlockType() override block.json, so a copy
+	 * here is what the editor shows, while the WordPress.org listing reads only
+	 * block.json. The two copies had drifted apart (#165).
+	 */
 
 	// === Pet Card ===
 	registerBlockType( 'petsync/pet-card', {
-		title: __( 'Pet Card', 'shelterkit-pets' ),
-		description: __(
-			'Display a single pet card with image and details.',
-			'shelterkit-pets'
-		),
 		category: 'widgets',
-		icon: pawIcon,
 		keywords: [ 'pet', 'animal', 'adoption', 'card' ],
 		supports: { html: false },
 		attributes: {
@@ -292,13 +271,7 @@
 
 	// === Pet Listing Grid ===
 	registerBlockType( 'petsync/pet-listing-grid', {
-		title: __( 'Pet Listing Grid', 'shelterkit-pets' ),
-		description: __(
-			'Display a filterable grid of adoptable pets with instant client-side filtering.',
-			'shelterkit-pets'
-		),
 		category: 'widgets',
-		icon: pawIcon,
 		keywords: [ 'pet', 'listing', 'grid', 'archive', 'adoption' ],
 		supports: { html: false, align: [ 'wide', 'full' ] },
 		attributes: {
@@ -327,13 +300,7 @@
 
 	// === Pet Details ===
 	registerBlockType( 'petsync/pet-details', {
-		title: __( 'Pet Details', 'shelterkit-pets' ),
-		description: __(
-			'Display comprehensive pet profile information.',
-			'shelterkit-pets'
-		),
 		category: 'widgets',
-		icon: pawIcon,
 		keywords: [ 'pet', 'details', 'profile', 'single' ],
 		supports: { html: false, align: [ 'wide', 'full' ] },
 		attributes: {
@@ -451,13 +418,7 @@
 
 	// === Pet Compare Bar ===
 	registerBlockType( 'petsync/pet-compare-bar', {
-		title: __( 'Pet Compare Bar', 'shelterkit-pets' ),
-		description: __(
-			'Sticky bar showing pets selected for comparison.',
-			'shelterkit-pets'
-		),
 		category: 'widgets',
-		icon: 'columns',
 		keywords: [ 'pet', 'compare', 'comparison' ],
 		supports: { html: false, multiple: false },
 		attributes: {
@@ -514,13 +475,7 @@
 
 	// === Pet Filters (deprecated — use pet-listing-grid's built-in toolbar) ===
 	registerBlockType( 'petsync/pet-filters', {
-		title: __( 'Pet Filters (deprecated)', 'shelterkit-pets' ),
-		description: __(
-			"Deprecated — use the pet listing grid's built-in filter toolbar instead.",
-			'shelterkit-pets'
-		),
 		category: 'widgets',
-		icon: 'filter',
 		keywords: [],
 		supports: { html: false, inserter: false, align: [ 'wide', 'full' ] },
 		attributes: {
@@ -721,13 +676,7 @@
 
 	// === Pet Favorites Toggle (deprecated — use pet-favorites-modal) ===
 	registerBlockType( 'petsync/pet-favorites-toggle', {
-		title: __( 'Favorites Toggle (deprecated)', 'shelterkit-pets' ),
-		description: __(
-			'Deprecated — use Pet Favorites Modal instead.',
-			'shelterkit-pets'
-		),
 		category: 'widgets',
-		icon: 'heart',
 		keywords: [],
 		supports: { html: false, inserter: false },
 		attributes: {
@@ -765,13 +714,7 @@
 
 	// === Pet Slider ===
 	registerBlockType( 'petsync/pet-slider', {
-		title: __( 'Pet Slider', 'shelterkit-pets' ),
-		description: __(
-			'A carousel slider showcasing available pets. Perfect for home pages, 404 pages, or anywhere you want to highlight adoptable pets.',
-			'shelterkit-pets'
-		),
 		category: 'widgets',
-		icon: pawIcon,
 		keywords: [ 'pet', 'slider', 'carousel', 'featured', 'hero', '404' ],
 		supports: { html: false, align: [ 'wide', 'full' ] },
 		attributes: {
@@ -1118,13 +1061,7 @@
 
 	// === Pet Comparison ===
 	registerBlockType( 'petsync/pet-comparison', {
-		title: __( 'Pet Comparison', 'shelterkit-pets' ),
-		description: __(
-			'Display side-by-side comparison of selected pets.',
-			'shelterkit-pets'
-		),
 		category: 'widgets',
-		icon: 'columns',
 		keywords: [ 'pet', 'comparison', 'compare' ],
 		supports: { html: false, align: [ 'wide', 'full' ] },
 		/*
@@ -1192,13 +1129,7 @@
 
 	// Pet Gallery
 	registerBlockType( 'petsync/pet-gallery', {
-		title: __( 'Pet Gallery', 'shelterkit-pets' ),
-		description: __(
-			'Display pet photo gallery with lightbox.',
-			'shelterkit-pets'
-		),
 		category: 'petsync',
-		icon: 'format-gallery',
 		keywords: [ 'pet', 'gallery', 'photos', 'images' ],
 		parent: [ 'petsync/pet-details' ],
 		usesContext: [ 'postId', 'postType' ],
@@ -1344,13 +1275,7 @@
 
 	// Pet Actions (Favorite, Compare, Share buttons)
 	registerBlockType( 'petsync/pet-actions', {
-		title: __( 'Pet Actions', 'shelterkit-pets' ),
-		description: __(
-			'Display favorite, compare, and share action buttons.',
-			'shelterkit-pets'
-		),
 		category: 'petsync',
-		icon: 'heart',
 		keywords: [ 'pet', 'actions', 'favorite', 'compare', 'share' ],
 		parent: [ 'petsync/pet-details' ],
 		usesContext: [ 'postId', 'postType' ],
@@ -1532,13 +1457,7 @@
 
 	// Pet Attributes (breed, age, sex, size, etc.)
 	registerBlockType( 'petsync/pet-attributes', {
-		title: __( 'Pet Attributes', 'shelterkit-pets' ),
-		description: __(
-			'Display pet attributes like breed, age, sex, size in a definition list.',
-			'shelterkit-pets'
-		),
 		category: 'petsync',
-		icon: 'list-view',
 		keywords: [ 'pet', 'attributes', 'breed', 'age', 'sex', 'size' ],
 		parent: [ 'petsync/pet-details' ],
 		usesContext: [ 'postId', 'postType' ],
@@ -1715,13 +1634,7 @@
 
 	// Pet Compatibility (good with dogs, cats, kids)
 	registerBlockType( 'petsync/pet-compatibility', {
-		title: __( 'Pet Compatibility', 'shelterkit-pets' ),
-		description: __(
-			'Display pet compatibility with dogs, cats, and children.',
-			'shelterkit-pets'
-		),
 		category: 'petsync',
-		icon: 'groups',
 		keywords: [
 			'pet',
 			'compatibility',
@@ -2001,13 +1914,7 @@
 
 	// Pet Health (vaccinations, spayed/neutered, etc.)
 	registerBlockType( 'petsync/pet-health', {
-		title: __( 'Pet Health', 'shelterkit-pets' ),
-		description: __(
-			'Display pet health information like vaccinations and spay/neuter status.',
-			'shelterkit-pets'
-		),
 		category: 'petsync',
-		icon: 'plus-alt',
 		keywords: [ 'pet', 'health', 'vaccinations', 'spayed', 'neutered' ],
 		parent: [ 'petsync/pet-details' ],
 		usesContext: [ 'postId', 'postType' ],
@@ -2186,13 +2093,7 @@
 	// Content (heading, fee row, note, action button) is composed from native
 	// core blocks with Block Bindings + the petsync/adoption-action child block.
 	registerBlockType( 'petsync/pet-adoption-cta', {
-		title: __( 'Pet Adoption CTA', 'shelterkit-pets' ),
-		description: __(
-			'Display adoption fee and application link or downloadable PDF form.',
-			'shelterkit-pets'
-		),
 		category: 'petsync',
-		icon: 'heart',
 		keywords: [ 'pet', 'adoption', 'cta', 'apply', 'fee', 'pdf' ],
 		parent: [ 'petsync/pet-details' ],
 		usesContext: [ 'postId', 'postType' ],
@@ -2339,13 +2240,7 @@
 
 	// Back to Top — floating scroll-to-top button.
 	registerBlockType( 'petsync/back-to-top', {
-		title: __( 'Back to Top', 'shelterkit-pets' ),
-		description: __(
-			'Floating button that scrolls back to the top of the page.',
-			'shelterkit-pets'
-		),
 		category: 'petsync',
-		icon: 'arrow-up-alt',
 		keywords: [ 'back', 'top', 'scroll' ],
 		supports: { html: false, multiple: false },
 		attributes: {
@@ -2429,13 +2324,7 @@
 	// Pet Notifications — standalone toast region driven by the global
 	// petsync store's notification state. Invisible until a message fires.
 	registerBlockType( 'petsync/pet-toast', {
-		title: __( 'Pet Notifications', 'shelterkit-pets' ),
-		description: __(
-			'Floating toast that surfaces favorites, comparison, and sharing confirmations.',
-			'shelterkit-pets'
-		),
 		category: 'petsync',
-		icon: 'megaphone',
 		keywords: [ 'toast', 'notification', 'feedback', 'status' ],
 		supports: { html: false, multiple: false, reusable: false },
 		attributes: {},
@@ -2464,13 +2353,7 @@
 
 	// Pet Breadcrumb — SSR breadcrumb trail: Home › Adoptable Pets › Pet Name.
 	registerBlockType( 'petsync/pet-breadcrumb', {
-		title: __( 'Pet Breadcrumb', 'shelterkit-pets' ),
-		description: __(
-			'Breadcrumb trail: Home › Adoptable Pets › Pet Name.',
-			'shelterkit-pets'
-		),
 		category: 'petsync',
-		icon: 'arrow-left-alt',
 		keywords: [ 'pet', 'breadcrumb', 'navigation', 'back' ],
 		ancestor: [ 'petsync/pet-details' ],
 		usesContext: [ 'postId', 'postType' ],
@@ -2508,13 +2391,7 @@
 
 	// Pet Tagline — quick-facts summary with taxonomy filter links.
 	registerBlockType( 'petsync/pet-tagline', {
-		title: __( 'Pet Tagline', 'shelterkit-pets' ),
-		description: __(
-			'Quick-facts tagline with taxonomy filter links.',
-			'shelterkit-pets'
-		),
 		category: 'petsync',
-		icon: 'tag',
 		keywords: [ 'pet', 'tagline', 'quick', 'facts' ],
 		ancestor: [ 'petsync/pet-details' ],
 		usesContext: [ 'postId', 'postType' ],
@@ -2544,13 +2421,7 @@
 
 	// Pet Adoption Fee — SSR fee row, auto-hidden when no fee is set.
 	registerBlockType( 'petsync/adoption-fee', {
-		title: __( 'Pet Adoption Fee', 'shelterkit-pets' ),
-		description: __(
-			'Displays the adoption fee. Hidden automatically if no fee is set.',
-			'shelterkit-pets'
-		),
 		category: 'petsync',
-		icon: 'tag',
 		keywords: [ 'pet', 'adoption', 'fee', 'price' ],
 		ancestor: [ 'petsync/pet-adoption-cta' ],
 		usesContext: [ 'postId', 'postType' ],
@@ -2582,13 +2453,7 @@
 	// page link, or PDF download). Lives inside petsync/pet-adoption-cta as a
 	// child block.
 	registerBlockType( 'petsync/adoption-action', {
-		title: __( 'Pet Adoption Action', 'shelterkit-pets' ),
-		description: __(
-			'Adoption application button — links to Petstablished form, an internal page, or provides a PDF download.',
-			'shelterkit-pets'
-		),
 		category: 'petsync',
-		icon: 'download',
 		keywords: [ 'pet', 'adoption', 'button', 'apply', 'pdf', 'page' ],
 		ancestor: [ 'petsync/pet-adoption-cta' ],
 		usesContext: [ 'postId', 'postType' ],
@@ -2808,13 +2673,7 @@
 
 	// === Pet Favorites Modal ===
 	registerBlockType( 'petsync/pet-favorites-modal', {
-		title: __( 'Pet Favorites Modal', 'shelterkit-pets' ),
-		description: __(
-			'Floating heart button that opens a modal showing all favorited pets.',
-			'shelterkit-pets'
-		),
 		category: 'petsync',
-		icon: 'heart',
 		keywords: [ 'pet', 'favorites', 'heart', 'modal' ],
 		supports: { html: false, multiple: false },
 		attributes: {

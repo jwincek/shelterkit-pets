@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Compare Bar",
 	"category": "theme",
-	"description": "Sticky bar showing pets selected for comparison.",
+	"icon": "columns",
+	"description": "A bar that stays on screen and lists the pets a visitor has picked to compare. Included in the Pet Floating UI template part.",
 	"keywords": ["pet", "compare", "adoption"],
 	"textdomain": "shelterkit-pets",
 	"attributes": {
@@ -21,6 +22,7 @@
 		"interactivity": true
 	},
 	"viewScriptModule": "file:./view.js",
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
 }

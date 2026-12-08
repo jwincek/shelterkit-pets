@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Attributes",
 	"category": "petsync",
-	"description": "Display pet attributes like breed, age, sex, size in a definition list.",
+	"icon": "list-view",
+	"description": "Goes inside Pet Details. Breed, age, sex, size, color and other details, each of which can be switched off.",
 	"keywords": ["pet", "attributes", "breed", "age", "sex", "size"],
 	"ancestor": ["petsync/pet-details"],
 	"textdomain": "shelterkit-pets",
@@ -29,6 +30,7 @@
 		},
 		"interactivity": true
 	},
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
 }

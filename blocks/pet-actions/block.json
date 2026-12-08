@@ -5,7 +5,8 @@
 	"version": "3.0.0",
 	"title": "Pet Actions",
 	"category": "petsync",
-	"description": "Quick action buttons for favorite, compare, and share.",
+	"icon": "heart",
+	"description": "Goes inside Pet Details. Buttons to save the pet as a favorite, add them to a comparison and share their page.",
 	"keywords": ["pet", "actions", "favorite", "compare", "share"],
 	"ancestor": ["petsync/pet-details"],
 	"textdomain": "shelterkit-pets",
@@ -34,6 +35,7 @@
 		},
 		"interactivity": true
 	},
+	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
 }
