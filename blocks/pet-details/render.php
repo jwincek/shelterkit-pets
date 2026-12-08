@@ -69,7 +69,6 @@ if ( ! $pet ) {
 	return;
 }
 
-$layout      = $attributes['layout'] ?? 'sidebar';
 $archive_url = get_post_type_archive_link( 'vcps_pet' );
 
 // Cache the current pet into the global pets store so the compare bar
@@ -109,7 +108,7 @@ $context = array(
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
-		'class'                     => 'pet-details pet-details--' . $layout,
+		'class'                     => 'pet-details',
 		'data-wp-interactive'       => 'petsync',
 		'data-wp-context'           => wp_json_encode( $context ),
 		'data-wp-class--is-loading' => 'state.isLoading',

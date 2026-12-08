@@ -14,18 +14,15 @@
 ( function() {
 	'use strict';
 
-	const { InnerBlocks, useBlockProps, useInnerBlocksProps, InspectorControls } = wp.blockEditor;
-	const { PanelBody, SelectControl } = wp.components;
+	const { InnerBlocks, useBlockProps, useInnerBlocksProps } = wp.blockEditor;
 	const { __ } = wp.i18n;
 	const el = wp.element.createElement;
 
 	/**
-	 * Default InnerBlocks template — sidebar layout.
-	 *
-	 * Matches the structure in templates/single-pet.html so the editor
-	 * preview and front-end rendering are consistent.
+	 * The blocks a new Pet Details starts with, the same arrangement as
+	 * templates/single-vcps_pet.html.
 	 */
-	const DEFAULT_TEMPLATE = [
+	const TEMPLATE = [
 		// Breadcrumb
 		[ 'core/group', {
 			metadata: { name: 'Breadcrumb' },
@@ -119,134 +116,27 @@
 		[ 'petsync/pet-adoption-cta', {} ],
 	];
 
-	/**
-	 * Stacked layout template — gallery at top, single-column info.
-	 */
-	const STACKED_TEMPLATE = [
-		// Breadcrumb
-		[ 'core/group', {
-			metadata: { name: 'Breadcrumb' },
-			className: 'pet-details__breadcrumb',
-			layout: { type: 'flex', flexWrap: 'nowrap' },
-		}, [
-			[ 'core/paragraph', {
-				className: 'pet-details__back-link',
-				content: '<a href="#pet-archive">← ' + __( 'Back to All Pets', 'shelterkit-pets' ) + '</a>',
-			} ],
-		] ],
-
-		// Gallery at top
-		[ 'petsync/pet-gallery', {} ],
-
-		// Header
-		[ 'core/group', {
-			metadata: { name: 'Pet Header' },
-			className: 'pet-details__header',
-			layout: { type: 'flex', flexWrap: 'wrap', justifyContent: 'space-between' },
-		}, [
-			[ 'core/heading', {
-				level: 1,
-				metadata: { bindings: { content: { source: 'petsync/pet-data', args: { key: 'name' } } } },
-			} ],
-			[ 'core/paragraph', {
-				className: 'pet-details__status',
-				metadata: { bindings: { content: { source: 'petsync/pet-data', args: { key: 'status' } } } },
-			} ],
-		] ],
-
-		// Quick actions
-		[ 'petsync/pet-actions', {} ],
-
-		// Tagline
-		[ 'core/paragraph', {
-			className: 'pet-details__tagline',
-			metadata: { bindings: { content: { source: 'petsync/pet-data', args: { key: 'tagline' } } } },
-		} ],
-
-		// About
-		[ 'core/group', {
-			metadata: { name: 'About Section' },
-			className: 'pet-details__section',
-		}, [
-			[ 'core/heading', { level: 2, content: __( 'About', 'shelterkit-pets' ) } ],
-			[ 'petsync/pet-attributes', {} ],
-		] ],
-
-		// Compatibility & Health side by side
-		[ 'core/columns', {}, [
-			[ 'core/column', {}, [
-				[ 'core/heading', { level: 2, content: __( 'Good With', 'shelterkit-pets' ) } ],
-				[ 'petsync/pet-compatibility', {} ],
-			] ],
-			[ 'core/column', {}, [
-				[ 'core/heading', { level: 2, content: __( 'Health', 'shelterkit-pets' ) } ],
-				[ 'petsync/pet-health', {} ],
-			] ],
-		] ],
-
-		// Story
-		[ 'core/group', {
-			metadata: { name: 'Story Section' },
-			className: 'pet-details__section pet-details__story',
-		}, [
-			[ 'core/heading', {
-				level: 2,
-				metadata: { bindings: { content: { source: 'petsync/pet-data', args: { key: 'story_title' } } } },
-			} ],
-			[ 'core/paragraph', {
-				metadata: { bindings: { content: { source: 'petsync/pet-data', args: { key: 'description' } } } },
-			} ],
-		] ],
-
-		// Adoption CTA
-		[ 'petsync/pet-adoption-cta', {} ],
-	];
-
 	/*
 	 * Registered here rather than in assets/js/blocks-editor.js, whose copy was
 	 * replaced through a blocks.registerBlockType filter and never ran. Every
 	 * other setting, allowedBlocks included, comes from block.json (#167).
+	 *
+	 * Pet Details has no settings of its own. Its Layout Style (Sidebar or
+	 * Stacked) chose a starting template, but WordPress applies a template only
+	 * while the block is empty, and the block fills the moment it is inserted,
+	 * so Stacked never took effect. It also used the attribute name `layout`,
+	 * which WordPress's layout support writes (#174).
 	 */
 	wp.blocks.registerBlockType( 'petsync/pet-details', {
-		edit( props ) {
-			const { attributes, setAttributes } = props;
-			const { layout } = attributes;
-
-			const blockProps = useBlockProps( {
-				className: 'pet-details pet-details--' + layout,
-			} );
-
+		edit() {
 			// The inner blocks are the article's own children, as render.php
 			// prints them, so the block's layout and spacing styles reach them.
-			const innerBlocksProps = useInnerBlocksProps( blockProps, {
-				template: layout === 'stacked' ? STACKED_TEMPLATE : DEFAULT_TEMPLATE,
-				templateLock: false,
-			} );
-
-			return el(
-				wp.element.Fragment,
-				null,
-				el(
-					InspectorControls,
-					null,
-					el(
-						PanelBody,
-						{ title: __( 'Layout', 'shelterkit-pets' ) },
-						el( SelectControl, {
-							label: __( 'Layout Style', 'shelterkit-pets' ),
-							value: layout,
-							options: [
-								{ label: __( 'Sidebar (Gallery Left)', 'shelterkit-pets' ), value: 'sidebar' },
-								{ label: __( 'Stacked (Gallery Top)', 'shelterkit-pets' ), value: 'stacked' },
-							],
-							onChange( value ) {
-								setAttributes( { layout: value } );
-							},
-						} )
-					)
-				),
-				el( 'article', innerBlocksProps )
+			const innerBlocksProps = useInnerBlocksProps(
+				useBlockProps( { className: 'pet-details' } ),
+				{ template: TEMPLATE, templateLock: false }
 			);
+
+			return el( 'article', innerBlocksProps );
 		},
 
 		// The inner blocks only; render.php wraps them in the <article> with

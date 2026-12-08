@@ -73,8 +73,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   block.json alone. (#167)
 
 ### Changed
-- **The editor offers the style options the site already applied.** Most
-  blocks get spacing. Pet Slider and Pet Details get background and text
+- **The editor offers the style options the site already applied.** (#167)
+  Most blocks get spacing. Pet Slider and Pet Details get background and text
   color, and Pet Card gets corner radius. All 21 blocks are listed under Pet
   Blocks in the inserter, where eight had been under Widgets. The two
   deprecated blocks stay out of it. Some options are dropped instead of
@@ -83,10 +83,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     styled only the box around text that sets its own (#168, #169).
   - Pet Slider's font family and Adoption Action's font weight, which
     WordPress never read.
-
-  Pet Details keeps its own Layout Style setting, Sidebar or Stacked.
-  WordPress's layout controls would have written over it, so the editor does
-  not show them. (#167)
+- **A Pet Details added from the inserter is laid out like the one in the
+  single-pet template.** It was constrained on the site: each section kept to
+  the theme's content width, 645px on Twenty Twenty-Five, with the theme's
+  side padding. The editor showed it full width, as the template's copy has
+  always been. Pet Details' Layout Style setting caused it, and is removed:
+  see Removed. (#174)
 - **Pets → Sync Settings is now Pets → Settings**, in two sections. **General**
   holds the data-removal switch, which a shelter adding pets by hand used to
   find on a page titled "Petstablished Sync". **Petstablished** holds the key,
@@ -123,6 +125,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Deleting the plugin with **Delete all data when this plugin is deleted** on
   also removes the Pet Staff role and the pet permissions. The default keeps
   them, with the pets.
+
+### Removed
+- **Pet Details' Layout Style setting, Sidebar or Stacked.** Choosing Stacked
+  changed nothing on the page. The setting only chose which blocks a new Pet
+  Details starts with, but the block is filled the moment it is inserted, so
+  the Stacked arrangement never appeared. The setting was stored under
+  `layout`, the name WordPress uses for a block's own layout. A Pet Details
+  saved without one, as the inserter left it, got WordPress's layout on the
+  site instead of the template's. Pet Details saved with a Layout Style keep
+  working unchanged and lose the setting the next time they are saved.
+  (#174)
 
 ## [3.0.0] - 2026-11-25
 
