@@ -86,6 +86,9 @@ runtime:
 17. A second `watch`, `init` or `run` directive on an element uses a
     three-hyphen unique ID (`data-wp-watch---name`), which WordPress 7.2
     requires.
+18. A `single_choice` taxonomy shows its admin column, which Quick Edit's
+    dropdown hangs off, and `add_new_in_editor` appears only with
+    `single_choice`.
 
 ### Plugin Check
 

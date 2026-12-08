@@ -71,6 +71,7 @@ that prompted it.
 | Editor scripts and controls | `PetHealthControlsTest`, `ScriptTranslationsTest`, `ScriptDependenciesTest`, `HeartIconTest` |
 | Install lifecycle | `MigrationsTest`, `UninstallTest` |
 | Who can work with pets | `CapabilitiesTest` |
+| Status and species as choices, and the Pets list's row actions | `TermChoiceTest` |
 | Taxonomy pages, links and REST routes | `TermLinksTest`, `TaxonomyRestTest` |
 
 A few of the bugs behind them, as a sense of what the suite is for:
@@ -80,6 +81,8 @@ A few of the bugs behind them, as a sense of what the suite is for:
   dogs, cats or children when the shelter had recorded the opposite.
 - **`MetaSanitizersTest`.** `absint( -5 )` is `5`, so a negative attachment ID
   silently resolved to a real, unrelated image.
+- **`TermChoiceTest`.** Quick Edit made a new status out of any typo, so a
+  pet marked "Adoptd" silently stopped taking applications.
 - **`HydrationQueryCountTest`.** A 99-pet archive once issued 202 queries
   against a documented "about 5".
 - **`StaffOnlyFieldsTest`.** Any visitor could read every listed pet's

@@ -260,6 +260,10 @@ class Petsync_Kennel_Cards {
 
 		$pets  = $this->get_printable_pets( $status );
 		$sizes = $this->get_sizes();
+
+		// Pets to tick already: the pet list's "Print kennel card" sends one.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen; nothing is written.
+		$ticked = isset( $_GET['select'] ) ? array_map( 'intval', (array) wp_unslash( $_GET['select'] ) ) : array();
 		?>
 		<div class="wrap petsync-kennel">
 			<h1 class="wp-heading-inline"><?php esc_html_e( 'Kennel Cards', 'shelterkit-pets' ); ?></h1>
@@ -336,7 +340,7 @@ class Petsync_Kennel_Cards {
 					<?php foreach ( $pets as $pet ) : ?>
 						<li>
 							<label>
-								<input type="checkbox" name="pets[]" value="<?php echo esc_attr( (string) $pet->ID ); ?>" />
+								<input type="checkbox" name="pets[]" value="<?php echo esc_attr( (string) $pet->ID ); ?>" <?php checked( in_array( $pet->ID, $ticked, true ) ); ?> />
 								<?php if ( has_post_thumbnail( $pet->ID ) ) : ?>
 									<?php echo get_the_post_thumbnail( $pet->ID, array( 48, 48 ) ); ?>
 								<?php else : ?>
@@ -356,6 +360,32 @@ class Petsync_Kennel_Cards {
 			</form>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Kennel Cards with one pet already ticked, for the pet list's "Print
+	 * kennel card" link. Null for a user who cannot print cards, or a pet the
+	 * selection does not list: it offers published pets only.
+	 *
+	 * @since 3.1.0
+	 */
+	public static function url_for( WP_Post $pet ): ?string {
+		if ( 'vcps_pet' !== $pet->post_type || 'publish' !== $pet->post_status || ! current_user_can( self::CAPABILITY ) ) {
+			return null;
+		}
+
+		$statuses = get_the_terms( $pet, 'vcps_pet_status' );
+
+		return add_query_arg(
+			array(
+				'post_type'  => 'vcps_pet',
+				'page'       => self::PAGE_SLUG,
+				// The selection lists one status at a time, so open it on this pet's.
+				'pet_status' => is_array( $statuses ) && $statuses ? $statuses[0]->slug : 'all',
+				'select'     => array( $pet->ID ),
+			),
+			admin_url( 'edit.php' )
+		);
 	}
 
 	/**

@@ -25,6 +25,8 @@ class Petsync_Pet_Fields {
 
 	private const HANDLE = 'petsync-pet-fields';
 
+	private const TERM_CHOICE_HANDLE = 'petsync-term-choice';
+
 	public function __construct() {
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue' ) );
 	}
@@ -55,6 +57,17 @@ class Petsync_Pet_Fields {
 		wp_set_script_translations( self::HANDLE, 'shelterkit-pets' );
 
 		wp_localize_script( self::HANDLE, 'shelterPetsFields', $this->get_panel_config() );
+
+		// Status and species as dropdowns rather than free text (Term_Choice).
+		wp_enqueue_script(
+			self::TERM_CHOICE_HANDLE,
+			PETSYNC_URL . 'assets/js/term-choice.js',
+			array( 'wp-hooks', 'wp-element', 'wp-components', 'wp-data', 'wp-core-data', 'wp-editor', 'wp-i18n', 'wp-html-entities' ),
+			PETSYNC_VERSION,
+			true
+		);
+		wp_set_script_translations( self::TERM_CHOICE_HANDLE, 'shelterkit-pets' );
+		wp_localize_script( self::TERM_CHOICE_HANDLE, 'shelterPetsTermChoice', \Petsync\Core\Term_Choice::editor_config( get_post() ) );
 	}
 
 	/**
