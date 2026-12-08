@@ -101,16 +101,17 @@ class Petsync_Kennel_Cards {
 		// Nothing catches this but looking: the markup is correct either way.
 		wp_enqueue_style( 'wp-block-library' );
 
-		// Theme presets, so a card styled with theme colours or spacing in the
-		// Site Editor prints the way it previewed there.
-		if ( function_exists( 'wp_enqueue_global_styles' ) ) {
-			wp_enqueue_global_styles();
-		}
+		// The theme's styles, so a card prints the way it previewed in the Site
+		// Editor (#30), kept to the cards (#163).
+		wp_register_style( 'petsync-kennel-cards-theme', false, array( 'wp-block-library' ), PETSYNC_VERSION );
+		wp_add_inline_style( 'petsync-kennel-cards-theme', self::theme_styles() );
 
+		// After the theme's styles, so the card cell's own padding and
+		// background win the tie with the theme's root rules.
 		wp_enqueue_style(
 			'petsync-kennel-cards',
 			PETSYNC_URL . 'assets/css/kennel-cards.css',
-			array( 'wp-block-library' ),
+			array( 'wp-block-library', 'petsync-kennel-cards-theme' ),
 			PETSYNC_VERSION
 		);
 
@@ -121,6 +122,68 @@ class Petsync_Kennel_Cards {
 			PETSYNC_VERSION,
 			true
 		);
+	}
+
+	/**
+	 * The theme's global styles, with everything that styles elements kept to
+	 * the card cells.
+	 *
+	 * The cards are drawn on an admin screen. wp_enqueue_global_styles(),
+	 * used until #163, printed the theme's body, heading and link rules for the
+	 * whole page, so the screen's title, form labels and Help tab took the
+	 * theme's fonts and sizes.
+	 *
+	 * This prints what it printed, in the same order, because the order
+	 * decides ties: custom properties, theme.json's styles, preset classes,
+	 * then for a block theme the custom CSS from the Customizer and the Site
+	 * Editor, then each block's styles from theme.json. On the site too a
+	 * block's theme.json styles come after the custom CSS and win a tie with it.
+	 *
+	 * - Custom properties and preset classes (.has-primary-color) style nothing
+	 *   on their own, so they stay page-wide, as on the site.
+	 * - Everything else is scoped to each card cell, which stands in for the
+	 *   page body, as the Site Editor's canvas does for a template part. A card
+	 *   gets the theme's font, colours, element and layout styles, and each rule
+	 *   keeps the specificity it had page-wide, so it ties with this plugin's
+	 *   card styles as before. See Petsync_Scoped_CSS for why core's own
+	 *   scoping does not do here.
+	 *
+	 * @since 3.1.0
+	 */
+	public static function theme_styles(): string {
+		$scope   = '.petsync-cards__cell';
+		$tree    = WP_Theme_JSON_Resolver::resolve_theme_file_uris( WP_Theme_JSON_Resolver::get_merged_data() );
+		$origins = array( 'default', 'theme', 'custom' );
+
+		// As wp_get_global_stylesheet() does for a classic theme with no
+		// theme.json.
+		$options = array();
+		if ( ! wp_is_block_theme() && ! wp_theme_has_theme_json() ) {
+			$options['base_layout_styles'] = true;
+		}
+
+		// Without each block's styles, which come last, as core leaves them out.
+		$filter_added = ! has_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
+		add_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
+		$styles = $tree->get_stylesheet( array( 'styles' ), $origins, $options );
+		if ( $filter_added ) {
+			remove_filter( 'wp_theme_json_get_style_nodes', 'wp_filter_out_block_nodes' );
+		}
+
+		$after_presets = '';
+		if ( wp_is_block_theme() ) {
+			$after_presets .= wp_get_custom_css() . $tree->get_stylesheet( array( 'custom-css' ), $origins, $options );
+		}
+
+		// As wp_add_global_styles_for_blocks() adds them on an admin screen.
+		foreach ( $tree->get_styles_block_nodes() as $metadata ) {
+			$after_presets .= $tree->get_styles_for_block( $metadata );
+		}
+
+		return wp_get_global_stylesheet( array( 'variables' ) )
+			. Petsync_Scoped_CSS::scope( $styles, $scope )
+			. wp_get_global_stylesheet( array( 'presets' ) )
+			. Petsync_Scoped_CSS::scope( $after_presets, $scope );
 	}
 
 	// === Screens ===
