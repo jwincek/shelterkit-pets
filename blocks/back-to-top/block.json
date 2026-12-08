@@ -28,5 +28,5 @@
 	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css",
-	"viewScriptModule": "file:./view.js"
+	"viewScriptModule": "petsync-back-to-top"
 }

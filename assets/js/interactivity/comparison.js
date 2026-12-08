@@ -16,8 +16,8 @@ import {
 	storage,
 	executeAbility,
 	copyToClipboard,
-} from '../utils.js';
-import { doToggleFavorite } from '../store.js';
+} from 'petsync-utils';
+import { doToggleFavorite } from 'petsync-store';
 
 const getGlobalState = () => store( 'petsync' ).state;
 const getGlobalActions = () => store( 'petsync' ).actions;

@@ -8,7 +8,7 @@
  */
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
-import { actions as globalActions, state as globalState } from '../store.js';
+import { actions as globalActions, state as globalState } from 'petsync-store';
 
 /* === Autoplay Controller === */
 

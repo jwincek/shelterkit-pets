@@ -30,10 +30,6 @@ if ( ! empty( Petsync_Helpers::query_param( 'compare' ) ) ) {
 	return;
 }
 
-// Ensure the grid store is enqueued so the interactivity-router
-// appears in the import map for dynamic imports.
-wp_enqueue_script_module( 'petsync-grid' );
-
 // === Block Attributes ===
 $columns               = $attributes['columns'] ?? 3;
 $per_page              = $attributes['perPage'] ?? 100; // Still loads all for small shelters

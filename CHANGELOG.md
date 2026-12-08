@@ -98,6 +98,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   had no field in the editor. The breadcrumb now has a Labels panel with all
   three. The tagline has a Separator field, and adds the spaces either side,
   so a typed "|" reads "Dog | Labrador". (#172)
+- **Pet pages loaded their scripts twice, and the editor logged an error.**
+  Each block's script reached the shared ones by file path, while the
+  plugin also loaded the same files with a version number. A browser treats
+  the two addresses as two scripts. So the main pet script, its helpers, the
+  grid's and the favorites window's each downloaded and ran twice, and each
+  copy kept its own state. The pets page made 13 script requests and now
+  makes 6, and a pet's page made 14 and now makes 7. In the block editor, a
+  page with a Pet Listing Grid logged "Failed to resolve module specifier
+  @wordpress/interactivity" on every load. The shared scripts were set up
+  only on the public site, so the grid's script found nothing to load. They
+  are now set up everywhere, and every script reaches the others by name.
+  (#175)
 
 ### Changed
 - **The editor offers the style options the site already applied.** (#167)

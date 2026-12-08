@@ -58,6 +58,6 @@
 	},
 	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
-	"viewScriptModule": "file:./view.js",
+	"viewScriptModule": "petsync-comparison",
 	"style": "file:./style.css"
 }

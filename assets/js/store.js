@@ -24,7 +24,12 @@ import {
 	getConfig,
 	getElement,
 } from '@wordpress/interactivity';
-import { storage, announce, executeAbility, copyToClipboard } from './utils.js';
+import {
+	storage,
+	announce,
+	executeAbility,
+	copyToClipboard,
+} from 'petsync-utils';
 
 /**
  * Resolve petId from context or DOM — used by actions that operate

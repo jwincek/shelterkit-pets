@@ -105,7 +105,7 @@
 		},
 		"interactivity": true
 	},
-	"viewScriptModule": "file:./view.js",
+	"viewScriptModule": "petsync-filters",
 	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"
