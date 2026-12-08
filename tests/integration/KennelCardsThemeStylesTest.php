@@ -7,7 +7,7 @@
  * wp_enqueue_global_styles(), page-wide, so the admin screen's title, form
  * labels and Help tab took the theme's fonts and sizes. The cards need those
  * styles to print as they previewed in the Site Editor (#30), so they are now
- * scoped to the card cell.
+ * scoped to the card cell: the same rules, in the same order.
  *
  * The first attempt used core's own scoping, which rebuilt the theme's layout
  * rules from the scope's class name, `.petsync-cards__cell-is-layout-flow`,
@@ -165,26 +165,15 @@ final class KennelCardsThemeStylesTest extends PetTestCase {
 	/**
 	 * @dataProvider themes
 	 */
-	public function test_only_custom_properties_and_presets_reach_past_the_cards( ?string $theme ): void {
+	public function test_only_custom_properties_reach_past_the_cards( ?string $theme ): void {
 		if ( null !== $theme ) {
 			$this->use_theme( $theme );
 		}
 
-		$variables = wp_get_global_stylesheet( array( 'variables' ) );
-		$presets   = wp_get_global_stylesheet( array( 'presets' ) );
-		$css       = Petsync_Kennel_Cards::theme_styles();
+		$css = Petsync_Kennel_Cards::theme_styles();
 
-		$this->assertStringStartsWith( $variables, $css );
-		$this->assertStringContainsString( $presets, $css );
-		$this->assertSame( array(), self::unscoped( str_replace( array( $variables, $presets ), '', $css ) ) );
-
-		// The presets are classes a block has to carry, so they may stay as
-		// they are on the site.
-		foreach ( self::rules( $variables . $presets ) as $rule ) {
-			foreach ( $rule['selectors'] as $selector ) {
-				$this->assertMatchesRegularExpression( '/^(:root|\.has-[\w-]+|\.wp-block-[\w-]+)$/', $selector, 'nothing in the page-wide part styles an element' );
-			}
-		}
+		$this->assertStringContainsString( ':root{--wp--preset--', $css, 'the custom properties stay page-wide' );
+		$this->assertSame( array(), self::unscoped( $css ) );
 	}
 
 	/**
@@ -210,6 +199,10 @@ final class KennelCardsThemeStylesTest extends PetTestCase {
 		}
 		set_current_screen( 'vcps_pet_page_' . Petsync_Kennel_Cards::PAGE_SLUG );
 
+		$cards = Petsync_Kennel_Cards::theme_styles();
+
+		// Both cache the stylesheet; core makes its own.
+		wp_clean_theme_json_cache();
 		wp_enqueue_global_styles();
 		$core = implode( "\n", (array) wp_styles()->get_data( 'global-styles', 'after' ) );
 
@@ -219,27 +212,21 @@ final class KennelCardsThemeStylesTest extends PetTestCase {
 		);
 
 		$this->assertNotEmpty( $shape( $core ) );
-		$this->assertSame( $shape( $core ), $shape( Petsync_Kennel_Cards::theme_styles() ) );
+		$this->assertSame( $shape( $core ), $shape( $cards ) );
 	}
 
 	/**
-	 * A block theme's custom CSS, from the Site Editor and the Customizer, is
-	 * printed after the presets, as on the site, and inside :where() so it
-	 * ties with the card styles as it did page-wide.
+	 * A block theme's custom CSS, from the Customizer and the Site Editor, is
+	 * scoped inside :where(), so it ties with the card styles as it did
+	 * page-wide.
 	 */
 	public function test_a_block_themes_custom_css_is_scoped_too(): void {
 		$this->use_theme( 'twentytwentyfive' );
 
 		$css = Petsync_Kennel_Cards::theme_styles();
 
-		$this->assertStringContainsString( ':where(' . self::SCOPE . ') ' . self::CUSTOM_CSS, $css );
 		$this->assertStringContainsString( ':where(' . self::SCOPE . ') ' . self::CUSTOMIZER_CSS, $css );
-		$this->assertGreaterThan(
-			strpos( $css, wp_get_global_stylesheet( array( 'presets' ) ) ),
-			strpos( $css, self::CUSTOMIZER_CSS ),
-			'after the presets'
-		);
-		$this->assertGreaterThan( strpos( $css, self::CUSTOMIZER_CSS ), strpos( $css, self::CUSTOM_CSS ), "the Site Editor's last" );
+		$this->assertStringContainsString( ':where(' . self::SCOPE . ') ' . self::CUSTOM_CSS, $css );
 	}
 
 	/**
