@@ -44,7 +44,7 @@ Run these before opening a pull request. CI runs all of them on every one.
 | `npm run lint:js` / `npm run lint:css` | JS & CSS Lint | `@wordpress/scripts` ESLint and Stylelint rules |
 | `php bin/validate-config.php` | Config Contract Validator | Config and code disagreeing; the fifteen checks are listed below |
 | `composer test:unit` | PHPUnit | Pure logic, no WordPress |
-| `composer test:integration` | PHPUnit (WP 6.9, WP 7.1) | Behaviour against a real WordPress and database; see [tests/README.md](tests/README.md) |
+| `composer test:integration` | PHPUnit (WP 6.9, WP 7.1, WP 7.2) | Behaviour against a real WordPress and database; see [tests/README.md](tests/README.md) |
 | `bin/build-dist.sh` | Build distribution zip | A development file reaching the package, or a runtime file missing from it |
 | Plugin Check on the build | Plugin Check | What WordPress.org's own review tooling reports |
 

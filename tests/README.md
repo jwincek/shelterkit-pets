@@ -8,14 +8,14 @@ Two suites, mirroring the split in the sibling plugins.
 | Integration | `composer test:integration` | Yes: a real WordPress and database |
 
 `composer test` runs both. CI runs both on PHP 8.1, against WordPress 6.9 and
-7.1, the two ends of the range the readme claims.
+7.2, the two ends of the range the readme claims, and 7.1, the release before.
 
 ## Running the integration suite locally
 
 ```sh
 # The version must be explicit. "latest" is not a tag in the
 # wordpress-develop repository the library is fetched from.
-bin/install-wp-tests.sh <db-name> <db-user> <db-pass> <db-host> 7.1
+bin/install-wp-tests.sh <db-name> <db-user> <db-pass> <db-host> 7.2
 composer test:integration
 ```
 
@@ -26,7 +26,7 @@ On Local by Flywheel, the host is a socket rather than a port:
 
 ```sh
 SOCK="$HOME/Library/Application Support/Local/run/<run-id>/mysql/mysqld.sock"
-bin/install-wp-tests.sh shelter_pets_tests root root "localhost:$SOCK" 7.1
+bin/install-wp-tests.sh shelter_pets_tests root root "localhost:$SOCK" 7.2
 ```
 
 The library installs under `sys_get_temp_dir()`, which on macOS is a

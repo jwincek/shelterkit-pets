@@ -38,12 +38,16 @@ jobs:
     # "Tested up to" was drifting behind releases; "Requires at least" was worse
     # — nothing had ever run against 6.9, so the floor was asserted rather than
     # tested, and it is the claim that breaks real users rather than just search
-    # ranking. validate-config check 12 keeps these two lists in step with the
-    # readme headers.
+    # ranking. validate-config check 12 keeps the lowest and highest versions
+    # here in step with the readme headers.
+    #
+    # 7.1 runs too: it is the release before the ceiling, which many sites stay
+    # on for weeks after a new one, and branch protection requires its check
+    # by name.
     strategy:
       fail-fast: false
       matrix:
-        wp: [ '6.9', '7.1' ]
+        wp: [ '6.9', '7.1', '7.2' ]
 
     services:
       mysql:
