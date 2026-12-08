@@ -251,6 +251,10 @@ async function kennelSheet( { admin, facts } ) {
 	if ( shortened.length ) {
 		throw new Error( `screenshot-2: these cards do not fit their cell: ${ shortened.join( ', ' ) }` );
 	}
+	// The sheet is 979px tall. In a 1000px window, scrolling it into view left
+	// its bottom edge off screen, and Chrome drew that strip in the admin's
+	// grey. The sheet's width is fixed, so a taller window changes nothing else.
+	await page.setViewportSize( { width: WIDTH, height: 1200 } );
 	await shot( page, 2, '.petsync-cards__page', { settle: 1200 } );
 }
 

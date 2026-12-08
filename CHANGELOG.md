@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-08
+
 ### Added
 - **The Pet Staff role, and permissions of pets' own.** Pets used the
   blog-post permissions, so a volunteer who printed kennel cards had to be an
@@ -38,6 +40,72 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   administrator can do it. (#158)
 - **A Getting started Help tab on every plugin screen**, with the same steps,
   and the support forum in the Help sidebar. (#158)
+
+### Changed
+- **The editor offers the style options the site already applied.** (#167)
+  Most blocks get spacing. Pet Slider and Pet Details get background and text
+  color, and Pet Card gets corner radius. All 21 blocks are listed under Pet
+  Blocks in the inserter, where eight had been under Widgets. The two
+  deprecated blocks stay out of it. Some options are dropped instead of
+  offered, because they changed nothing visible:
+  - Pet Slider's font size, and Adoption Action's colors and font size, which
+    styled only the box around text that sets its own (#168, #169).
+  - Pet Slider's font family and Adoption Action's font weight, which
+    WordPress never read.
+- **A Pet Details added from the inserter is laid out like the one in the
+  single-pet template.** It was constrained on the site: each section kept to
+  the theme's content width, 645px on Twenty Twenty-Five, with the theme's
+  side padding. The editor showed it full width, as the template's copy has
+  always been. Pet Details' Layout Style setting caused it, and is removed:
+  see Removed. (#174)
+- **Pets → Sync Settings is now Pets → Settings**, in two sections. **General**
+  holds the data-removal switch, which a shelter adding pets by hand used to
+  find on a page titled "Petstablished Sync". **Petstablished** holds the key,
+  the sync options and the statuses whose synced pets are published, now
+  labelled "Publish synced pets with these statuses": it never governed pets
+  added by hand. The Sync Status card and Sync Now appear once a key is
+  entered, instead of a red note asking for one. Saving now says "Settings
+  saved.", which it never did. The address and the stored settings are
+  unchanged. (#159)
+- **Every block has a description and an icon, in the editor and on the
+  plugin's WordPress.org page.** The page listed 20 of the 21 blocks by title
+  alone. WordPress.org skips a block.json that names no editor script, and
+  those 20 loaded theirs from a shared file. They now name it. Each block's
+  title, description and icon live only in its block.json. The editor had
+  shown a second copy, which had drifted from the first. The descriptions are
+  rewritten for whoever is choosing a block. The ten blocks that work only
+  inside Pet Details or Pet Adoption CTA now say so. Pet Card, Pet Details,
+  Pet Listing Grid and Pet Slider shared one paw icon, and now have one each;
+  Pet Details keeps the paw. (#165)
+- **Each role keeps the pet access it had.** Updating gives every role,
+  custom roles included, the pet permissions matching the post permissions it
+  holds (migration 13), so Editors still edit every pet, Authors their own,
+  and Contributors submit pets for review. A new install gets the same when it
+  is activated. It is done once: a pet permission the site later takes away
+  from a role stays away, even when the plugin is reactivated. (#156)
+- Adding, renaming and deleting breeds and the other pet categories takes the
+  permission to edit everyone's pets, `edit_others_vcps_pets`, instead of
+  `manage_categories`. Assigning them takes `edit_vcps_pets` instead of
+  `edit_posts`. For WordPress's own roles these are the same people as before.
+  (#156)
+- Kennel Cards takes `edit_others_vcps_pets` instead of `edit_others_posts`,
+  and the `petsync/set-pet-gallery` ability `edit_vcps_pets` instead of
+  `edit_posts`. Code that checks `edit_posts` to decide who may work with pets
+  should check `edit_vcps_pets`. (#156)
+- Deleting the plugin with **Delete all data when this plugin is deleted** on
+  also removes the Pet Staff role and the pet permissions. The default keeps
+  them, with the pets. (#156)
+
+### Removed
+- **Pet Details' Layout Style setting, Sidebar or Stacked.** Choosing Stacked
+  changed nothing on the page. The setting only chose which blocks a new Pet
+  Details starts with, but the block is filled the moment it is inserted, so
+  the Stacked arrangement never appeared. The setting was stored under
+  `layout`, the name WordPress uses for a block's own layout. A Pet Details
+  saved without one, as the inserter left it, got WordPress's layout on the
+  site instead of the template's. Pet Details saved with a Layout Style keep
+  working unchanged and lose the setting the next time they are saved.
+  (#174)
 
 ### Fixed
 - **A typo in Quick Edit made a new status.** Quick Edit showed Status and
@@ -115,8 +183,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Site Editor, but they reached the whole page. With Twenty Twenty-Five, the
   screen's title, form labels and Help tab took the theme's font, at about
   22px where other admin screens use 13px. The theme's styles, and any
-  Additional CSS from the Site Editor, now apply only inside the cards. The
-  cards themselves look and print exactly as before. (#163)
+  Additional CSS from the Site Editor, now apply only inside the cards,
+  which keep the theme's look. (#163)
 - **An index-size kennel card could print without the shelter's contact
   details.** A card taller than its quarter of the sheet was cut off at the
   bottom, and the footer comes last: the shelter's name, address and phone
@@ -132,71 +200,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drawn up to 31px taller than it printed, and could look as though it did
   not fit when it did. They now follow the width of the sheet, which is the
   width of the paper, and the preview matches the printout. (#155)
-
-### Changed
-- **The editor offers the style options the site already applied.** (#167)
-  Most blocks get spacing. Pet Slider and Pet Details get background and text
-  color, and Pet Card gets corner radius. All 21 blocks are listed under Pet
-  Blocks in the inserter, where eight had been under Widgets. The two
-  deprecated blocks stay out of it. Some options are dropped instead of
-  offered, because they changed nothing visible:
-  - Pet Slider's font size, and Adoption Action's colors and font size, which
-    styled only the box around text that sets its own (#168, #169).
-  - Pet Slider's font family and Adoption Action's font weight, which
-    WordPress never read.
-- **A Pet Details added from the inserter is laid out like the one in the
-  single-pet template.** It was constrained on the site: each section kept to
-  the theme's content width, 645px on Twenty Twenty-Five, with the theme's
-  side padding. The editor showed it full width, as the template's copy has
-  always been. Pet Details' Layout Style setting caused it, and is removed:
-  see Removed. (#174)
-- **Pets → Sync Settings is now Pets → Settings**, in two sections. **General**
-  holds the data-removal switch, which a shelter adding pets by hand used to
-  find on a page titled "Petstablished Sync". **Petstablished** holds the key,
-  the sync options and the statuses whose synced pets are published, now
-  labelled "Publish synced pets with these statuses": it never governed pets
-  added by hand. The Sync Status card and Sync Now appear once a key is
-  entered, instead of a red note asking for one. Saving now says "Settings
-  saved.", which it never did. The address and the stored settings are
-  unchanged. (#159)
-- **Every block has a description and an icon, in the editor and on the
-  plugin's WordPress.org page.** The page listed 20 of the 21 blocks by title
-  alone. WordPress.org skips a block.json that names no editor script, and
-  those 20 loaded theirs from a shared file. They now name it. Each block's
-  title, description and icon live only in its block.json. The editor had
-  shown a second copy, which had drifted from the first. The descriptions are
-  rewritten for whoever is choosing a block. The ten blocks that work only
-  inside Pet Details or Pet Adoption CTA now say so. Pet Card, Pet Details,
-  Pet Listing Grid and Pet Slider shared one paw icon, and now have one each;
-  Pet Details keeps the paw. (#165)
-- **Each role keeps the pet access it had.** Updating gives every role,
-  custom roles included, the pet permissions matching the post permissions it
-  holds (migration 13), so Editors still edit every pet, Authors their own,
-  and Contributors submit pets for review. A new install gets the same when it
-  is activated. It is done once: a pet permission the site later takes away
-  from a role stays away, even when the plugin is reactivated.
-- Adding, renaming and deleting breeds and the other pet categories takes the
-  permission to edit everyone's pets, `edit_others_vcps_pets`, instead of
-  `manage_categories`. Assigning them takes `edit_vcps_pets` instead of
-  `edit_posts`. For WordPress's own roles these are the same people as before.
-- Kennel Cards takes `edit_others_vcps_pets` instead of `edit_others_posts`,
-  and the `petsync/set-pet-gallery` ability `edit_vcps_pets` instead of
-  `edit_posts`. Code that checks `edit_posts` to decide who may work with pets
-  should check `edit_vcps_pets`.
-- Deleting the plugin with **Delete all data when this plugin is deleted** on
-  also removes the Pet Staff role and the pet permissions. The default keeps
-  them, with the pets.
-
-### Removed
-- **Pet Details' Layout Style setting, Sidebar or Stacked.** Choosing Stacked
-  changed nothing on the page. The setting only chose which blocks a new Pet
-  Details starts with, but the block is filled the moment it is inserted, so
-  the Stacked arrangement never appeared. The setting was stored under
-  `layout`, the name WordPress uses for a block's own layout. A Pet Details
-  saved without one, as the inserter left it, got WordPress's layout on the
-  site instead of the template's. Pet Details saved with a Layout Style keep
-  working unchanged and lose the setting the next time they are saved.
-  (#174)
 
 ### Compatibility
 - **Tested up to WordPress 7.2.** The test suite now runs against WordPress
@@ -864,7 +867,8 @@ record is affected.
 - Built on the WordPress Abilities API and Block Bindings; server-rendered blocks with no build step.
 - Uninstall handler with an opt-in "Delete all data when this plugin is deleted" setting (default off, so delete + reinstall loses nothing). Ephemeral state (cron event, transients) is always cleaned up; pets, `pet_*` taxonomy terms, Site Editor template customizations, options, and per-user favorites/comparison meta are removed only when opted in (multisite-aware).
 
-[Unreleased]: https://github.com/jwincek/shelterkit-pets/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/jwincek/shelterkit-pets/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/jwincek/shelterkit-pets/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/jwincek/shelterkit-pets/compare/v2.2.0...v3.0.0
 [2.2.0]: https://github.com/jwincek/shelterkit-pets/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/jwincek/shelterkit-pets/compare/v2.0.0...v2.1.0
