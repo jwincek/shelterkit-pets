@@ -110,6 +110,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   only on the public site, so the grid's script found nothing to load. They
   are now set up everywhere, and every script reaches the others by name.
   (#175)
+- **Kennel Cards restyled its whole screen in the theme's fonts.** The
+  screen loads the theme's styles so a card prints the way it looks in the
+  Site Editor, but they reached the whole page. With Twenty Twenty-Five, the
+  screen's title, form labels and Help tab took the theme's font, at about
+  22px where other admin screens use 13px. The theme's styles, and any
+  Additional CSS from the Site Editor, now apply only inside the cards. The
+  cards themselves look and print exactly as before. (#163)
 
 ### Changed
 - **The editor offers the style options the site already applied.** (#167)
