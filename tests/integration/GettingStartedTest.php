@@ -125,7 +125,7 @@ final class GettingStartedTest extends PetTestCase {
 
 		$html = implode( "\n", array_column( Petsync_Getting_Started::steps(), 'html' ) );
 
-		foreach ( array( 'page=shelterkit-profile', 'post-new.php?post_type=vcps_pet', 'page=shelterkit-pets-import', 'page=shelterkit-pets"', 'page=petsync-kennel-cards', 'post-new.php?post_type=page' ) as $target ) {
+		foreach ( array( 'page=shelterkit-profile', 'post-new.php?post_type=vcps_pet', 'page=shelterkit-pets-import', 'page=shelterkit-pets#petsync-settings-petstablished"', 'page=petsync-kennel-cards', 'post-new.php?post_type=page' ) as $target ) {
 			$this->assertStringContainsString( $target, str_replace( '&#038;', '&', $html ), $target );
 		}
 		$this->assertStringNotContainsString( 'An administrator can do this.', $html );

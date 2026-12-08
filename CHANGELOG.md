@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`edit_vcps_pets`, `edit_others_vcps_pets` and the rest) and nothing else
   but `read` and `upload_files`. Pet Staff add and edit every pet, upload
   photos, manage the pet categories and print kennel cards. Spreadsheet import
-  and export, Sync Settings and Shelter Details stay with administrators.
+  and export, Settings and Shelter Details stay with administrators.
   After logging in, Pet Staff land on the pet list, where WordPress would
   have shown them their profile. On a WooCommerce site, anyone who can edit
   pets is let into wp-admin and keeps the toolbar; WooCommerce otherwise keeps
@@ -61,6 +61,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   administrator can add the details. (#158)
 
 ### Changed
+- **Pets → Sync Settings is now Pets → Settings**, in two sections. **General**
+  holds the data-removal switch, which a shelter adding pets by hand used to
+  find on a page titled "Petstablished Sync". **Petstablished** holds the key,
+  the sync options and the statuses whose synced pets are published, now
+  labelled "Publish synced pets with these statuses": it never governed pets
+  added by hand. The Sync Status card and Sync Now appear once a key is
+  entered, instead of a red note asking for one. Saving now says "Settings
+  saved.", which it never did. The address and the stored settings are
+  unchanged. (#159)
 - **Each role keeps the pet access it had.** Updating gives every role,
   custom roles included, the pet permissions matching the post permissions it
   holds (migration 13), so Editors still edit every pet, Authors their own,

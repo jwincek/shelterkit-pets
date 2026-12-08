@@ -90,7 +90,7 @@ When a pet has a YouTube video — imported from Petstablished, or added by hand
 3. Go to **Pets → Add New** and enter your first animal — name, photo, description, and the species/breed/age/size details in the sidebar panels.
 4. Add the pet blocks to your pages and templates from the block inserter.
 
-Using Petstablished? Instead of step 3, go to **Pets → Sync Settings**, enter your public API key, and click **Sync Now** to import your listings. Optionally enable scheduled syncing to keep them current.
+Using Petstablished? Instead of step 3, go to **Pets → Settings**, enter your public API key under **Petstablished**, save, and click **Sync Now** to import your listings. Optionally enable scheduled syncing to keep them current.
 
 Until the first pet is added, the **Pets** list shows these steps as a checklist, linked to each screen. They are also under **Help** on every plugin screen, next to a link to the support forum.
 
@@ -112,7 +112,7 @@ Re-uploading a corrected sheet updates the animals already on the site rather th
 
 = Can I mix pets from a platform, a spreadsheet and the editor? =
 
-Yes. Each pet records where it came from. A sync only ever updates the pets it imported itself, so hand-entered pets are never overwritten and never removed when an animal leaves the platform. Fields on imported pets are read-only in the editor, because the platform is the source of record for them. A synced pet is shown only if its status is one you choose under **Pets → Sync Settings** (Available, Adoption Pending and On Hold by default), and only available pets offer the adoption application. To take a synced pet off the site, hide it on the platform: the next sync republishes one drafted in WordPress. **Species to sync**, on the same screen, limits which animals are synced; empty syncs every species.
+Yes. Each pet records where it came from. A sync only ever updates the pets it imported itself, so hand-entered pets are never overwritten and never removed when an animal leaves the platform. Fields on imported pets are read-only in the editor, because the platform is the source of record for them. A synced pet is shown only if its status is one you choose under **Pets → Settings** (Available, Adoption Pending and On Hold by default), and only available pets offer the adoption application. To take a synced pet off the site, hide it on the platform: the next sync republishes one drafted in WordPress. **Species to sync**, on the same screen, limits which animals are synced; empty syncs every species.
 
 = Can I print kennel cards? =
 
@@ -122,7 +122,7 @@ The design is a block template part. Open **Edit card design** to rearrange it i
 
 = Can volunteers update pets without access to the rest of the site? =
 
-Yes. Give them the **Pet Staff** role under **Users**. Pet Staff can add and edit every pet, upload photos, set breeds and the other pet details, and print kennel cards. They cannot edit pages or posts, moderate comments or change settings. Spreadsheet import and export, Sync Settings and Shelter Details stay with administrators.
+Yes. Give them the **Pet Staff** role under **Users**. Pet Staff can add and edit every pet, upload photos, set breeds and the other pet details, and print kennel cards. They cannot edit pages or posts, moderate comments or change settings. Spreadsheet import and export, Settings and Shelter Details stay with administrators.
 
 Pets have permissions of their own, separate from posts. When you update from 3.0, each role keeps the pet access it had: Editors edit every pet, Authors add pets and edit their own, and Contributors submit pets for review. A role editor plugin can change that, or give pet access to any other role.
 
@@ -150,7 +150,7 @@ Yes. Select the **Pet Health** block and use the sidebar: Spayed/Neutered, Vacci
 
 = Does the sync run automatically? =
 
-You can enable automatic syncing on a schedule from the Sync Settings screen. It runs through WP-Cron. You can also sync on demand at any time with the Sync Now button.
+You can enable automatic syncing on a schedule under **Pets → Settings**. It runs through WP-Cron. You can also sync on demand at any time with the Sync Now button.
 
 = Will syncing delete pets that are no longer in Petstablished? =
 
@@ -174,7 +174,7 @@ Back up your Media Library folder (`wp-content/uploads/`) too. Photos you upload
 
 = What happens to my data if I delete the plugin? =
 
-By default, deleting the plugin keeps your data — imported pets, settings, and template customizations all stay in place, so you can delete and reinstall without losing anything. Only temporary state (the sync schedule and caches) is cleaned up. To remove the plugin's data on deletion instead, enable **Delete all data when this plugin is deleted** under Pets → Sync Settings first. That deletes every pet however it was added, the pet categories, your kennel card design changes, the plugin's settings, the Pet Staff role and the pet permissions, and visitors' saved favorites and comparisons. Imported pets can always be re-fetched with one Sync Now; pets you entered by hand or from a spreadsheet exist only in WordPress, so keep the default unless you mean it.
+By default, deleting the plugin keeps your data — imported pets, settings, and template customizations all stay in place, so you can delete and reinstall without losing anything. Only temporary state (the sync schedule and caches) is cleaned up. To remove the plugin's data on deletion instead, enable **Delete all data when this plugin is deleted** under **Pets → Settings** first. That deletes every pet however it was added, the pet categories, your kennel card design changes, the plugin's settings, the Pet Staff role and the pet permissions, and visitors' saved favorites and comparisons. Imported pets can always be re-fetched with one Sync Now; pets you entered by hand or from a spreadsheet exist only in WordPress, so keep the default unless you mean it.
 
 Pet photos are kept either way. They are ordinary Media Library items and may be in use elsewhere on your site, so delete any you no longer want from **Media → Library**, where they show as unattached.
 

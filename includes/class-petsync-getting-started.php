@@ -117,13 +117,14 @@ class Petsync_Getting_Started {
 		$add_new = $type && current_user_can( $type->cap->create_posts ) ? admin_url( 'post-new.php?post_type=vcps_pet' ) : '';
 		$import  = self::page_url( \Petsync\Import\Admin::PAGE_SLUG );
 		$sync    = self::page_url( Petsync_Admin::PAGE_SLUG );
+		$sync    = '' === $sync ? '' : $sync . '#' . Petsync_Admin::PETSTABLISHED_SECTION;
 
 		$html = sprintf(
-			/* translators: 1: "Pets → Add New Pet", 2: "Pets → Import", 3: "Pets → Sync Settings"; each a link when the user can open it. */
+			/* translators: 1: "Pets → Add New Pet", 2: "Pets → Import", 3: "Pets → Settings"; each a link when the user can open it. */
 			esc_html__( 'Enter them one at a time (%1$s), from a spreadsheet (%2$s), or from Petstablished (%3$s), which then keeps them up to date.', 'shelterkit-pets' ),
 			self::link( __( 'Pets → Add New Pet', 'shelterkit-pets' ), $add_new ),
 			self::link( __( 'Pets → Import', 'shelterkit-pets' ), $import ),
-			self::link( __( 'Pets → Sync Settings', 'shelterkit-pets' ), $sync )
+			self::link( __( 'Pets → Settings', 'shelterkit-pets' ), $sync )
 		);
 
 		return array(

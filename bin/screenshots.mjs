@@ -71,7 +71,7 @@ const SHOTS = [
 	{ n: 5, name: 'Editor panels', run: editor },
 	{ n: 6, name: 'Import preview', run: importPreview },
 	{ n: 7, name: 'Comparison', run: comparison },
-	{ n: 8, name: 'Sync settings, unconnected', run: syncSettings },
+	{ n: 8, name: 'Petstablished settings, unconnected', run: syncSettings },
 ];
 
 // ── wp-cli ──────────────────────────────────────────────────────────────────
@@ -380,11 +380,12 @@ async function comparison( { visitor, facts } ) {
 	await shot( page, 7, '.wp-block-petsync-pet-comparison', { settle: 1500, css: '.pet-favorites-modal__trigger { display: none !important; }' } );
 }
 
-// 8. Sync Settings with no Petstablished key: the caption's "connect it" is
-// shown as a site owner first meets it. No sync history is faked.
+// 8. The Petstablished section of Settings with no key: the caption's
+// "connect it" is shown as a site owner first meets it. No sync history is
+// faked.
 async function syncSettings( { admin } ) {
 	const page = await open( admin, `${ SITE }/wp-admin/edit.php?post_type=vcps_pet&page=shelterkit-pets` );
-	await shot( page, 8, '#wpbody-content > .wrap', { cap: 1500 } );
+	await shot( page, 8, '#petsync-settings-petstablished', { cap: 1500 } );
 }
 
 // ── Run ─────────────────────────────────────────────────────────────────────

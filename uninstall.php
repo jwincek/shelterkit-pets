@@ -10,7 +10,7 @@
  *  - plugin transients (including suffixed sync snapshots)
  *
  * Removed only when "Delete all data when this plugin is deleted" is
- * enabled in Pets → Sync Settings (default off, so delete + reinstall
+ * enabled in Pets → Settings (default off, so delete + reinstall
  * loses nothing):
  *  - all `vcps_pet` posts, however they were added (and their post meta /
  *    term relationships)
@@ -76,7 +76,7 @@ function petsync_uninstall_site(): bool {
 	// whether or not data is kept.
 	flush_rewrite_rules( false );
 
-	// --- Destructive tier: opt-in via Sync Settings ---------------------
+	// --- Destructive tier: opt-in via Pets → Settings -------------------
 	$settings = get_option( 'petsync_settings', array() );
 	if ( empty( $settings['delete_data_on_uninstall'] ) ) {
 		return false;
