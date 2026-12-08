@@ -145,6 +145,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   working unchanged and lose the setting the next time they are saved.
   (#174)
 
+### Compatibility
+- **Tested up to WordPress 7.2.** The test suite now runs against WordPress
+  6.9, 7.1 and 7.2. The favorites window fix that 7.2 needed shipped in 3.0.0.
+
 ## [3.0.0] - 2026-11-25
 
 ### Removed
