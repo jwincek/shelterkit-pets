@@ -71,6 +71,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deleted, could not be added back. Pet Attributes and Pet Health, which the
   kennel card uses on their own, can now go anywhere. The editor now reads
   block.json alone. (#167)
+- **A pet with no photos showed no badges on its own page.** Pet Gallery
+  draws the status, New, Bonded Pair and Special Needs badges, and it drew
+  nothing at all for a pet without a photo, videos included. Pets entered by
+  hand are the ones most likely to have no photo yet. The badges and videos
+  now appear without one, and in the editor a note says the pet has no
+  photos. On the same pages, the favorite, compare and share buttons floated
+  where the photo would have been. On a phone they covered the pet's details
+  below. With no photo they now sit in a row under the badges. (#142)
 
 ### Changed
 - **The editor offers the style options the site already applied.** (#167)
