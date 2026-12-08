@@ -28,7 +28,7 @@ class Petsync_Kennel_Cards {
 	 */
 	private const PREVIEW_NONCE = 'petsync_preview_pet';
 
-	private const PAGE_SLUG = 'petsync-kennel-cards';
+	public const PAGE_SLUG  = 'petsync-kennel-cards';
 	private const PART_SLUG = 'kennel-card';
 
 	/**
@@ -181,19 +181,27 @@ class Petsync_Kennel_Cards {
 	 * as its own text, so the instruction printed on every card until someone
 	 * noticed — and on the live site, nobody did. A prompt belongs where the
 	 * person who can act on it is standing, not on a card handed to the public.
+	 *
+	 * Pet Staff print cards but cannot open Shelter Details, and the screen is
+	 * not always under Pets (another ShelterKit plugin may host it), so the
+	 * link is to wherever it is, and only for someone who can open it.
 	 */
 	private function render_shelter_details_notice(): void {
 		if ( ! class_exists( 'ShelterKit_Profile' ) || \ShelterKit_Profile::has_contact_details() ) {
 			return;
 		}
 
-		$url = admin_url( 'edit.php?post_type=vcps_pet&page=shelterkit-profile' );
+		$url = Petsync_Getting_Started::page_url( Petsync_Getting_Started::SHELTER_DETAILS_PAGE );
 		?>
 		<div class="notice notice-info">
 			<p>
 				<?php esc_html_e( 'These cards will print without your shelter\'s address or phone number.', 'shelterkit-pets' ); ?>
-				<a href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Add your shelter details', 'shelterkit-pets' ); ?></a>
-				<?php esc_html_e( '— entered once, and they appear on every card.', 'shelterkit-pets' ); ?>
+				<?php if ( '' !== $url ) : ?>
+					<a href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Add your shelter details', 'shelterkit-pets' ); ?></a>
+					<?php esc_html_e( '— entered once, and they appear on every card.', 'shelterkit-pets' ); ?>
+				<?php else : ?>
+					<?php esc_html_e( 'An administrator can add them under Shelter Details, once, and they appear on every card.', 'shelterkit-pets' ); ?>
+				<?php endif; ?>
 			</p>
 		</div>
 		<?php

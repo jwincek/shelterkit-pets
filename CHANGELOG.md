@@ -26,6 +26,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   click, for a pet entered by hand; a synced pet's status comes from its
   platform. Print kennel card opens Kennel Cards with that pet already ticked.
   (#157)
+- **A getting-started checklist on the empty Pets list.** A new site's Pets
+  list was an empty table saying "No pets found", with nothing about what
+  comes next. Until the first pet is added, it shows four steps instead:
+  enter the shelter's details, add the animals (by hand, from a spreadsheet or
+  from Petstablished), show them on the site, and print kennel cards. Each
+  links to its screen, and a step is ticked once the site shows it done. It
+  stays on the Pets list, needs no dismissing, and goes away by itself once
+  there is a pet. Checking a step only reads; nothing is saved. A step
+  someone's role cannot do is named, not linked, with a note that an
+  administrator can do it. (#158)
+- **A Getting started Help tab on every plugin screen**, with the same steps,
+  and the support forum in the Help sidebar. (#158)
 
 ### Fixed
 - **A typo in Quick Edit made a new status.** Quick Edit showed Status and
@@ -41,6 +53,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   terms. A synced pet's status and species are left to its platform, which
   would put them back on the next sync. Breed stays free text: it is an open
   list. (#157)
+- **Kennel Cards' prompt to add the shelter's details linked to a screen that
+  refused.** Pet Staff, who print cards, cannot open Shelter Details. And when
+  another ShelterKit plugin hosts Shelter Details, it is not under Pets, so
+  the link was refused for everyone. The prompt now links to wherever the
+  screen is, and only for someone who can open it; anyone else is told an
+  administrator can add the details. (#158)
 
 ### Changed
 - **Each role keeps the pet access it had.** Updating gives every role,
