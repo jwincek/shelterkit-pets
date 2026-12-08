@@ -91,26 +91,40 @@ final class BlockMetadataTest extends PetTestCase {
 	}
 
 	/**
-	 * Pet Details keeps its Layout Style choice in an attribute named `layout`,
-	 * which is also the attribute core's layout support writes. Once the editor
-	 * read the supports from block.json (#167), core's Justify control in the
-	 * toolbar turned a Stacked block's `layout` into {"0":"s","1":"t",...}, and
-	 * the block lost its layout. A block that owns `layout` must not let core
-	 * edit it.
+	 * A block's own attribute must not share a name with one WordPress adds,
+	 * for a support the block declares or for every block (lock, metadata).
+	 * WordPress adds its attribute only when the block has none of that name,
+	 * so the two end up sharing one value. Pet Details kept its Layout Style in
+	 * `layout`, the layout support's attribute. Core's Justify control turned a
+	 * Stacked block's value into {"0":"s","1":"t",...}, and a Pet Details saved
+	 * without the attribute got a different layout on the site from the one
+	 * the editor showed (#174).
 	 */
-	public function test_core_layout_controls_cannot_overwrite_a_blocks_own_layout_attribute(): void {
-		$checked = 0;
+	public function test_no_block_attribute_shares_a_name_with_one_wordpress_adds(): void {
+		$registry = WP_Block_Type_Registry::get_instance();
+		$supports = new \ReflectionMethod( \WP_Block_Supports::class, 'register_attributes' );
+		$checked  = 0;
 
-		foreach ( $this->blocks() as $name => $block ) {
-			$own = $block->attributes['layout']['type'] ?? null;
-			if ( null === $own || 'object' === $own || empty( $block->supports['layout'] ) ) {
-				continue;
-			}
+		foreach ( glob( PETSYNC_DIR . 'blocks/*/block.json' ) ?: array() as $file ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a block.json inside this plugin.
+			$json = json_decode( (string) file_get_contents( $file ), true );
+			$own  = array_keys( $json['attributes'] ?? array() );
+
+			// A block with the same supports and no attributes of its own shows
+			// what WordPress adds. It adds support attributes at `init`, to the
+			// blocks registered by then, so the probe asks for them directly.
+			$probe = 'petsync-probe/' . basename( dirname( $file ) );
+			register_block_type( $probe, array( 'supports' => $json['supports'] ?? array() ) );
+			$supports->invoke( \WP_Block_Supports::get_instance() );
+			$added = array_keys( $registry->get_registered( $probe )->attributes );
+			unregister_block_type( $probe );
+
+			$this->assertContains( 'metadata', $added, 'the probe has the attributes WordPress adds' );
+			$this->assertSame( array(), array_values( array_intersect( $own, $added ) ), "{$json['name']} declares an attribute WordPress also adds" );
 			++$checked;
-			$this->assertFalse( $block->supports['layout']['allowEditing'] ?? true, "$name: core's layout controls would overwrite its own layout attribute" );
 		}
 
-		$this->assertSame( 1, $checked, 'Pet Details is the block this guards' );
+		$this->assertSame( count( $this->blocks() ), $checked );
 	}
 
 	/**
