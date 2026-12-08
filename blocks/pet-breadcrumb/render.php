@@ -27,9 +27,9 @@ if ( ! $pet ) {
 $pet_name      = $pet['name'] ?? get_the_title( $post_id );
 $archive_url   = get_post_type_archive_link( 'vcps_pet' );
 $home_url      = home_url( '/' );
-$home_label    = $attributes['homeLabel'] ?? __( 'Home', 'shelterkit-pets' );
-$archive_label = $attributes['archiveLabel'] ?? __( 'Adoptable Pets', 'shelterkit-pets' );
-$separator     = $attributes['separator'] ?? '›';
+$home_label    = petsync_block_text( $attributes, 'homeLabel', __( 'Home', 'shelterkit-pets' ) );
+$archive_label = petsync_block_text( $attributes, 'archiveLabel', __( 'Adoptable Pets', 'shelterkit-pets' ) );
+$separator     = petsync_block_text( $attributes, 'separator', '›' );
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(

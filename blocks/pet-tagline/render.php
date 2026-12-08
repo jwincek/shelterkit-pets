@@ -27,7 +27,10 @@ if ( ! $pet ) {
 }
 
 $archive_url = get_post_type_archive_link( 'vcps_pet' );
-$separator   = $attributes['separator'] ?? ' · ';
+
+// The separator is the mark alone; the spaces either side are added here, so
+// "|" typed in the editor reads "Dog | Labrador" rather than "Dog|Labrador".
+$separator = ' ' . petsync_block_text( $attributes, 'separator', '·' ) . ' ';
 
 // Tagline fields — ordered by what adopters scan first.
 // Each maps to a taxonomy for the filter link.
@@ -92,7 +95,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 ?>
 <p <?php echo $wrapper_attributes; /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() returns escaped HTML. */ ?>>
 	<?php
-	// No whitespace between the parts: the separator carries its own spacing.
+	// No whitespace between the parts: $separator carries its own spacing.
 	foreach ( $items as $index => $item ) {
 		if ( $index > 0 ) {
 			echo '<span class="pet-details__tagline-sep" aria-hidden="true">' . esc_html( $separator ) . '</span>';

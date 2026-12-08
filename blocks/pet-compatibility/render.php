@@ -141,8 +141,8 @@ $display_style = $attributes['displayStyle'] ?? 'cards';
 // every visible item is "yes". Fall back to the neutral heading ("Good with")
 // if any item is "no" or "unknown".
 $all_positive     = ! array_filter( $items, fn( $i ) => $i['status'] !== 'yes' );
-$positive_heading = $attributes['positiveHeadingText'] ?? __( 'Plays nicely with', 'shelterkit-pets' );
-$neutral_heading  = $attributes['headingText'] ?? __( 'Good with', 'shelterkit-pets' );
+$positive_heading = petsync_block_text( $attributes, 'positiveHeadingText', __( 'Plays nicely with', 'shelterkit-pets' ) );
+$neutral_heading  = petsync_block_text( $attributes, 'headingText', __( 'Good with', 'shelterkit-pets' ) );
 $heading_text     = $all_positive ? $positive_heading : $neutral_heading;
 
 $wrapper_attributes = get_block_wrapper_attributes(

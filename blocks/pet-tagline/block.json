@@ -13,8 +13,7 @@
 	"usesContext": ["postId", "postType"],
 	"attributes": {
 		"separator": {
-			"type": "string",
-			"default": " · "
+			"type": "string"
 		}
 	},
 	"supports": {

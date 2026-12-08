@@ -26,16 +26,13 @@
 			"default": 0
 		},
 		"pageButtonText": {
-			"type": "string",
-			"default": "View Adoption Resources"
+			"type": "string"
 		},
 		"pdfButtonText": {
-			"type": "string",
-			"default": "Download Adoption Application"
+			"type": "string"
 		},
 		"buttonText": {
-			"type": "string",
-			"default": "Start Adoption Application"
+			"type": "string"
 		}
 	},
 	"supports": {
