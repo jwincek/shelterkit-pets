@@ -100,7 +100,7 @@
 			"clientNavigation": true
 		}
 	},
-	"viewScriptModule": "file:./view.js",
+	"viewScriptModule": "petsync-grid",
 	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"

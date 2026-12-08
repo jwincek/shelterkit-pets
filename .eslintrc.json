@@ -3,6 +3,13 @@
 	"env": {
 		"browser": true
 	},
+	"settings": {
+		"import/core-modules": [
+			"petsync-favorites-modal",
+			"petsync-store",
+			"petsync-utils"
+		]
+	},
 	"rules": {
 		"no-console": [ "error", { "allow": [ "error", "warn" ] } ],
 		"jsdoc/require-param-type": "off"

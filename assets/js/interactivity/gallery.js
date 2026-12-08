@@ -17,7 +17,9 @@
  */
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
-import { overflowLock } from './favorites-modal.js';
+import { overflowLock } from 'petsync-favorites-modal';
+// The global petsync store: until #175 the block's view.js loaded it.
+import 'petsync-store';
 
 const { state, actions } = store( 'petsync/gallery', {
 	state: {

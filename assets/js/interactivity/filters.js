@@ -11,7 +11,9 @@
  */
 
 import { store, getContext } from '@wordpress/interactivity';
-import { announce } from '../utils.js';
+import { announce } from 'petsync-utils';
+// The global petsync store: until #175 the block's view.js loaded it.
+import 'petsync-store';
 
 /* === URL Helpers === */
 

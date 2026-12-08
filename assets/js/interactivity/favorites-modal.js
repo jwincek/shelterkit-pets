@@ -15,8 +15,8 @@
  */
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
-import { doToggleFavorite } from '../store.js';
-import { announce, storage, executeAbility } from '../utils.js';
+import { doToggleFavorite } from 'petsync-store';
+import { announce, storage, executeAbility } from 'petsync-utils';
 
 const getGlobalState = () => store( 'petsync' ).state;
 const getGlobalActions = () => store( 'petsync' ).actions;

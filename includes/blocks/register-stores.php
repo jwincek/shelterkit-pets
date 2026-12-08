@@ -4,8 +4,7 @@
  *
  * Centralizes all wp_interactivity_state() and wp_interactivity_config() calls.
  *
- * v4.2.0: Adds favorites-modal and compare-bar script modules.
- * Adds loadOnClientNavigation for cross-page router support.
+ * Also registers the plugin's script modules: see script_modules().
  *
  * @package ShelterKit_Pets
  * @since 1.0.0
@@ -86,89 +85,117 @@ function register_stores(): void {
 }
 
 /**
- * Register script modules.
+ * The plugin's script modules, by ID: each file and what it imports.
+ *
+ * Every module imports the others by these IDs, never by a relative path, and
+ * each block's viewScriptModule in block.json names one. A module imported by
+ * a path is a different module to the browser from the same file enqueued
+ * under its ID, which carries ?ver=. Until #175, each block's view.js imported
+ * the shared modules by path while PHP enqueued them by ID, so store.js,
+ * utils.js, grid.js and favorites-modal.js loaded and ran twice. Each copy
+ * kept its own module state, such as the scroll lock the gallery and the
+ * favorites window share.
+ *
+ * `deps` must list exactly what the file imports: the import map lists only
+ * what is declared, and a module whose import is missing from it fails to
+ * load. ScriptModulesTest compares the two.
+ *
+ * `block` marks a module that a block loads as its viewScriptModule. It gets
+ * what WordPress gives an interactive block's own view module: printed in
+ * the footer, at low fetch priority.
+ *
+ * @since 3.1.0
+ *
+ * @return array<string, array{src: string, deps: list<string|array{id: string, import: string}>, block?: bool}>
+ */
+function script_modules(): array {
+	$router = [
+		'id'     => '@wordpress/interactivity-router',
+		'import' => 'dynamic',
+	];
+
+	return [
+		'petsync-utils'           => [
+			'src'  => 'assets/js/utils.js',
+			'deps' => [ '@wordpress/interactivity' ],
+		],
+		'petsync-store'           => [
+			'src'  => 'assets/js/store.js',
+			'deps' => [ '@wordpress/interactivity', 'petsync-utils' ],
+		],
+		'petsync-back-to-top'     => [
+			'src'   => 'blocks/back-to-top/view.js',
+			'deps'  => [ '@wordpress/interactivity' ],
+			'block' => true,
+		],
+		'petsync-compare-bar'     => [
+			'src'   => 'assets/js/interactivity/compare-bar.js',
+			'deps'  => [ '@wordpress/interactivity', 'petsync-store', 'petsync-utils' ],
+			'block' => true,
+		],
+		'petsync-comparison'      => [
+			'src'   => 'assets/js/interactivity/comparison.js',
+			'deps'  => [ '@wordpress/interactivity', 'petsync-store', 'petsync-utils' ],
+			'block' => true,
+		],
+		'petsync-favorites-modal' => [
+			'src'   => 'assets/js/interactivity/favorites-modal.js',
+			'deps'  => [ '@wordpress/interactivity', 'petsync-store', 'petsync-utils' ],
+			'block' => true,
+		],
+		'petsync-filters'         => [
+			'src'   => 'assets/js/interactivity/filters.js',
+			'deps'  => [ '@wordpress/interactivity', 'petsync-store', 'petsync-utils' ],
+			'block' => true,
+		],
+		'petsync-gallery'         => [
+			'src'   => 'assets/js/interactivity/gallery.js',
+			'deps'  => [ '@wordpress/interactivity', 'petsync-favorites-modal', 'petsync-store' ],
+			'block' => true,
+		],
+		'petsync-grid'            => [
+			'src'   => 'assets/js/interactivity/grid.js',
+			'deps'  => [ '@wordpress/interactivity', 'petsync-store', 'petsync-utils', $router ],
+			'block' => true,
+		],
+		'petsync-slider'          => [
+			'src'   => 'assets/js/interactivity/slider.js',
+			'deps'  => [ '@wordpress/interactivity', 'petsync-store' ],
+			'block' => true,
+		],
+	];
+}
+
+/**
+ * Register the script modules.
+ *
+ * Runs on init everywhere, not only on front-end pages that load pet
+ * scripts. WordPress enqueues a block's viewScriptModule wherever the block
+ * renders, the block editor included: it renders the post being edited while
+ * the editor loads. A module enqueued there but never registered printed no
+ * import map, and the grid's script failed with "Failed to resolve module
+ * specifier @wordpress/interactivity" (#175). Registering costs nothing; only
+ * enqueued modules are printed.
  */
 function register_script_modules(): void {
-	// Utils module (shared dependency).
-	wp_register_script_module(
-		'petsync-utils',
-		PETSYNC_URL . 'assets/js/utils.js',
-		[ '@wordpress/interactivity' ],
-		PETSYNC_VERSION
-	);
+	foreach ( script_modules() as $id => $module ) {
+		wp_register_script_module(
+			$id,
+			PETSYNC_URL . $module['src'],
+			$module['deps'],
+			PETSYNC_VERSION,
+			empty( $module['block'] ) ? [] : [
+				'in_footer'     => true,
+				'fetchpriority' => 'low',
+			]
+		);
 
-	// Global store module.
-	wp_register_script_module(
-		'petsync-store',
-		PETSYNC_URL . 'assets/js/store.js',
-		[ '@wordpress/interactivity', 'petsync-utils' ],
-		PETSYNC_VERSION
-	);
-	wp_enqueue_script_module( 'petsync-store' );
-
-	// Grid store — interactivity-router is a dynamic dependency.
-	wp_register_script_module(
-		'petsync-grid',
-		PETSYNC_URL . 'assets/js/interactivity/grid.js',
-		[
-			'@wordpress/interactivity',
-			'petsync-store',
-			'petsync-utils',
-			[
-				'id'     => '@wordpress/interactivity-router',
-				'import' => 'dynamic',
-			],
-		],
-		PETSYNC_VERSION
-	);
-
-	// Compare bar store — uses the router dynamically for viewComparison.
-	wp_register_script_module(
-		'petsync-compare-bar',
-		PETSYNC_URL . 'assets/js/interactivity/compare-bar.js',
-		[
-			'@wordpress/interactivity',
-			'petsync-store',
-			'petsync-utils',
-			[
-				'id'     => '@wordpress/interactivity-router',
-				'import' => 'dynamic',
-			],
-		],
-		PETSYNC_VERSION
-	);
-
-	// Favorites modal store — standalone, no router dependency.
-	wp_register_script_module(
-		'petsync-favorites-modal',
-		PETSYNC_URL . 'assets/js/interactivity/favorites-modal.js',
-		[
-			'@wordpress/interactivity',
-			'petsync-store',
-			'petsync-utils',
-		],
-		PETSYNC_VERSION
-	);
-
-	/**
-	 * Mark script modules as compatible with client-side navigation.
-	 *
-	 * @since 1.0.0 (WordPress 6.9)
-	 *
-	 * When the interactivity-router performs client-side navigation and
-	 * encounters a page needing a module not present on the current page,
-	 * modules marked with loadOnClientNavigation can be loaded on-the-fly.
-	 *
-	 * Critical for the attachTo pattern: navigating between pages that
-	 * do/don't include the compare bar or favorites modal requires their
-	 * script modules to load dynamically.
-	 */
-	if ( method_exists( wp_interactivity(), 'add_client_navigation_support_to_script_module' ) ) {
-		wp_interactivity()->add_client_navigation_support_to_script_module( 'petsync-store' );
-		wp_interactivity()->add_client_navigation_support_to_script_module( 'petsync-grid' );
-		wp_interactivity()->add_client_navigation_support_to_script_module( 'petsync-compare-bar' );
-		wp_interactivity()->add_client_navigation_support_to_script_module( 'petsync-favorites-modal' );
-		wp_interactivity()->add_client_navigation_support_to_script_module( 'petsync-utils' );
+		// When the router navigates to a page that needs a module the current
+		// page lacks, such as the compare bar or the favorites window, it
+		// loads only modules marked as safe to load on client navigation.
+		if ( method_exists( wp_interactivity(), 'add_client_navigation_support_to_script_module' ) ) {
+			wp_interactivity()->add_client_navigation_support_to_script_module( $id );
+		}
 	}
 }
 

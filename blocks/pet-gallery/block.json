@@ -72,7 +72,7 @@
 		},
 		"interactivity": true
 	},
-	"viewScriptModule": "file:./view.js",
+	"viewScriptModule": "petsync-gallery",
 	"editorScript": "petsync-blocks-editor",
 	"render": "file:./render.php",
 	"style": "file:./style.css"

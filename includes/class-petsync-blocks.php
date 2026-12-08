@@ -51,6 +51,7 @@ class Petsync_Blocks {
 
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_block_bindings' ) );
+		add_action( 'init', array( $this, 'register_script_modules' ) );
 		add_action( 'init', array( $this, 'register_blocks' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_interactivity' ) );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor_assets' ) );
@@ -393,15 +394,26 @@ class Petsync_Blocks {
 
 	// === Interactivity API ===
 
+	/**
+	 * Register the script modules on every request, the editor's included,
+	 * so a block's viewScriptModule resolves wherever the block renders (#175).
+	 */
+	public function register_script_modules(): void {
+		require_once PETSYNC_DIR . 'includes/blocks/register-stores.php';
+
+		\Petsync\Blocks\register_script_modules();
+	}
+
 	public function enqueue_interactivity(): void {
 		if ( ! $this->should_enqueue() ) {
 			return;
 		}
 
-		// Load centralized store registration.
 		require_once PETSYNC_DIR . 'includes/blocks/register-stores.php';
 
-		\Petsync\Blocks\register_script_modules();
+		// The global store serves blocks with no script of their own, such
+		// as Pet Actions' favorite and compare buttons.
+		wp_enqueue_script_module( 'petsync-store' );
 		\Petsync\Blocks\register_stores();
 
 		// Enqueue minimal styles.

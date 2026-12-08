@@ -14,7 +14,9 @@
  */
 
 import { store, getContext } from '@wordpress/interactivity';
-import { announce, storage, executeAbility } from '../utils.js';
+import { announce, storage, executeAbility } from 'petsync-utils';
+// The global petsync store: until #175 the block's view.js loaded it.
+import 'petsync-store';
 
 const getGlobalState = () => store( 'petsync' ).state;
 

@@ -18,8 +18,8 @@ import {
 	getElement,
 	withSyncEvent,
 } from '@wordpress/interactivity';
-import { doToggleFavorite, doToggleComparison } from '../store.js';
-import { announce } from '../utils.js';
+import { doToggleFavorite, doToggleComparison } from 'petsync-store';
+import { announce } from 'petsync-utils';
 
 const getGlobalState = () => store( 'petsync' ).state;
 const getGlobalActions = () => store( 'petsync' ).actions;
