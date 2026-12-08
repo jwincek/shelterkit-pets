@@ -112,36 +112,6 @@ $has_thumbnails = ! empty( $thumbnail_images ) && ( $attributes['showThumbnails'
 // is visually presented separately as the hero.
 $lightbox_images = array_values( array_filter( $all_gallery, fn( $img ) => ! empty( $img['url'] ) ) );
 
-// Nothing to show.
-if ( ! $has_featured && ! $has_thumbnails ) {
-	if ( $is_editor ) {
-		$wrapper_attributes = get_block_wrapper_attributes(
-			array(
-				'class' => 'pet-gallery pet-gallery--placeholder',
-			)
-		);
-		?>
-		<div <?php echo $wrapper_attributes; /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() returns escaped HTML. */ ?>>
-			<div class="pet-gallery__placeholder">
-				<?php
-				Petsync_Icons::render(
-					'image-placeholder',
-					array(
-						'width'        => 48,
-						'height'       => 48,
-						'stroke-width' => 1.5,
-					)
-				);
-				?>
-				<p><?php esc_html_e( 'No photos available', 'shelterkit-pets' ); ?></p>
-				<small><?php esc_html_e( 'Add a featured image or gallery to this pet.', 'shelterkit-pets' ); ?></small>
-			</div>
-		</div>
-		<?php
-	}
-	return;
-}
-
 // === Badges ===
 // Split into two groups:
 // - Overlay: status badge only (stays on the featured image, top-left)
@@ -184,9 +154,47 @@ if ( ( $attributes['showBadgeSpecialNeeds'] ?? true ) && isset( $pet['has_specia
 // remains in block.json for backward compatibility but is no longer
 // rendered in the default single-pet template.
 
+// === Videos ===
+$videos = ( $attributes['showVideos'] ?? true ) ? ( $pet['videos'] ?? array() ) : array();
+
+// A pet with no photos still has its badges and videos. Pets entered by hand
+// are the ones most likely to have no photo yet, and their badges (Bonded
+// Pair, Special Needs, New) were shown nowhere on their own page (#142).
+$has_photos = $has_featured || $has_thumbnails;
+
+// Nothing to show.
+if ( ! $has_photos && ! $overlay_badges && ! $below_badges && ! $videos ) {
+	if ( $is_editor ) {
+		$wrapper_attributes = get_block_wrapper_attributes(
+			array(
+				'class' => 'pet-gallery pet-gallery--placeholder',
+			)
+		);
+		?>
+		<div <?php echo $wrapper_attributes; /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() returns escaped HTML. */ ?>>
+			<div class="pet-gallery__placeholder">
+				<?php
+				Petsync_Icons::render(
+					'image-placeholder',
+					array(
+						'width'        => 48,
+						'height'       => 48,
+						'stroke-width' => 1.5,
+					)
+				);
+				?>
+				<p><?php esc_html_e( 'No photos available', 'shelterkit-pets' ); ?></p>
+				<small><?php esc_html_e( 'Add a featured image or gallery to this pet.', 'shelterkit-pets' ); ?></small>
+			</div>
+		</div>
+		<?php
+	}
+	return;
+}
+
 // === Interactivity context ===
 // The lightbox gets the complete gallery so every image is navigable.
-$has_lightbox = ! empty( $lightbox_images ) && ( $attributes['showLightbox'] ?? true );
+$has_lightbox = $has_photos && ! empty( $lightbox_images ) && ( $attributes['showLightbox'] ?? true );
 $context      = array(
 	'images'       => $lightbox_images,
 	'currentIndex' => 0,
@@ -195,7 +203,7 @@ $context      = array(
 
 // Build wrapper attributes — only add Interactivity directives on the front-end.
 $wrapper_attrs = array(
-	'class' => 'pet-gallery',
+	'class' => $has_photos ? 'pet-gallery' : 'pet-gallery pet-gallery--no-photos',
 	'style' => '--pet-gallery-columns: ' . intval( $columns ),
 );
 
@@ -217,6 +225,23 @@ $wrapper_attributes = get_block_wrapper_attributes( $wrapper_attrs );
 				</span>
 			<?php endforeach; ?>
 		</div>
+	<?php endif; ?>
+
+	<?php if ( ! $has_photos && $is_editor ) : ?>
+	<div class="pet-gallery__placeholder">
+		<?php
+		Petsync_Icons::render(
+			'image-placeholder',
+			array(
+				'width'        => 48,
+				'height'       => 48,
+				'stroke-width' => 1.5,
+			)
+		);
+		?>
+		<p><?php esc_html_e( 'No photos available', 'shelterkit-pets' ); ?></p>
+		<small><?php esc_html_e( 'Add a featured image or gallery to this pet.', 'shelterkit-pets' ); ?></small>
+	</div>
 	<?php endif; ?>
 
 	<?php if ( $has_featured ) : ?>
@@ -313,11 +338,9 @@ $wrapper_attributes = get_block_wrapper_attributes( $wrapper_attrs );
 	<?php endif; ?>
 
 	<?php
-	// === Videos ===
 	// YouTube embeds rendered as a separate section below the thumbnail grid.
-	$videos = ( $attributes['showVideos'] ?? true ) ? ( $pet['videos'] ?? [] ) : [];
-	?>
-	<?php if ( ! empty( $videos ) ) : ?>
+	if ( ! empty( $videos ) ) :
+		?>
 	<div class="pet-gallery__videos">
 		<h3 class="pet-gallery__videos-heading">
 			<?php

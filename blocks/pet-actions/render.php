@@ -88,6 +88,17 @@ $share_links = array(
 // Display mode: "inline" (segmented bar) or "overlay" (floating icons on gallery).
 $display_mode = $attributes['displayMode'] ?? 'inline';
 
+// Overlay floats the buttons over the pet's photo. A pet with no photo leaves
+// nothing to float over: the buttons hung below an empty gallery column and,
+// on a phone, covered the pet's details beneath it. They sit in a row
+// instead, icons only as on the photo: the gallery column is too narrow for
+// their labels (#142).
+$has_photo = ! empty( $pet['image'] ) || array() !== array_filter( array_column( (array) ( $pet['gallery'] ?? array() ), 'url' ) );
+if ( 'overlay' === $display_mode && ! $has_photo ) {
+	$display_mode  = 'inline';
+	$label_display = 'icon-only';
+}
+
 // Label display CSS modifier.
 // Mobile always shows icon-only regardless of attribute (handled via CSS).
 // Overlay mode always uses icon-only (handled via CSS).
