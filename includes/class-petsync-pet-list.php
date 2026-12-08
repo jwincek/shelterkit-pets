@@ -130,10 +130,11 @@ class Petsync_Pet_List {
 		<fieldset class="inline-edit-col-right petsync-choice-field">
 			<div class="inline-edit-col">
 				<label class="inline-edit-group" for="<?php echo esc_attr( $id ); ?>">
-					<span class="title"><?php echo esc_html( $object->labels->singular_name ); ?></span>
+					<?php // The plural, as WordPress labels its own taxonomy boxes here: "Status" is already the post's. ?>
+					<span class="title"><?php echo esc_html( $object->labels->name ); ?></span>
 					<select id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( self::FIELD . '[' . $taxonomy . ']' ); ?>" data-petsync-choice="<?php echo esc_attr( $taxonomy ); ?>">
 						<?php if ( $bulk ) : ?>
-							<option value=""><?php esc_html_e( '— No change —', 'shelterkit-pets' ); ?></option>
+							<option value=""><?php esc_html_e( '— No Change —', 'shelterkit-pets' ); ?></option>
 						<?php endif; ?>
 						<?php if ( ! $choice['required'] ) : ?>
 							<option value="0"><?php esc_html_e( '— None —', 'shelterkit-pets' ); ?></option>
@@ -144,7 +145,8 @@ class Petsync_Pet_List {
 					</select>
 				</label>
 				<?php if ( $bulk ) : ?>
-					<?php if ( $this->has_synced_pets() ) : ?>
+					<?php // Once, under the last dropdown. ?>
+					<?php if ( array_key_last( Term_Choice::taxonomies() ) === $taxonomy && $this->has_synced_pets() ) : ?>
 						<p class="description"><?php esc_html_e( 'Pets imported from a shelter platform keep what the platform sends.', 'shelterkit-pets' ); ?></p>
 					<?php endif; ?>
 				<?php else : ?>

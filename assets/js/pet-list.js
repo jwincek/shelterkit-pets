@@ -18,6 +18,31 @@
 		return;
 	}
 
+	// WordPress prints a plugin's boxes after all of its own, which put the
+	// status below every free-text box. Move them to the top of the column
+	// that holds the other pet categories, once, in the templates Quick Edit
+	// and Bulk Edit are copied from. If the markup is not as expected they
+	// stay where WordPress put them.
+	$( function () {
+		$( '#inline-edit, #bulk-edit' ).each( function () {
+			const $template = $( this );
+			const $fields = $template.find( 'fieldset.petsync-choice-field' );
+			const $column = $template
+				.find( 'fieldset.inline-edit-col-right' )
+				.not( '.petsync-choice-field' )
+				.first()
+				.find( '.inline-edit-col' )
+				.first();
+
+			if ( ! $fields.length || ! $column.length ) {
+				return;
+			}
+
+			$column.prepend( $fields.find( '.inline-edit-col' ).children() );
+			$fields.remove();
+		} );
+	} );
+
 	const openQuickEdit = inlineEdit.edit;
 
 	inlineEdit.edit = function ( id ) {

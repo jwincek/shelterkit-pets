@@ -130,8 +130,11 @@ final class TermChoiceTest extends PetTestCase {
 		$this->assertSame( '', get_echo( array( $this->list, 'print_quick_edit_field' ), array( 'taxonomy-vcps_pet_breed', 'vcps_pet' ) ), 'breed keeps WordPress\'s own box' );
 		$this->assertSame( '', get_echo( array( $this->list, 'print_quick_edit_field' ), array( 'taxonomy-vcps_pet_status', 'post' ) ) );
 
+		$this->make_synced_pet();
 		$bulk = get_echo( array( $this->list, 'print_bulk_edit_field' ), array( 'taxonomy-vcps_pet_status', 'vcps_pet' ) );
 		$this->assertStringContainsString( '<option value="">', $bulk, 'Bulk Edit starts at no change' );
+		$this->assertStringNotContainsString( 'keep what the platform sends', $bulk, 'the note about synced pets comes once, under the last dropdown' );
+		$this->assertStringContainsString( 'keep what the platform sends', get_echo( array( $this->list, 'print_bulk_edit_field' ), array( 'taxonomy-vcps_pet_animal', 'vcps_pet' ) ) );
 
 		$this->as( 'subscriber' );
 		$this->assertSame( '', get_echo( array( $this->list, 'print_quick_edit_field' ), array( 'taxonomy-vcps_pet_status', 'vcps_pet' ) ) );
