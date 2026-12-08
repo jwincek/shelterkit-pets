@@ -4,7 +4,7 @@ Tags: pets, adoption, animal shelter, rescue, animals
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.0.0
+Stable tag: 3.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -191,6 +191,26 @@ Pet photos are kept either way. They are ordinary Media Library items and may be
 
 == Changelog ==
 
+= 3.1.0 =
+* New: a Pet Staff role, for volunteers who add pets, upload photos and print kennel cards without access to the rest of the site. Pets now have permissions of their own, and every existing role keeps the pet access it had.
+* New: Mark adopted and Print kennel card on each row of the Pets list.
+* New: a getting-started checklist on the empty Pets list, and a Getting started Help tab on every plugin screen.
+* Changed: Pets → Sync Settings is now Pets → Settings, with a General and a Petstablished section.
+* Changed: every block has a description and an icon, and all 21 are listed under Pet Blocks in the inserter. Blocks now offer the style options they already applied.
+* Changed: code that checks `edit_posts` to decide who may work with pets should check `edit_vcps_pets`.
+* Removed: Pet Details' Layout Style setting, which changed nothing on the page. Pet Details saved with it keep working.
+* Fixed: an index-size kennel card could print without the shelter's contact details. The footer now always prints, and a card too long for its cell leaves off its last rows and is marked on screen.
+* Fixed: in a wide window, the kennel card preview was drawn taller than the printout.
+* Fixed: the Kennel Cards screen took on the theme's fonts.
+* Fixed: a typo in Quick Edit could create a new status. Status and Species are now dropdowns.
+* Fixed: a pet with no photos showed no badges on its own page.
+* Fixed: default button, heading and link texts stayed in English on a translated site.
+* Fixed: Pet Listing Grid's filter switches did not save, and parts of Pet Details could not be added back once deleted.
+* Fixed: Pet Breadcrumb's labels and separator, and Pet Tagline's separator, could not be changed in the editor.
+* Fixed: pet pages loaded their scripts twice.
+* Fixed: Kennel Cards' prompt to add the shelter's details linked to a screen some people could not open.
+* Tested with WordPress 7.2.
+
 = 3.0.0 =
 * Removed: updating straight from a version before 2.2.0. Install 2.2.0 first and open any admin page, then update to 3.0.0. A site that skips that step keeps its pet data as it was, and administrators see a notice saying what to do.
 * Fixed: on WordPress 7.2, the favorites window opened empty.
@@ -292,6 +312,9 @@ Pet photos are kept either way. They are ordinary Media Library items and may be
 * Built on the WordPress Abilities API and Block Bindings.
 
 == Upgrade Notice ==
+
+= 3.1.0 =
+New Pet Staff role: volunteers who add pets and print kennel cards no longer need to be Editors, and existing roles keep their access. Index-size kennel cards now always print the shelter's contact details; reprint any that came out cut off. Sync Settings is now Pets → Settings.
 
 = 3.0.0 =
 Updating from a version before 2.2.0? Install 2.2.0 first and open any admin page, as 3.0.0 cannot convert older data. Also fixes the favorites window opening empty on WordPress 7.2, so install this before updating WordPress.

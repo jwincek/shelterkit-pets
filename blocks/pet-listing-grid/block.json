@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "petsync/pet-listing-grid",
-	"version": "3.0.0",
+	"version": "3.1.0",
 	"title": "Pet Listing Grid",
 	"category": "petsync",
 	"icon": "grid-view",
