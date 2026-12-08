@@ -6,9 +6,8 @@
 	"title": "Pet Attributes",
 	"category": "petsync",
 	"icon": "list-view",
-	"description": "Goes inside Pet Details. Breed, age, sex, size, color and other details, each of which can be switched off.",
+	"description": "A pet's breed, age, sex, size, color and other details, each of which can be switched off. Use it in Pet Details, on the kennel card or in a Query Loop of pets.",
 	"keywords": ["pet", "attributes", "breed", "age", "sex", "size"],
-	"ancestor": ["petsync/pet-details"],
 	"textdomain": "shelterkit-pets",
 	"usesContext": ["postId", "postType"],
 	"attributes": {

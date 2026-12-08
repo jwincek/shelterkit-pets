@@ -8,7 +8,7 @@
 	"icon": "heart",
 	"description": "Goes inside Pet Details. The adoption fee and the button to apply.",
 	"keywords": ["pet", "adoption", "cta", "fee", "apply", "pdf", "form"],
-	"parent": ["petsync/pet-details"],
+	"ancestor": ["petsync/pet-details"],
 	"textdomain": "shelterkit-pets",
 	"usesContext": ["postId", "postType"],
 	"attributes": {},

@@ -7,7 +7,7 @@
 	"category": "petsync",
 	"icon": "pets",
 	"description": "A pet's full profile, for the single pet template. The blocks that go inside it, from photos to the adoption button, can be rearranged or removed.",
-	"keywords": ["pet", "details", "profile", "adoption"],
+	"keywords": ["pet", "details", "profile", "adoption", "single"],
 	"textdomain": "shelterkit-pets",
 	"attributes": {
 		"layout": {
@@ -35,7 +35,8 @@
 		"layout": {
 			"default": {
 				"type": "constrained"
-			}
+			},
+			"allowEditing": false
 		}
 	},
 	"allowedBlocks": [
@@ -55,7 +56,9 @@
 		"petsync/pet-attributes",
 		"petsync/pet-compatibility",
 		"petsync/pet-health",
-		"petsync/pet-adoption-cta"
+		"petsync/pet-adoption-cta",
+		"petsync/pet-breadcrumb",
+		"petsync/pet-tagline"
 	],
 	"editorScript": "file:./editor.js",
 	"render": "file:./render.php",

@@ -41,14 +41,6 @@
 	"supports": {
 		"html": false,
 		"reusable": false,
-		"color": {
-			"text": true,
-			"background": true
-		},
-		"typography": {
-			"fontSize": true,
-			"fontWeight": true
-		},
 		"spacing": {
 			"padding": true
 		}

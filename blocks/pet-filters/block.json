@@ -4,7 +4,7 @@
 	"name": "petsync/pet-filters",
 	"version": "3.0.0",
 	"title": "Pet Filters (deprecated)",
-	"category": "theme",
+	"category": "petsync",
 	"icon": "filter",
 	"description": "Replaced by the filters built into Pet Listing Grid. Kept so pages that already use it keep working.",
 	"keywords": [
@@ -93,6 +93,7 @@
 		}
 	},
 	"supports": {
+		"inserter": false,
 		"html": false,
 		"align": [
 			"wide",

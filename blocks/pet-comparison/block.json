@@ -4,7 +4,7 @@
 	"name": "petsync/pet-comparison",
 	"version": "3.0.0",
 	"title": "Pet Comparison",
-	"category": "widgets",
+	"category": "petsync",
 	"icon": "columns",
 	"description": "The pets a visitor chose to compare, side by side. It stays hidden until they compare, and the pet archive template already includes it.",
 	"keywords": [

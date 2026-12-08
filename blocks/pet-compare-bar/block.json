@@ -4,10 +4,10 @@
 	"name": "petsync/pet-compare-bar",
 	"version": "3.0.0",
 	"title": "Pet Compare Bar",
-	"category": "theme",
+	"category": "petsync",
 	"icon": "columns",
 	"description": "A bar that stays on screen and lists the pets a visitor has picked to compare. Included in the Pet Floating UI template part.",
-	"keywords": ["pet", "compare", "adoption"],
+	"keywords": ["pet", "compare", "adoption", "comparison"],
 	"textdomain": "shelterkit-pets",
 	"attributes": {
 		"position": {

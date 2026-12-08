@@ -4,7 +4,7 @@
 	"name": "petsync/pet-favorites-toggle",
 	"version": "3.0.0",
 	"title": "Favorites Toggle (deprecated)",
-	"category": "theme",
+	"category": "petsync",
 	"icon": "heart",
 	"description": "Replaced by Pet Favorites Modal. Kept so pages that already use it keep working.",
 	"keywords": [
@@ -20,6 +20,7 @@
 		}
 	},
 	"supports": {
+		"inserter": false,
 		"html": false,
 		"interactivity": true
 	},

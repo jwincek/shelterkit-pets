@@ -59,8 +59,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the link was refused for everyone. The prompt now links to wherever the
   screen is, and only for someone who can open it; anyone else is told an
   administrator can add the details. (#158)
+- **Pet Listing Grid's filter switches did not save, and Pet Details' parts
+  could not be put back where the template has them.** The editor used a
+  second copy of each block's settings, kept in the plugin's JavaScript, which
+  had drifted from block.json, the copy the site renders from. Switching off a
+  filter under Filter Settings looked done but saved nothing, because the
+  editor had no such setting. Pet Gallery, Actions, Attributes, Compatibility
+  and Health were allowed only directly inside Pet Details, but the single-pet
+  template has them inside Columns. Breadcrumb and Tagline sit directly in Pet
+  Details in the template, which Pet Details did not allow. Any of them, once
+  deleted, could not be added back. Pet Attributes and Pet Health, which the
+  kennel card uses on their own, can now go anywhere. The editor now reads
+  block.json alone. (#167)
 
 ### Changed
+- **The editor offers the style options the site already applied.** Most
+  blocks get spacing. Pet Slider and Pet Details get background and text
+  color, and Pet Card gets corner radius. All 21 blocks are listed under Pet
+  Blocks in the inserter, where eight had been under Widgets. The two
+  deprecated blocks stay out of it. Some options are dropped instead of
+  offered, because they changed nothing visible:
+  - Pet Slider's font size, and Adoption Action's colors and font size, which
+    styled only the box around text that sets its own (#168, #169).
+  - Pet Slider's font family and Adoption Action's font weight, which
+    WordPress never read.
+
+  Pet Details keeps its own Layout Style setting, Sidebar or Stacked.
+  WordPress's layout controls would have written over it, so the editor does
+  not show them. (#167)
 - **Pets → Sync Settings is now Pets → Settings**, in two sections. **General**
   holds the data-removal switch, which a shelter adding pets by hand used to
   find on a page titled "Petstablished Sync". **Petstablished** holds the key,

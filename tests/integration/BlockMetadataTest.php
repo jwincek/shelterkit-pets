@@ -71,4 +71,94 @@ final class BlockMetadataTest extends PetTestCase {
 		$this->assertSame( 'Pet Filters (deprecated)', $settings['petsync/pet-filters']['title'] );
 		$this->assertStringStartsWith( 'Goes inside Pet Details.', $settings['petsync/pet-gallery']['description'] );
 	}
+
+	/**
+	 * The editor files main blocks and sub-blocks together under Pet Blocks,
+	 * the category the plugin adds to the top of the inserter (#167).
+	 */
+	public function test_every_block_is_in_the_pet_blocks_category(): void {
+		foreach ( $this->blocks() as $name => $block ) {
+			$this->assertSame( 'petsync', $block->category, $name );
+		}
+	}
+
+	public function test_deprecated_blocks_stay_out_of_the_inserter(): void {
+		$blocks = $this->blocks();
+
+		foreach ( array( 'petsync/pet-filters', 'petsync/pet-favorites-toggle' ) as $name ) {
+			$this->assertFalse( $blocks[ $name ]->supports['inserter'] ?? true, "$name is offered in the inserter" );
+		}
+	}
+
+	/**
+	 * Pet Details keeps its Layout Style choice in an attribute named `layout`,
+	 * which is also the attribute core's layout support writes. Once the editor
+	 * read the supports from block.json (#167), core's Justify control in the
+	 * toolbar turned a Stacked block's `layout` into {"0":"s","1":"t",...}, and
+	 * the block lost its layout. A block that owns `layout` must not let core
+	 * edit it.
+	 */
+	public function test_core_layout_controls_cannot_overwrite_a_blocks_own_layout_attribute(): void {
+		$checked = 0;
+
+		foreach ( $this->blocks() as $name => $block ) {
+			$own = $block->attributes['layout']['type'] ?? null;
+			if ( null === $own || 'object' === $own || empty( $block->supports['layout'] ) ) {
+				continue;
+			}
+			++$checked;
+			$this->assertFalse( $block->supports['layout']['allowEditing'] ?? true, "$name: core's layout controls would overwrite its own layout attribute" );
+		}
+
+		$this->assertSame( 1, $checked, 'Pet Details is the block this guards' );
+	}
+
+	/**
+	 * The plugin's own templates must be ones the editor lets someone rebuild.
+	 * In 3.0.0 the single-pet template put Pet Gallery, Actions, Attributes,
+	 * Compatibility and Health inside Columns, while the editor allowed them only
+	 * directly in Pet Details. It put Breadcrumb and Tagline directly in Pet
+	 * Details, which its allowedBlocks did not list. A block deleted from either
+	 * place could not be put back (#167).
+	 */
+	public function test_the_plugins_templates_place_every_block_where_the_editor_allows(): void {
+		$registry = WP_Block_Type_Registry::get_instance();
+		$checked  = 0;
+
+		$walk = function ( array $blocks, array $ancestors, string $file ) use ( &$walk, $registry, &$checked ): void {
+			foreach ( $blocks as $block ) {
+				$name = $block['blockName'] ?? null;
+				if ( ! $name ) {
+					continue;
+				}
+
+				$type   = $registry->get_registered( $name );
+				$parent = end( $ancestors ) ?: null;
+
+				if ( $type && str_starts_with( $name, 'petsync/' ) ) {
+					++$checked;
+					if ( $type->parent ) {
+						$this->assertContains( $parent, $type->parent, "$file: $name must sit directly in " . implode( ' or ', $type->parent ) );
+					}
+					if ( $type->ancestor ) {
+						$this->assertNotEmpty( array_intersect( $ancestors, $type->ancestor ), "$file: $name must sit inside " . implode( ' or ', $type->ancestor ) );
+					}
+				}
+
+				$parent_type = $parent ? $registry->get_registered( $parent ) : null;
+				if ( $parent_type && is_array( $parent_type->allowed_blocks ) ) {
+					$this->assertContains( $name, $parent_type->allowed_blocks, "$file: $parent does not allow $name directly inside it" );
+				}
+
+				$walk( $block['innerBlocks'] ?? array(), array_merge( $ancestors, array( $name ) ), $file );
+			}
+		};
+
+		foreach ( array_merge( glob( PETSYNC_DIR . 'templates/*.html' ) ?: array(), glob( PETSYNC_DIR . 'parts/*.html' ) ?: array() ) as $file ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a template inside this plugin.
+			$walk( parse_blocks( (string) file_get_contents( $file ) ), array(), basename( $file ) );
+		}
+
+		$this->assertGreaterThanOrEqual( 10, $checked, 'the templates were found and walked' );
+	}
 }

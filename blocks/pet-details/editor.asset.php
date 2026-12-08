@@ -9,9 +9,8 @@
  * editing interface. ScriptDependenciesTest fails if a wp.* global used in
  * editor.js is missing from this list.
  *
- * It still runs before assets/js/blocks-editor.js, which it must: it extends
- * that file's registerBlockType() call through the blocks.registerBlockType
- * filter, and blocks-editor.js is enqueued in the footer.
+ * It registers the block itself (#167), so it no longer has to run before
+ * assets/js/blocks-editor.js.
  *
  * @package ShelterKit_Pets
  */
@@ -19,6 +18,6 @@
 defined( 'ABSPATH' ) || exit;
 
 return array(
-	'dependencies' => array( 'wp-block-editor', 'wp-components', 'wp-element', 'wp-hooks', 'wp-i18n' ),
+	'dependencies' => array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-element', 'wp-i18n' ),
 	'version'      => PETSYNC_VERSION,
 );
