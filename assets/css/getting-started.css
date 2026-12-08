@@ -1,0 +1,57 @@
+/**
+ * The getting-started checklist on an empty Pets list (Petsync_Getting_Started).
+ *
+ * Loaded only while the site has no pets. The empty table, its column
+ * headings, the views above it and the pagination say nothing the checklist
+ * does not, so they are hidden, as WooCommerce does for an empty product list.
+ */
+
+#posts-filter .wp-list-table,
+#posts-filter .tablenav.top > :not(.petsync-getting-started),
+.wrap .subsubsub {
+	display: none;
+}
+
+/* The checklist is printed in the navigation above the table. */
+#posts-filter .tablenav.top {
+	height: auto;
+}
+
+.petsync-getting-started {
+	clear: both;
+	max-width: 720px;
+	margin: 8px 0 16px;
+	padding: 4px 24px 8px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.petsync-getting-started__steps {
+	margin-left: 1.5em;
+}
+
+.petsync-getting-started__step {
+	margin-bottom: 1.25em;
+}
+
+.petsync-getting-started__step p {
+	margin: 0.25em 0 0;
+}
+
+.petsync-getting-started__title {
+	margin: 0;
+	font-size: 14px;
+}
+
+.petsync-getting-started__done {
+	margin-left: 0.5em;
+	color: #00a32a;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+.petsync-getting-started__done .dashicons {
+	margin-right: 2px;
+	vertical-align: text-bottom;
+}
