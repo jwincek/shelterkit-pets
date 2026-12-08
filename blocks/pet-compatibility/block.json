@@ -21,12 +21,10 @@
 			"enum": ["cards", "stacked", "pills"]
 		},
 		"headingText": {
-			"type": "string",
-			"default": "Good with"
+			"type": "string"
 		},
 		"positiveHeadingText": {
-			"type": "string",
-			"default": "Plays nicely with"
+			"type": "string"
 		}
 	},
 	"supports": {

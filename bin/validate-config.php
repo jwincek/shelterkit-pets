@@ -57,6 +57,9 @@
  *                     save, deprecated, transforms, merge), never metadata.
  *  20. block-supports — every supports.typography key in block.json is one
  *                     WordPress reads.
+ *  21. block-text    — a text setting with a translated default declares no
+ *                     default in block.json, and reads through
+ *                     petsync_block_text().
  *
  * Usage:
  *   php bin/validate-config.php [--format=human|json]
@@ -1015,12 +1018,10 @@ $block_control_exempt = [
  * issue number and delete the line when the control arrives.
  *
  * Until #167, the attribute declarations repeated in blocks-editor.js counted
- * as controls here. Removing them showed four settings that never had one.
+ * as controls here. Removing them showed four settings that never had one,
+ * which #172 added.
  */
-$block_control_known_gaps = [
-	'petsync/pet-breadcrumb' => [ 'homeLabel', 'archiveLabel', 'separator' ], // #172
-	'petsync/pet-tagline'    => [ 'separator' ], // #172
-];
+$block_control_known_gaps = [];
 
 $editor_js_path = $root . '/assets/js/blocks-editor.js';
 
@@ -1390,6 +1391,41 @@ foreach ( glob( $root . '/blocks/*/block.json' ) as $block_json ) {
 
 	foreach ( array_diff( array_keys( $typography ), $typography_keys ) as $unknown ) {
 		$add( 'error', 'block-supports', substr( $block_json, strlen( $root ) + 1 ) . ": supports.typography.$unknown is not a key WordPress reads, so it adds no control and styles nothing." );
+	}
+}
+
+// ── Check 21: a translated default is not hidden behind a block.json one ────
+// WordPress fills in block.json defaults before render.php runs, and they
+// cannot be translated. So `$attributes['x'] ?? __( 'Home' )` never reaches
+// the __() while block.json gives x a default: Pet Breadcrumb's "Home" and
+// "Adoptable Pets", and eight button and heading texts in other blocks, were
+// English on every site (#172). Without a default, `??` still lets an empty
+// field through as an empty link or heading. petsync_block_text() handles
+// both, and its attribute must declare no default.
+foreach ( glob( $root . '/blocks/*/block.json' ) as $block_json ) {
+	$dir        = dirname( $block_json );
+	$json       = json_decode( (string) file_get_contents( $block_json ), true );
+	$attributes = (array) ( $json['attributes'] ?? [] );
+
+	foreach ( glob( $dir . '/*.php' ) as $php_file ) {
+		$php  = (string) file_get_contents( $php_file );
+		$file = substr( $php_file, strlen( $root ) + 1 );
+
+		if ( preg_match_all( "/\\\$attributes\[\s*'(\w+)'\s*\]\s*\?\?\s*(?:esc_html|esc_attr)?_[_xe]\(/", $php, $m ) ) {
+			foreach ( array_unique( $m[1] ) as $attribute ) {
+				$add( 'error', 'block-text', "$file falls back to a translated '$attribute' with ??, which a block.json default or an empty field bypasses. Use petsync_block_text()." );
+			}
+		}
+
+		if ( preg_match_all( "/petsync_block_text\(\s*\\\$attributes\s*,\s*'(\w+)'/", $php, $m ) ) {
+			foreach ( array_unique( $m[1] ) as $attribute ) {
+				if ( ! isset( $attributes[ $attribute ] ) ) {
+					$add( 'error', 'block-text', "$file reads '$attribute' through petsync_block_text(), but block.json declares no such attribute." );
+				} elseif ( array_key_exists( 'default', (array) $attributes[ $attribute ] ) ) {
+					$add( 'error', 'block-text', "$file reads '$attribute' through petsync_block_text(), but block.json gives it a default, which WordPress uses instead of the translated one. Remove the default." );
+				}
+			}
+		}
 	}
 }
 

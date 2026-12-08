@@ -13,16 +13,13 @@
 	"usesContext": ["postId", "postType"],
 	"attributes": {
 		"homeLabel": {
-			"type": "string",
-			"default": "Home"
+			"type": "string"
 		},
 		"archiveLabel": {
-			"type": "string",
-			"default": "Adoptable Pets"
+			"type": "string"
 		},
 		"separator": {
-			"type": "string",
-			"default": "›"
+			"type": "string"
 		}
 	},
 	"supports": {

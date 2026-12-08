@@ -79,6 +79,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   photos. On the same pages, the favorite, compare and share buttons floated
   where the photo would have been. On a phone they covered the pet's details
   below. With no photo they now sit in a row under the badges. (#142)
+- **Default button, heading and link texts stayed in English on a translated
+  site.** WordPress fills in a block's defaults from block.json, which cannot
+  be translated, before the block runs. So the translated defaults written
+  into the blocks never appeared:
+  - Pet Breadcrumb's "Home" and "Adoptable Pets"
+  - Pet Slider's "Meet Our Pets", "Find Your New Best Friend" and "View All
+    Pets"
+  - Pet Compatibility's "Good with" and "Plays nicely with"
+  - Adoption Action's three button texts
+
+  The defaults now come in the site's language. A setting someone has typed
+  is kept. A field cleared to nothing now shows the default, where it used to
+  show an empty link, heading or button. In the editor, an empty field shows
+  its default as greyed-out placeholder text. (#172)
+- **Pet Breadcrumb and Pet Tagline had settings no one could change.** The
+  breadcrumb's two labels and its separator, and the tagline's separator,
+  had no field in the editor. The breadcrumb now has a Labels panel with all
+  three. The tagline has a Separator field, and adds the spaces either side,
+  so a typed "|" reads "Dog | Labrador". (#172)
 
 ### Changed
 - **The editor offers the style options the site already applied.** (#167)

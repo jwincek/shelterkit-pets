@@ -57,7 +57,7 @@ if ( $form_mode === 'pdf' ) {
 	if ( $pdf_url && $pdf_file ) {
 		$action = array(
 			'url'      => $pdf_url,
-			'text'     => $attributes['pdfButtonText'] ?? __( 'Download Adoption Application', 'shelterkit-pets' ),
+			'text'     => petsync_block_text( $attributes, 'pdfButtonText', __( 'Download Adoption Application', 'shelterkit-pets' ) ),
 			'icon'     => 'download',
 			'filename' => basename( $pdf_file ),
 			// Empty where the file is not on this server, as with offloaded media.
@@ -72,14 +72,14 @@ if ( $form_mode === 'pdf' ) {
 	if ( $page_url ) {
 		$action = array(
 			'url'  => $page_url,
-			'text' => $attributes['pageButtonText'] ?? __( 'View Adoption Resources', 'shelterkit-pets' ),
+			'text' => petsync_block_text( $attributes, 'pageButtonText', __( 'View Adoption Resources', 'shelterkit-pets' ) ),
 			'icon' => 'arrow-right',
 		);
 	}
 } elseif ( ! empty( $pet['adoption_form_url'] ) ) {
 	$action = array(
 		'url'      => $pet['adoption_form_url'],
-		'text'     => $attributes['buttonText'] ?? __( 'Start Adoption Application', 'shelterkit-pets' ),
+		'text'     => petsync_block_text( $attributes, 'buttonText', __( 'Start Adoption Application', 'shelterkit-pets' ) ),
 		'icon'     => 'external-link',
 		'external' => true,
 	);

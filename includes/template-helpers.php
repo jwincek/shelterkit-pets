@@ -46,3 +46,27 @@ function petsync_get_pet( int $post_id, string $profile = 'full' ): ?array {
 	// Fallback — direct hydration.
 	return \Petsync\Core\Pet_Hydrator::get( $post_id, $profile );
 }
+
+/**
+ * A block's text setting, or its default when the setting is empty.
+ *
+ * A default in block.json cannot be translated, and WordPress fills it in
+ * before render.php runs, so a translated fallback behind it never runs. Text
+ * settings therefore declare no default in block.json and pass their
+ * translated default here; the editor shows it as the field's placeholder.
+ * An empty or blank setting counts as unset, so clearing a field brings the
+ * default back rather than an empty heading, link or button (#172).
+ *
+ * @since 3.1.0
+ *
+ * @param array  $attributes Block attributes.
+ * @param string $key        Attribute name.
+ * @param string $fallback   Translated default.
+ * @return string The setting, trimmed, or $fallback.
+ */
+function petsync_block_text( array $attributes, string $key, string $fallback ): string {
+	$value = $attributes[ $key ] ?? '';
+	$value = is_string( $value ) ? trim( $value ) : '';
+
+	return '' === $value ? $fallback : $value;
+}

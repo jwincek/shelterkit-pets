@@ -635,7 +635,11 @@
 								),
 								el( 'input', {
 									type: 'text',
-									value: attributes.title,
+									value: attributes.title || '',
+									placeholder: __(
+										'Meet Our Pets',
+										'shelterkit-pets'
+									),
 									onChange: ( e ) =>
 										setAttributes( {
 											title: e.target.value,
@@ -670,7 +674,11 @@
 								),
 								el( 'input', {
 									type: 'text',
-									value: attributes.ctaText,
+									value: attributes.ctaText || '',
+									placeholder: __(
+										'Find Your New Best Friend',
+										'shelterkit-pets'
+									),
 									onChange: ( e ) =>
 										setAttributes( {
 											ctaText: e.target.value,
@@ -793,7 +801,11 @@
 								),
 								el( 'input', {
 									type: 'text',
-									value: attributes.archiveLinkText,
+									value: attributes.archiveLinkText || '',
+									placeholder: __(
+										'View All Pets',
+										'shelterkit-pets'
+									),
 									onChange: ( e ) =>
 										setAttributes( {
 											archiveLinkText: e.target.value,
@@ -1445,7 +1457,11 @@
 								'All-Positive Heading',
 								'shelterkit-pets'
 							),
-							value: attributes.positiveHeadingText,
+							value: attributes.positiveHeadingText || '',
+							placeholder: __(
+								'Plays nicely with',
+								'shelterkit-pets'
+							),
 							onChange: ( val ) =>
 								setAttributes( { positiveHeadingText: val } ),
 							help: __(
@@ -1458,7 +1474,8 @@
 								'Mixed/General Heading',
 								'shelterkit-pets'
 							),
-							value: attributes.headingText,
+							value: attributes.headingText || '',
+							placeholder: __( 'Good with', 'shelterkit-pets' ),
 							onChange: ( val ) =>
 								setAttributes( { headingText: val } ),
 							help: __(
@@ -2017,14 +2034,50 @@
 	} );
 
 	// Pet Breadcrumb — SSR breadcrumb trail: Home › Adoptable Pets › Pet Name.
+	// Its labels have no default in block.json, which cannot be translated:
+	// an empty field shows the translated default as its placeholder, and
+	// render.php uses that default (#172).
 	registerBlockType( 'petsync/pet-breadcrumb', {
-		edit() {
+		edit( { attributes, setAttributes } ) {
 			const blockProps = useBlockProps( {
 				className: 'pet-breadcrumb-editor',
 			} );
+			const homeDefault = __( 'Home', 'shelterkit-pets' );
+			const archiveDefault = __( 'Adoptable Pets', 'shelterkit-pets' );
+			const separator = ( attributes.separator || '' ).trim() || '›';
+
 			return el(
 				'div',
 				blockProps,
+				el(
+					InspectorControls,
+					{},
+					el(
+						PanelBody,
+						{ title: __( 'Labels', 'shelterkit-pets' ) },
+						el( TextControl, {
+							label: __( 'Home link', 'shelterkit-pets' ),
+							value: attributes.homeLabel || '',
+							placeholder: homeDefault,
+							onChange: ( val ) =>
+								setAttributes( { homeLabel: val } ),
+						} ),
+						el( TextControl, {
+							label: __( 'Pets page link', 'shelterkit-pets' ),
+							value: attributes.archiveLabel || '',
+							placeholder: archiveDefault,
+							onChange: ( val ) =>
+								setAttributes( { archiveLabel: val } ),
+						} ),
+						el( TextControl, {
+							label: __( 'Separator', 'shelterkit-pets' ),
+							value: attributes.separator || '',
+							placeholder: '›',
+							onChange: ( val ) =>
+								setAttributes( { separator: val } ),
+						} )
+					)
+				),
 				el(
 					'p',
 					{
@@ -2034,32 +2087,59 @@
 							fontSize: '0.8125rem',
 						},
 					},
-					__(
-						'Home › Adoptable Pets › [Pet Name]',
-						'shelterkit-pets'
-					)
+					[
+						( attributes.homeLabel || '' ).trim() || homeDefault,
+						( attributes.archiveLabel || '' ).trim() ||
+							archiveDefault,
+						__( '[Pet Name]', 'shelterkit-pets' ),
+					].join( ' ' + separator + ' ' )
 				)
 			);
 		},
 		save: () => null,
 	} );
 
-	// Pet Tagline — quick-facts summary with taxonomy filter links.
+	// Pet Tagline — quick-facts summary with taxonomy filter links. render.php
+	// puts a space either side of the separator.
 	registerBlockType( 'petsync/pet-tagline', {
-		edit() {
+		edit( { attributes, setAttributes } ) {
 			const blockProps = useBlockProps( {
 				className: 'pet-tagline-editor',
 			} );
+			const separator = ( attributes.separator || '' ).trim() || '·';
+
 			return el(
 				'div',
 				blockProps,
 				el(
+					InspectorControls,
+					{},
+					el(
+						PanelBody,
+						{ title: __( 'Settings', 'shelterkit-pets' ) },
+						el( TextControl, {
+							label: __( 'Separator', 'shelterkit-pets' ),
+							value: attributes.separator || '',
+							placeholder: '·',
+							onChange: ( val ) =>
+								setAttributes( { separator: val } ),
+							help: __(
+								'The mark between facts. Spaces are added either side.',
+								'shelterkit-pets'
+							),
+						} )
+					)
+				),
+				el(
 					'p',
 					{ style: { margin: 0, color: '#666', fontSize: '1rem' } },
-					__(
-						'Dog · Labrador · Young · Male · Medium',
-						'shelterkit-pets'
-					)
+					[
+						__( 'Dog', 'shelterkit-pets' ),
+						__( 'Labrador', 'shelterkit-pets' ),
+						__( 'Young', 'shelterkit-pets' ),
+						__( 'Male', 'shelterkit-pets' ),
+						__( 'Medium', 'shelterkit-pets' ),
+					].join( ' ' + separator + ' ' )
 				)
 			);
 		},
@@ -2101,6 +2181,32 @@
 			} );
 			const isPdf = attributes.formMode === 'pdf';
 			const isPage = attributes.formMode === 'page';
+
+			// The button texts have no default in block.json, which cannot be
+			// translated; render.php uses these when a field is empty (#172).
+			const buttonDefault = __(
+				'Start Adoption Application',
+				'shelterkit-pets'
+			);
+			const pageButtonDefault = __(
+				'View Adoption Resources',
+				'shelterkit-pets'
+			);
+			const pdfButtonDefault = __(
+				'Download Adoption Application',
+				'shelterkit-pets'
+			);
+			let buttonText =
+				( attributes.buttonText || '' ).trim() || buttonDefault;
+			if ( isPdf ) {
+				buttonText =
+					( attributes.pdfButtonText || '' ).trim() ||
+					pdfButtonDefault;
+			} else if ( isPage ) {
+				buttonText =
+					( attributes.pageButtonText || '' ).trim() ||
+					pageButtonDefault;
+			}
 
 			// Fetched unconditionally (rules of hooks); resolves lazily so
 			// non-page modes don't pay for it until the panel needs it.
@@ -2167,7 +2273,8 @@
 							! isPage &&
 							el( TextControl, {
 								label: __( 'Button Text', 'shelterkit-pets' ),
-								value: attributes.buttonText,
+								value: attributes.buttonText || '',
+								placeholder: buttonDefault,
 								onChange: ( val ) =>
 									setAttributes( { buttonText: val } ),
 							} ),
@@ -2191,7 +2298,8 @@
 										'Button Text',
 										'shelterkit-pets'
 									),
-									value: attributes.pageButtonText,
+									value: attributes.pageButtonText || '',
+									placeholder: pageButtonDefault,
 									onChange: ( val ) =>
 										setAttributes( {
 											pageButtonText: val,
@@ -2242,7 +2350,8 @@
 										'PDF Button Text',
 										'shelterkit-pets'
 									),
-									value: attributes.pdfButtonText,
+									value: attributes.pdfButtonText || '',
+									placeholder: pdfButtonDefault,
 									onChange: ( val ) =>
 										setAttributes( { pdfButtonText: val } ),
 								} )
@@ -2277,9 +2386,7 @@
 								className: 'pet-adoption-cta__action-btn',
 								disabled: true,
 							},
-							( isPdf && attributes.pdfButtonText ) ||
-								( isPage && attributes.pageButtonText ) ||
-								attributes.buttonText
+							buttonText
 					  )
 			);
 		},

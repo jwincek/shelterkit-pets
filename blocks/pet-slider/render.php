@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Attributes with defaults.
-$title              = $attributes['title'] ?? __( 'Meet Our Pets', 'shelterkit-pets' );
+$title              = petsync_block_text( $attributes, 'title', __( 'Meet Our Pets', 'shelterkit-pets' ) );
 $show_title         = $attributes['showTitle'] ?? true;
 $count              = $attributes['count'] ?? 8;
 $order_by           = $attributes['orderBy'] ?? 'random';
@@ -37,10 +37,10 @@ $display_mode       = $attributes['displayMode'] ?? 'carousel';
 $show_quick_actions = $attributes['showQuickActions'] ?? true;
 $show_badges        = $attributes['showBadges'] ?? true;
 $badge_position     = $attributes['badgePosition'] ?? 'image-top';
-$cta_text           = $attributes['ctaText'] ?? __( 'Find Your New Best Friend', 'shelterkit-pets' );
+$cta_text           = petsync_block_text( $attributes, 'ctaText', __( 'Find Your New Best Friend', 'shelterkit-pets' ) );
 $show_cta           = $attributes['showCta'] ?? false;
 $link_to_archive    = $attributes['linkToArchive'] ?? true;
-$archive_link_text  = $attributes['archiveLinkText'] ?? __( 'View All Pets', 'shelterkit-pets' );
+$archive_link_text  = petsync_block_text( $attributes, 'archiveLinkText', __( 'View All Pets', 'shelterkit-pets' ) );
 
 // Similar pets mode attributes.
 $similar_pets_mode = $attributes['similarPetsMode'] ?? false;
