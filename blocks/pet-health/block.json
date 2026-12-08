@@ -6,9 +6,8 @@
 	"title": "Pet Health",
 	"category": "petsync",
 	"icon": "plus-alt",
-	"description": "Goes inside Pet Details. Spay/neuter, vaccinations, house training and other health notes, each of which can be switched off.",
+	"description": "A pet's spay/neuter, vaccination, house training and other health notes, each of which can be switched off. Use it in Pet Details, on the kennel card or in a Query Loop of pets.",
 	"keywords": ["pet", "health", "vaccinations", "spayed", "neutered", "hypoallergenic", "declawed"],
-	"ancestor": ["petsync/pet-details"],
 	"textdomain": "shelterkit-pets",
 	"usesContext": ["postId", "postType"],
 	"attributes": {

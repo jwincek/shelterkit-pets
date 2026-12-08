@@ -210,15 +210,6 @@
 
 	// === Pet Card ===
 	registerBlockType( 'petsync/pet-card', {
-		category: 'widgets',
-		keywords: [ 'pet', 'animal', 'adoption', 'card' ],
-		supports: { html: false },
-		attributes: {
-			showFavorite: { type: 'boolean', default: true },
-			showCompare: { type: 'boolean', default: true },
-			showStatus: { type: 'boolean', default: true },
-		},
-		usesContext: [ 'postId', 'postType' ],
 		edit( props ) {
 			const { attributes, setAttributes } = props;
 			const blockProps = useBlockProps();
@@ -271,15 +262,6 @@
 
 	// === Pet Listing Grid ===
 	registerBlockType( 'petsync/pet-listing-grid', {
-		category: 'widgets',
-		keywords: [ 'pet', 'listing', 'grid', 'archive', 'adoption' ],
-		supports: { html: false, align: [ 'wide', 'full' ] },
-		attributes: {
-			columns: { type: 'number', default: 3 },
-			showFilters: { type: 'boolean', default: true },
-			showResultsCount: { type: 'boolean', default: true },
-			badgeType: { type: 'string', default: 'animal' },
-		},
 		edit( props ) {
 			const blockProps = useBlockProps();
 
@@ -298,132 +280,8 @@
 		save: () => null,
 	} );
 
-	// === Pet Details ===
-	registerBlockType( 'petsync/pet-details', {
-		category: 'widgets',
-		keywords: [ 'pet', 'details', 'profile', 'single' ],
-		supports: { html: false, align: [ 'wide', 'full' ] },
-		attributes: {
-			layout: { type: 'string', default: 'sidebar' },
-			showImage: { type: 'boolean', default: true },
-			showStatus: { type: 'boolean', default: true },
-			showAttributes: { type: 'boolean', default: true },
-			showCompatibility: { type: 'boolean', default: true },
-			showHealth: { type: 'boolean', default: true },
-			showDescription: { type: 'boolean', default: true },
-			showAdoptionInfo: { type: 'boolean', default: true },
-			showActions: { type: 'boolean', default: true },
-		},
-		usesContext: [ 'postId', 'postType' ],
-		edit( props ) {
-			const { attributes, setAttributes } = props;
-			const blockProps = useBlockProps();
-
-			return el(
-				'div',
-				blockProps,
-				el(
-					InspectorControls,
-					{},
-					el(
-						PanelBody,
-						{ title: __( 'Layout', 'shelterkit-pets' ) },
-						el( SelectControl, {
-							label: __( 'Layout', 'shelterkit-pets' ),
-							value: attributes.layout,
-							options: [
-								{
-									label: __( 'Sidebar', 'shelterkit-pets' ),
-									value: 'sidebar',
-								},
-								{
-									label: __( 'Stacked', 'shelterkit-pets' ),
-									value: 'stacked',
-								},
-							],
-							onChange: ( val ) =>
-								setAttributes( { layout: val } ),
-						} )
-					),
-					el(
-						PanelBody,
-						{
-							title: __( 'Sections', 'shelterkit-pets' ),
-							initialOpen: false,
-						},
-						el( ToggleControl, {
-							label: __( 'Show Image', 'shelterkit-pets' ),
-							checked: attributes.showImage,
-							onChange: ( val ) =>
-								setAttributes( { showImage: val } ),
-						} ),
-						el( ToggleControl, {
-							label: __( 'Show Status', 'shelterkit-pets' ),
-							checked: attributes.showStatus,
-							onChange: ( val ) =>
-								setAttributes( { showStatus: val } ),
-						} ),
-						el( ToggleControl, {
-							label: __( 'Show Attributes', 'shelterkit-pets' ),
-							checked: attributes.showAttributes,
-							onChange: ( val ) =>
-								setAttributes( { showAttributes: val } ),
-						} ),
-						el( ToggleControl, {
-							label: __(
-								'Show Compatibility',
-								'shelterkit-pets'
-							),
-							checked: attributes.showCompatibility,
-							onChange: ( val ) =>
-								setAttributes( { showCompatibility: val } ),
-						} ),
-						el( ToggleControl, {
-							label: __( 'Show Health Info', 'shelterkit-pets' ),
-							checked: attributes.showHealth,
-							onChange: ( val ) =>
-								setAttributes( { showHealth: val } ),
-						} ),
-						el( ToggleControl, {
-							label: __( 'Show Description', 'shelterkit-pets' ),
-							checked: attributes.showDescription,
-							onChange: ( val ) =>
-								setAttributes( { showDescription: val } ),
-						} ),
-						el( ToggleControl, {
-							label: __(
-								'Show Adoption Info',
-								'shelterkit-pets'
-							),
-							checked: attributes.showAdoptionInfo,
-							onChange: ( val ) =>
-								setAttributes( { showAdoptionInfo: val } ),
-						} ),
-						el( ToggleControl, {
-							label: __( 'Show Actions', 'shelterkit-pets' ),
-							checked: attributes.showActions,
-							onChange: ( val ) =>
-								setAttributes( { showActions: val } ),
-						} )
-					)
-				),
-				el( ServerSideRender, {
-					block: 'petsync/pet-details',
-					attributes,
-				} )
-			);
-		},
-		save: () => null,
-	} );
-
 	// === Pet Compare Bar ===
 	registerBlockType( 'petsync/pet-compare-bar', {
-		category: 'widgets',
-		keywords: [ 'pet', 'compare', 'comparison' ],
-		supports: { html: false, multiple: false },
-		attributes: {
-			position: { type: 'string', default: 'bottom' },
-		},
 		edit( props ) {
 			const { attributes, setAttributes } = props;
 			const blockProps = useBlockProps();
@@ -475,28 +333,6 @@
 
 	// === Pet Filters (deprecated — use pet-listing-grid's built-in toolbar) ===
 	registerBlockType( 'petsync/pet-filters', {
-		category: 'widgets',
-		keywords: [],
-		supports: { html: false, inserter: false, align: [ 'wide', 'full' ] },
-		attributes: {
-			showAnimal: { type: 'boolean', default: true },
-			showBreed: { type: 'boolean', default: true },
-			showAge: { type: 'boolean', default: true },
-			showSex: { type: 'boolean', default: true },
-			showSize: { type: 'boolean', default: true },
-			showStatus: { type: 'boolean', default: false },
-			showCompatibility: { type: 'boolean', default: true },
-			showGoodWithDogs: { type: 'boolean', default: true },
-			showGoodWithCats: { type: 'boolean', default: true },
-			showGoodWithKids: { type: 'boolean', default: true },
-			showShotsCurrent: { type: 'boolean', default: true },
-			showSpayedNeutered: { type: 'boolean', default: true },
-			showHousebroken: { type: 'boolean', default: true },
-			showSpecialNeeds: { type: 'boolean', default: true },
-			compatibilityStyle: { type: 'string', default: 'checkboxes' },
-			compatibilityCollapsed: { type: 'boolean', default: false },
-			layout: { type: 'string', default: 'horizontal' },
-		},
 		edit( props ) {
 			const { attributes, setAttributes } = props;
 			const blockProps = useBlockProps();
@@ -676,12 +512,6 @@
 
 	// === Pet Favorites Toggle (deprecated — use pet-favorites-modal) ===
 	registerBlockType( 'petsync/pet-favorites-toggle', {
-		category: 'widgets',
-		keywords: [],
-		supports: { html: false, inserter: false },
-		attributes: {
-			showCount: { type: 'boolean', default: true },
-		},
 		edit( props ) {
 			const { attributes, setAttributes } = props;
 			const blockProps = useBlockProps();
@@ -714,41 +544,6 @@
 
 	// === Pet Slider ===
 	registerBlockType( 'petsync/pet-slider', {
-		category: 'widgets',
-		keywords: [ 'pet', 'slider', 'carousel', 'featured', 'hero', '404' ],
-		supports: { html: false, align: [ 'wide', 'full' ] },
-		attributes: {
-			title: { type: 'string', default: 'Meet Our Pets' },
-			showTitle: { type: 'boolean', default: true },
-			count: { type: 'number', default: 8 },
-			orderBy: { type: 'string', default: 'random' },
-			autoplay: { type: 'boolean', default: false },
-			autoplaySpeed: { type: 'number', default: 5000 },
-			showNavigation: { type: 'boolean', default: true },
-			showDots: { type: 'boolean', default: true },
-			cardStyle: { type: 'string', default: 'default' },
-			displayMode: { type: 'string', default: 'carousel' },
-			showQuickActions: { type: 'boolean', default: true },
-			showBadges: { type: 'boolean', default: true },
-			badgePosition: { type: 'string', default: 'image-top' },
-			ctaText: { type: 'string', default: 'Find Your New Best Friend' },
-			showCta: { type: 'boolean', default: false },
-			linkToArchive: { type: 'boolean', default: true },
-			archiveLinkText: { type: 'string', default: 'View All Pets' },
-			// Card styling (managed by editor.js inspector controls).
-			cardBorderRadius: { type: 'number', default: 12 },
-			cardGap: { type: 'number', default: 16 },
-			// Typography (managed by editor.js inspector controls).
-			nameFontSize: { type: 'string', default: '' },
-			nameFontFamily: { type: 'string', default: '' },
-			metaFontSize: { type: 'string', default: '' },
-			metaFontFamily: { type: 'string', default: '' },
-			// Similar pets mode (managed by editor.js inspector controls).
-			similarPetsMode: { type: 'boolean', default: false },
-			filterAnimal: { type: 'string', default: '' },
-			filterAge: { type: 'string', default: '' },
-			excludePostId: { type: 'number', default: 0 },
-		},
 		edit( props ) {
 			const { attributes, setAttributes } = props;
 			const blockProps = useBlockProps();
@@ -1061,23 +856,11 @@
 
 	// === Pet Comparison ===
 	registerBlockType( 'petsync/pet-comparison', {
-		category: 'widgets',
-		keywords: [ 'pet', 'comparison', 'compare' ],
-		supports: { html: false, align: [ 'wide', 'full' ] },
 		/*
 		 * These must match block.json. This block declared `attributes: {}`, so
 		 * render.php honoured seven of them and the editor could set none —
 		 * a comparison table whose columns were fixed no matter what.
 		 */
-		attributes: {
-			showImage: { type: 'boolean', default: true },
-			showBreed: { type: 'boolean', default: true },
-			showAge: { type: 'boolean', default: true },
-			showSex: { type: 'boolean', default: true },
-			showSize: { type: 'boolean', default: true },
-			showCompatibility: { type: 'boolean', default: true },
-			showAdoptionFee: { type: 'boolean', default: true },
-		},
 		edit( props ) {
 			const { attributes, setAttributes } = props;
 			const blockProps = useBlockProps();
@@ -1129,22 +912,6 @@
 
 	// Pet Gallery
 	registerBlockType( 'petsync/pet-gallery', {
-		category: 'petsync',
-		keywords: [ 'pet', 'gallery', 'photos', 'images' ],
-		parent: [ 'petsync/pet-details' ],
-		usesContext: [ 'postId', 'postType' ],
-		supports: { html: false, reusable: false },
-		attributes: {
-			columns: { type: 'integer', default: 3 },
-			showThumbnails: { type: 'boolean', default: true },
-			showLightbox: { type: 'boolean', default: true },
-			showBadgeNew: { type: 'boolean', default: true },
-			showBadgeBondedPair: { type: 'boolean', default: true },
-			showBadgeSpecialNeeds: { type: 'boolean', default: true },
-			showBadgeStatus: { type: 'boolean', default: true },
-			showBadgeAge: { type: 'boolean', default: true },
-			showVideos: { type: 'boolean', default: true },
-		},
 		edit( props ) {
 			const { attributes, setAttributes, context } = props;
 			const blockProps = useBlockProps( {
@@ -1275,26 +1042,6 @@
 
 	// Pet Actions (Favorite, Compare, Share buttons)
 	registerBlockType( 'petsync/pet-actions', {
-		category: 'petsync',
-		keywords: [ 'pet', 'actions', 'favorite', 'compare', 'share' ],
-		parent: [ 'petsync/pet-details' ],
-		usesContext: [ 'postId', 'postType' ],
-		supports: { html: false, reusable: false },
-		attributes: {
-			showFavorite: { type: 'boolean', default: true },
-			showCompare: { type: 'boolean', default: true },
-			showShare: { type: 'boolean', default: true },
-			labelDisplay: {
-				type: 'string',
-				default: 'icon-and-text',
-				enum: [ 'icon-and-text', 'icon-only', 'text-only' ],
-			},
-			displayMode: {
-				type: 'string',
-				default: 'inline',
-				enum: [ 'inline', 'overlay' ],
-			},
-		},
 		edit( props ) {
 			const { attributes, setAttributes } = props;
 			const isOverlay = attributes.displayMode === 'overlay';
@@ -1457,21 +1204,6 @@
 
 	// Pet Attributes (breed, age, sex, size, etc.)
 	registerBlockType( 'petsync/pet-attributes', {
-		category: 'petsync',
-		keywords: [ 'pet', 'attributes', 'breed', 'age', 'sex', 'size' ],
-		parent: [ 'petsync/pet-details' ],
-		usesContext: [ 'postId', 'postType' ],
-		supports: { html: false, reusable: false },
-		attributes: {
-			showBreed: { type: 'boolean', default: true },
-			showAge: { type: 'boolean', default: true },
-			showSex: { type: 'boolean', default: true },
-			showSize: { type: 'boolean', default: true },
-			showColor: { type: 'boolean', default: true },
-			showCoat: { type: 'boolean', default: true },
-			showCoatPattern: { type: 'boolean', default: true },
-			showWeight: { type: 'boolean', default: true },
-		},
 		edit( props ) {
 			const { attributes, setAttributes } = props;
 			const blockProps = useBlockProps( {
@@ -1634,33 +1366,6 @@
 
 	// Pet Compatibility (good with dogs, cats, kids)
 	registerBlockType( 'petsync/pet-compatibility', {
-		category: 'petsync',
-		keywords: [
-			'pet',
-			'compatibility',
-			'good with',
-			'dogs',
-			'cats',
-			'kids',
-		],
-		parent: [ 'petsync/pet-details' ],
-		usesContext: [ 'postId', 'postType' ],
-		supports: { html: false, reusable: false },
-		attributes: {
-			showDogs: { type: 'boolean', default: true },
-			showCats: { type: 'boolean', default: true },
-			showKids: { type: 'boolean', default: true },
-			displayStyle: {
-				type: 'string',
-				default: 'cards',
-				enum: [ 'cards', 'stacked', 'pills' ],
-			},
-			headingText: { type: 'string', default: 'Good with' },
-			positiveHeadingText: {
-				type: 'string',
-				default: 'Plays nicely with',
-			},
-		},
 		edit( props ) {
 			const { attributes, setAttributes } = props;
 			const blockProps = useBlockProps( {
@@ -1914,11 +1619,6 @@
 
 	// Pet Health (vaccinations, spayed/neutered, etc.)
 	registerBlockType( 'petsync/pet-health', {
-		category: 'petsync',
-		keywords: [ 'pet', 'health', 'vaccinations', 'spayed', 'neutered' ],
-		parent: [ 'petsync/pet-details' ],
-		usesContext: [ 'postId', 'postType' ],
-		supports: { html: false, reusable: false },
 		/*
 		 * These must match block.json. The server reads all of them in
 		 * render.php, but only three were declared here — so the other five had
@@ -1927,16 +1627,6 @@
 		 * editor cannot serialise, so adding a toggle without the declaration
 		 * would have looked like it worked and saved nothing.
 		 */
-		attributes: {
-			displayMode: { type: 'string', default: 'known' },
-			showVaccinations: { type: 'boolean', default: true },
-			showSpayedNeutered: { type: 'boolean', default: true },
-			showHousebroken: { type: 'boolean', default: true },
-			showSpecialNeeds: { type: 'boolean', default: true },
-			showHypoallergenic: { type: 'boolean', default: true },
-			showDeclawed: { type: 'boolean', default: true },
-			showStatusText: { type: 'boolean', default: true },
-		},
 		edit( props ) {
 			const { attributes, setAttributes } = props;
 			const blockProps = useBlockProps( {
@@ -2093,16 +1783,6 @@
 	// Content (heading, fee row, note, action button) is composed from native
 	// core blocks with Block Bindings + the petsync/adoption-action child block.
 	registerBlockType( 'petsync/pet-adoption-cta', {
-		category: 'petsync',
-		keywords: [ 'pet', 'adoption', 'cta', 'apply', 'fee', 'pdf' ],
-		parent: [ 'petsync/pet-details' ],
-		usesContext: [ 'postId', 'postType' ],
-		supports: {
-			html: false,
-			reusable: false,
-			spacing: { margin: true, padding: true },
-		},
-		attributes: {},
 		edit() {
 			const blockProps = useBlockProps( {
 				className: 'pet-adoption-cta-editor',
@@ -2240,17 +1920,6 @@
 
 	// Back to Top — floating scroll-to-top button.
 	registerBlockType( 'petsync/back-to-top', {
-		category: 'petsync',
-		keywords: [ 'back', 'top', 'scroll' ],
-		supports: { html: false, multiple: false },
-		attributes: {
-			position: {
-				type: 'string',
-				default: 'bottom-left',
-				enum: [ 'bottom-left', 'bottom-right' ],
-			},
-			threshold: { type: 'integer', default: 400 },
-		},
 		edit( props ) {
 			const { attributes, setAttributes } = props;
 			const blockProps = useBlockProps();
@@ -2324,10 +1993,6 @@
 	// Pet Notifications — standalone toast region driven by the global
 	// petsync store's notification state. Invisible until a message fires.
 	registerBlockType( 'petsync/pet-toast', {
-		category: 'petsync',
-		keywords: [ 'toast', 'notification', 'feedback', 'status' ],
-		supports: { html: false, multiple: false, reusable: false },
-		attributes: {},
 		edit() {
 			const blockProps = useBlockProps();
 			return el(
@@ -2353,16 +2018,6 @@
 
 	// Pet Breadcrumb — SSR breadcrumb trail: Home › Adoptable Pets › Pet Name.
 	registerBlockType( 'petsync/pet-breadcrumb', {
-		category: 'petsync',
-		keywords: [ 'pet', 'breadcrumb', 'navigation', 'back' ],
-		ancestor: [ 'petsync/pet-details' ],
-		usesContext: [ 'postId', 'postType' ],
-		supports: { html: false, reusable: false },
-		attributes: {
-			homeLabel: { type: 'string', default: 'Home' },
-			archiveLabel: { type: 'string', default: 'Adoptable Pets' },
-			separator: { type: 'string', default: '›' },
-		},
 		edit() {
 			const blockProps = useBlockProps( {
 				className: 'pet-breadcrumb-editor',
@@ -2391,14 +2046,6 @@
 
 	// Pet Tagline — quick-facts summary with taxonomy filter links.
 	registerBlockType( 'petsync/pet-tagline', {
-		category: 'petsync',
-		keywords: [ 'pet', 'tagline', 'quick', 'facts' ],
-		ancestor: [ 'petsync/pet-details' ],
-		usesContext: [ 'postId', 'postType' ],
-		supports: { html: false, reusable: false },
-		attributes: {
-			separator: { type: 'string', default: ' · ' },
-		},
 		edit() {
 			const blockProps = useBlockProps( {
 				className: 'pet-tagline-editor',
@@ -2421,12 +2068,6 @@
 
 	// Pet Adoption Fee — SSR fee row, auto-hidden when no fee is set.
 	registerBlockType( 'petsync/adoption-fee', {
-		category: 'petsync',
-		keywords: [ 'pet', 'adoption', 'fee', 'price' ],
-		ancestor: [ 'petsync/pet-adoption-cta' ],
-		usesContext: [ 'postId', 'postType' ],
-		supports: { html: false, reusable: false },
-		attributes: {},
 		edit() {
 			const blockProps = useBlockProps( {
 				className: 'pet-adoption-fee-editor',
@@ -2453,32 +2094,6 @@
 	// page link, or PDF download). Lives inside petsync/pet-adoption-cta as a
 	// child block.
 	registerBlockType( 'petsync/adoption-action', {
-		category: 'petsync',
-		keywords: [ 'pet', 'adoption', 'button', 'apply', 'pdf', 'page' ],
-		ancestor: [ 'petsync/pet-adoption-cta' ],
-		usesContext: [ 'postId', 'postType' ],
-		supports: { html: false, reusable: false },
-		attributes: {
-			formMode: {
-				type: 'string',
-				default: 'petstablished',
-				enum: [ 'petstablished', 'pdf', 'page' ],
-			},
-			pdfAttachmentId: { type: 'integer', default: 0 },
-			pdfButtonText: {
-				type: 'string',
-				default: 'Download Adoption Application',
-			},
-			buttonText: {
-				type: 'string',
-				default: 'Start Adoption Application',
-			},
-			pageId: { type: 'integer', default: 0 },
-			pageButtonText: {
-				type: 'string',
-				default: 'View Adoption Resources',
-			},
-		},
 		edit( props ) {
 			const { attributes, setAttributes } = props;
 			const blockProps = useBlockProps( {
@@ -2673,17 +2288,6 @@
 
 	// === Pet Favorites Modal ===
 	registerBlockType( 'petsync/pet-favorites-modal', {
-		category: 'petsync',
-		keywords: [ 'pet', 'favorites', 'heart', 'modal' ],
-		supports: { html: false, multiple: false },
-		attributes: {
-			position: {
-				type: 'string',
-				default: 'bottom-right',
-				enum: [ 'bottom-right', 'bottom-left' ],
-			},
-			showCompare: { type: 'boolean', default: true },
-		},
 		edit( props ) {
 			const { attributes, setAttributes } = props;
 			const blockProps = useBlockProps();

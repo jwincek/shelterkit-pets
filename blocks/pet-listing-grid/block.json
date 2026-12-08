@@ -4,7 +4,7 @@
 	"name": "petsync/pet-listing-grid",
 	"version": "3.0.0",
 	"title": "Pet Listing Grid",
-	"category": "widgets",
+	"category": "petsync",
 	"icon": "grid-view",
 	"description": "Your adoptable pets in a grid, with filters that let visitors narrow it down by species, breed, age, size and who a pet gets along with.",
 	"keywords": ["pet", "listing", "grid", "archive", "adoption"],

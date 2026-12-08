@@ -4,7 +4,7 @@
 	"name": "petsync/pet-slider",
 	"version": "3.0.0",
 	"title": "Pet Slider",
-	"category": "widgets",
+	"category": "petsync",
 	"icon": "slides",
 	"description": "A carousel of adoptable pets for your home page, a 404 page or anywhere you want to feature them. It can also show pets similar to the one being viewed.",
 	"keywords": ["pet", "slider", "carousel", "adoptable", "featured", "hero", "404", "similar"],
@@ -134,10 +134,6 @@
 		"color": {
 			"background": true,
 			"text": true
-		},
-		"typography": {
-			"fontSize": true,
-			"fontFamily": true
 		},
 		"interactivity": true
 	},

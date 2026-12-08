@@ -4,13 +4,14 @@
 	"name": "petsync/pet-card",
 	"version": "3.0.0",
 	"title": "Pet Card",
-	"category": "theme",
+	"category": "petsync",
 	"icon": "id-alt",
 	"description": "One pet as a card, with their photo, name, and buttons to favorite or compare them. Use it inside a Query Loop of pets.",
 	"keywords": [
 		"pet",
 		"animal",
-		"adoption"
+		"adoption",
+		"card"
 	],
 	"textdomain": "shelterkit-pets",
 	"attributes": {

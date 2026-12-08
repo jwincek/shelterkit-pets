@@ -4,7 +4,7 @@
 	"name": "petsync/pet-favorites-modal",
 	"version": "3.0.0",
 	"title": "Pet Favorites Modal",
-	"category": "theme",
+	"category": "petsync",
 	"icon": "heart",
 	"description": "A floating heart button that opens the pets a visitor has saved as favorites. Included in the Pet Floating UI template part.",
 	"keywords": ["pet", "favorites", "heart", "modal"],

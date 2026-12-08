@@ -14,7 +14,7 @@
 ( function() {
 	'use strict';
 
-	const { InnerBlocks, useBlockProps, InspectorControls } = wp.blockEditor;
+	const { InnerBlocks, useBlockProps, useInnerBlocksProps, InspectorControls } = wp.blockEditor;
 	const { PanelBody, SelectControl } = wp.components;
 	const { __ } = wp.i18n;
 	const el = wp.element.createElement;
@@ -202,94 +202,55 @@
 		[ 'petsync/pet-adoption-cta', {} ],
 	];
 
-	/**
-	 * Allowed blocks for pet-details InnerBlocks.
+	/*
+	 * Registered here rather than in assets/js/blocks-editor.js, whose copy was
+	 * replaced through a blocks.registerBlockType filter and never ran. Every
+	 * other setting, allowedBlocks included, comes from block.json (#167).
 	 */
-	const ALLOWED_BLOCKS = [
-		'core/group',
-		'core/columns',
-		'core/column',
-		'core/heading',
-		'core/paragraph',
-		'core/image',
-		'core/button',
-		'core/buttons',
-		'core/list',
-		'core/separator',
-		'core/spacer',
-		'petsync/pet-gallery',
-		'petsync/pet-actions',
-		'petsync/pet-attributes',
-		'petsync/pet-compatibility',
-		'petsync/pet-health',
-		'petsync/pet-adoption-cta',
-	];
+	wp.blocks.registerBlockType( 'petsync/pet-details', {
+		edit( props ) {
+			const { attributes, setAttributes } = props;
+			const { layout } = attributes;
 
-	// Use hooks to add controls to the registered block.
-	wp.hooks.addFilter(
-		'blocks.registerBlockType',
-		'petsync/pet-details-inner-blocks',
-		function( settings, name ) {
-			if ( name !== 'petsync/pet-details' ) {
-				return settings;
-			}
+			const blockProps = useBlockProps( {
+				className: 'pet-details pet-details--' + layout,
+			} );
 
-			// Override the edit function to use InnerBlocks.
-			const originalEdit = settings.edit;
+			// The inner blocks are the article's own children, as render.php
+			// prints them, so the block's layout and spacing styles reach them.
+			const innerBlocksProps = useInnerBlocksProps( blockProps, {
+				template: layout === 'stacked' ? STACKED_TEMPLATE : DEFAULT_TEMPLATE,
+				templateLock: false,
+			} );
 
-			settings.edit = function( props ) {
-				const { attributes, setAttributes } = props;
-				const { layout } = attributes;
-
-				const blockProps = useBlockProps( {
-					className: 'pet-details pet-details--' + layout,
-				} );
-
-				// Select template based on layout.
-				const template = layout === 'stacked' ? STACKED_TEMPLATE : DEFAULT_TEMPLATE;
-
-				return el(
-					wp.element.Fragment,
+			return el(
+				wp.element.Fragment,
+				null,
+				el(
+					InspectorControls,
 					null,
 					el(
-						InspectorControls,
-						null,
-						el(
-							PanelBody,
-							{ title: __( 'Layout', 'shelterkit-pets' ) },
-							el( SelectControl, {
-								label: __( 'Layout Style', 'shelterkit-pets' ),
-								value: layout,
-								options: [
-									{ label: __( 'Sidebar (Gallery Left)', 'shelterkit-pets' ), value: 'sidebar' },
-									{ label: __( 'Stacked (Gallery Top)', 'shelterkit-pets' ), value: 'stacked' },
-								],
-								onChange: function( value ) {
-									setAttributes( { layout: value } );
-								},
-							} )
-						)
-					),
-					el(
-						'article',
-						blockProps,
-						el( InnerBlocks, {
-							allowedBlocks: ALLOWED_BLOCKS,
-							template: template,
-							templateLock: false,
+						PanelBody,
+						{ title: __( 'Layout', 'shelterkit-pets' ) },
+						el( SelectControl, {
+							label: __( 'Layout Style', 'shelterkit-pets' ),
+							value: layout,
+							options: [
+								{ label: __( 'Sidebar (Gallery Left)', 'shelterkit-pets' ), value: 'sidebar' },
+								{ label: __( 'Stacked (Gallery Top)', 'shelterkit-pets' ), value: 'stacked' },
+							],
+							onChange( value ) {
+								setAttributes( { layout: value } );
+							},
 						} )
 					)
-				);
-			};
+				),
+				el( 'article', innerBlocksProps )
+			);
+		},
 
-			// Save uses InnerBlocks.Content — the server render.php
-			// wraps this in the <article> with interactivity attributes.
-			settings.save = function() {
-				return el( InnerBlocks.Content );
-			};
-
-			return settings;
-		}
-	);
-
+		// The inner blocks only; render.php wraps them in the <article> with
+		// its interactivity attributes.
+		save: () => el( InnerBlocks.Content ),
+	} );
 } )();

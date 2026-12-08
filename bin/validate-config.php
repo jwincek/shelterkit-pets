@@ -52,8 +52,11 @@
  *                     Quick Edit's dropdown hangs off, and add_new_in_editor
  *                     appears only on a single_choice taxonomy.
  *  19. wporg-blocks  — every block.json is one the WordPress.org listing
- *                     accepts, with a title, description and dashicon, and no
- *                     registerBlockType() call repeats those three.
+ *                     accepts, with a title, description and dashicon, and a
+ *                     registerBlockType() call passes only behaviour (edit,
+ *                     save, deprecated, transforms, merge), never metadata.
+ *  20. block-supports — every supports.typography key in block.json is one
+ *                     WordPress reads.
  *
  * Usage:
  *   php bin/validate-config.php [--format=human|json]
@@ -990,6 +993,9 @@ if ( $matrix ) {
 // reason, so "no control" is a decision on the record rather than an oversight.
 $block_control_exempt = [
 	// 'petsync/example' => [ 'someAttribute' => 'why it has no control' ],
+	'petsync/pet-slider' => [
+		'excludePostId' => 'set by markup or code; Similar Pets mode already leaves out the pet on the page',
+	],
 ];
 
 /*
@@ -1007,8 +1013,14 @@ $block_control_exempt = [
  *
  * If a future change needs to land a gap temporarily, add it here with the
  * issue number and delete the line when the control arrives.
+ *
+ * Until #167, the attribute declarations repeated in blocks-editor.js counted
+ * as controls here. Removing them showed four settings that never had one.
  */
-$block_control_known_gaps = [];
+$block_control_known_gaps = [
+	'petsync/pet-breadcrumb' => [ 'homeLabel', 'archiveLabel', 'separator' ], // #172
+	'petsync/pet-tagline'    => [ 'separator' ], // #172
+];
 
 $editor_js_path = $root . '/assets/js/blocks-editor.js';
 
@@ -1287,11 +1299,14 @@ foreach ( (array) ( $taxonomies_json['taxonomies'] ?? [] ) as $tax_slug => $tax_
 // icon is read from block.json only. The editor draws a string icon only as a
 // dashicon, so block.json cannot carry an SVG.
 //
-// The same three settings must not be repeated in a registerBlockType() call.
-// Settings passed there override block.json in the editor, so the editor shows
-// a copy the listing never sees. The descriptions of 11 blocks had drifted that
-// way. The scan reads a call's own settings at two tabs of indentation, which
-// is how the formatter lays them out; nested objects sit deeper.
+// A registerBlockType() call may pass only behaviour: edit, save, deprecated,
+// transforms, merge. WordPress spreads the call's settings over block.json, so
+// any metadata repeated there replaces block.json in the editor while the server
+// keeps using block.json. The descriptions of 11 blocks had drifted that way
+// (#165). Repeated attributes meant Pet Listing Grid's filter switches never
+// saved, and repeated supports kept every style control out of the editor
+// (#167). The scan reads a call's own settings at two tabs of indentation,
+// which is how the formatter lays them out; nested objects sit deeper.
 foreach ( glob( $root . '/blocks/*/block.json' ) as $block_json ) {
 	$rel  = substr( $block_json, strlen( $root ) + 1 );
 	$json = json_decode( (string) file_get_contents( $block_json ), true );
@@ -1316,6 +1331,8 @@ foreach ( glob( $root . '/blocks/*/block.json' ) as $block_json ) {
 	}
 }
 
+$behaviour_keys = [ 'edit', 'save', 'deprecated', 'transforms', 'merge' ];
+
 foreach ( array_merge( glob( $root . '/assets/js/*.js' ) ?: [], glob( $root . '/blocks/*/*.js' ) ?: [] ) as $js_file ) {
 	$js_src = (string) file_get_contents( $js_file );
 
@@ -1328,13 +1345,51 @@ foreach ( array_merge( glob( $root . '/assets/js/*.js' ) ?: [], glob( $root . '/
 		$start = (int) $m[0][ $i ][1];
 		$end   = ( $i + 1 < $count ) ? (int) $m[0][ $i + 1 ][1] : strlen( $js_src );
 
-		if ( preg_match_all( '/^\t\t(title|description|icon)\s*:/m', substr( $js_src, $start, $end - $start ), $keys ) ) {
+		preg_match_all( '/^\t\t([A-Za-z_$][\w$]*)\s*[:(]/m', substr( $js_src, $start, $end - $start ), $keys );
+		$metadata = array_values( array_diff( array_unique( $keys[1] ), $behaviour_keys ) );
+
+		if ( $metadata ) {
 			$add(
 				'error',
 				'wporg-blocks',
-				substr( $js_file, strlen( $root ) + 1 ) . ": registerBlockType( '{$hit[0]}' ) sets " . implode( ', ', array_unique( $keys[1] ) ) . '. It overrides block.json in the editor, and the WordPress.org listing shows the block.json copy.'
+				substr( $js_file, strlen( $root ) + 1 ) . ": registerBlockType( '{$hit[0]}' ) sets " . implode( ', ', $metadata ) . '. Settings passed there replace block.json in the editor while the server keeps block.json. Put them in block.json.'
 			);
 		}
+	}
+}
+
+// ── Check 20: every typography support is one WordPress reads ────────────────
+// WordPress ignores a support key it does not know, with no notice. Font
+// family and weight are still read only under their __experimental names, so
+// Pet Slider's "fontFamily" and Adoption Action's "fontWeight" never showed a
+// control or styled anything (#167).
+$typography_keys = [
+	'fontSize',
+	'lineHeight',
+	'textAlign',
+	'textColumns',
+	'textIndent',
+	'__experimentalFontFamily',
+	'__experimentalFontStyle',
+	'__experimentalFontWeight',
+	'__experimentalLetterSpacing',
+	'__experimentalTextDecoration',
+	'__experimentalTextTransform',
+	'__experimentalWritingMode',
+	'__experimentalDefaultControls',
+	'__experimentalSkipSerialization',
+];
+
+foreach ( glob( $root . '/blocks/*/block.json' ) as $block_json ) {
+	$json       = json_decode( (string) file_get_contents( $block_json ), true );
+	$typography = $json['supports']['typography'] ?? null;
+
+	if ( ! is_array( $typography ) ) {
+		continue;
+	}
+
+	foreach ( array_diff( array_keys( $typography ), $typography_keys ) as $unknown ) {
+		$add( 'error', 'block-supports', substr( $block_json, strlen( $root ) + 1 ) . ": supports.typography.$unknown is not a key WordPress reads, so it adds no control and styles nothing." );
 	}
 }
 
