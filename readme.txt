@@ -141,7 +141,7 @@ Because the design is now yours. The moment you change the kennel card in the Si
 
 The trade-off is the other direction: improvements we make to the shipped card, including fixes to how it fits the page, do not reach a card you have customised. If you have edited the design and an update's notes describe a printing fix you are not seeing, that is why.
 
-To take the new version, open **Appearance → Editor → Patterns → All template parts**, open the **Kennel Card**'s actions menu (⋮), and choose **Delete**. WordPress names it Delete because the card comes from a plugin rather than a theme, but it deletes only your changes: the shipped design comes back. Note anything you want to redo first. Your shelter's contact details are stored separately under **Pets → Shelter Details** and are not affected.
+If an update changes the shipped card after you edited yours, **Pets → Kennel Cards** and **Tools → Site Health** say so. To take the new version, click **Restore the shipped design** on Kennel Cards: your edited design moves to the trash and the shipped one comes back. Note anything you want to redo first. To keep your design as it is, click **Keep my design**, and the reminder stops until the shipped card changes again. Your shelter's contact details are stored separately under **Pets → Shelter Details** and are not affected.
 
 = Can I choose which health details appear on a pet? =
 
