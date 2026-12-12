@@ -203,7 +203,9 @@ const { state, actions, callbacks } = store( 'petsync/compare-bar', {
 
 	callbacks: {
 		/**
-		 * Initialize — restore expand/collapse preference and sync comparison.
+		 * Initialize — restore the expand/collapse preference. It no longer
+		 * saves the page's comparison as the visitor's: a page cache may have
+		 * rendered the page for someone else (#206). store.js settles the list.
 		 */
 		init() {
 			const gs = getGlobalState();
@@ -215,9 +217,6 @@ const { state, actions, callbacks } = store( 'petsync/compare-bar', {
 			// Seed the previous count so watchAutoExpand doesn't
 			// false-trigger on the first evaluation.
 			gs._compareBarPrevCount = gs.comparison.length;
-
-			// Server state is truth — sync to localStorage.
-			storage.set( 'comparison', gs.comparison );
 		},
 
 		/**

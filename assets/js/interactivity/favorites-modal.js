@@ -661,10 +661,6 @@ const { state, actions, callbacks } = store( 'petsync/favorites-modal', {
 	},
 
 	callbacks: {
-		init() {
-			storage.set( 'favorites', getGlobalState().favorites );
-		},
-
 		syncBadgeVisibility() {
 			const { ref } = getElement();
 			if ( getGlobalState().favorites.length > 0 ) {

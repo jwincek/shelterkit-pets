@@ -111,7 +111,6 @@ $wrapper_attributes = get_block_wrapper_attributes(
 		'data-wp-interactive'   => 'petsync/favorites-modal',
 		'data-wp-router-region' => $router_region,
 		'data-wp-context'       => wp_json_encode( $context ),
-		'data-wp-init'          => 'callbacks.init',
 	)
 );
 ?>

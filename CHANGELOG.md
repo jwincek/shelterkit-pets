@@ -98,6 +98,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   provider". (#186)
 
 ### Fixed
+- **On a site with a page cache, visitors' favorites and comparisons were
+  mixed up or lost.** A page cache stores a page as it was rendered for one
+  logged-out visitor, with that visitor's lists in it, and serves it to the
+  next ones. The favorites window and the compare bar then saved the page's
+  lists as each visitor's own: a new visitor took on someone else's
+  favorites, and a returning visitor, served a page cached for someone with
+  none, lost theirs. Now a logged-out visitor's lists always come from their
+  own cookies, from the server when the page's differ, and the page's lists
+  are never saved as theirs. A page asked for by a logged-out visitor with
+  saved lists defines `DONOTCACHEPAGE` and sends no-cache headers, so the
+  common page cache plugins don't store it. Only a logged-in visitor's page
+  carries a REST nonce: a cached page's nonce dies within a day, and
+  WordPress refuses a dead one even from a visitor who isn't logged in, so
+  every Favorite and Compare on a day-old cached page failed. Two unused
+  callbacks in the shared store are gone. (#206)
 - **The Pet Filters block filtered nothing.** Apply Filters sent the choices
   as `animal=cat` and `good_with_dogs=yes`, and the pets page's grid reads
   `filter_animal` and `compat_goodWithDogs`, so a visitor always landed on

@@ -27,7 +27,17 @@ function register_stores(): void {
 		'petsync',
 		[
 			'restUrl'         => rest_url(),
-			'nonce'           => wp_create_nonce( 'wp_rest' ),
+			// Only a logged-in visitor's page carries a REST nonce. A page
+			// cache serves a logged-out visitor's page for days, a nonce lasts
+			// 12–24 hours, and WordPress refuses a dead one even from a
+			// visitor who isn't logged in, so every Favorite and Compare on a
+			// day-old cached page failed (#206). A logged-out visitor's
+			// requests need none: their lists are in their own cookies.
+			'nonce'           => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
+			// Whether the lists in this page are the visitor's own. A
+			// logged-out visitor's page may come from a page cache, rendered
+			// for someone else (#206).
+			'loggedIn'        => is_user_logged_in(),
 			'maxCompare'      => 4,
 			'features'        => [
 				'serverFiltering' => true,
