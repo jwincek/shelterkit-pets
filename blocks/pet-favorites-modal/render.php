@@ -90,7 +90,11 @@ $context = array(
 wp_interactivity_state(
 	'petsync/favorites-modal',
 	array(
-		'hasFavorites' => $fav_count > 0,
+		'hasFavorites'    => $fav_count > 0,
+		// The Clear button's text in the page as sent. Without it the server
+		// empties the button, which stays blank until the script runs; the
+		// script's own clearButtonText takes over from there.
+		'clearButtonText' => __( 'Clear all favorites', 'shelterkit-pets' ),
 	)
 );
 
@@ -275,7 +279,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 									<?php if ( ! empty( $pet['is_bonded_pair'] ) && ! empty( $partners ) ) : ?>
 										<span class="pet-favorites-modal__badge-popover-anchor">
 											<button type="button" class="pet-favorites-modal__badge pet-favorites-modal__badge--bonded js-bonded-toggle" aria-expanded="false">
-												Bonded Pair
+												<?php esc_html_e( 'Bonded Pair', 'shelterkit-pets' ); ?>
 											</button>
 											<div class="pet-favorites-modal__bonded-popover" hidden role="tooltip">
 												<div class="pet-favorites-modal__bonded-popover-arrow"></div>
@@ -320,8 +324,6 @@ $wrapper_attributes = get_block_wrapper_attributes(
 					data-wp-on--click="actions.handleClearClick"
 					data-wp-text="state.clearButtonText"
 					data-wp-class--is-confirming="state.clearConfirming"
-					data-default-text="<?php esc_attr_e( 'Clear all favorites', 'shelterkit-pets' ); ?>"
-					data-confirm-text="<?php esc_attr_e( 'Tap again to confirm', 'shelterkit-pets' ); ?>"
 				>
 					<?php esc_html_e( 'Clear all favorites', 'shelterkit-pets' ); ?>
 				</button>

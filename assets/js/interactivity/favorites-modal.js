@@ -22,6 +22,7 @@ import {
 	executeAbility,
 	updateList,
 	adoptedLabel,
+	text,
 } from 'petsync-utils';
 
 const getGlobalState = () => store( 'petsync' ).state;
@@ -209,7 +210,7 @@ function buildCardElement( pet ) {
 			'span',
 			'pet-favorites-modal__badge pet-favorites-modal__badge--new'
 		);
-		badge.textContent = 'New';
+		badge.textContent = text( 'badgeNew' );
 		badgesDiv.appendChild( badge );
 	}
 
@@ -218,7 +219,7 @@ function buildCardElement( pet ) {
 			'span',
 			'pet-favorites-modal__badge pet-favorites-modal__badge--special'
 		);
-		badge.textContent = 'Special Needs';
+		badge.textContent = text( 'badgeSpecialNeeds' );
 		badgesDiv.appendChild( badge );
 	}
 
@@ -236,7 +237,7 @@ function buildCardElement( pet ) {
 				'aria-expanded': 'false',
 			}
 		);
-		toggle.textContent = 'Bonded Pair';
+		toggle.textContent = text( 'badgeBondedPair' );
 		anchor.appendChild( toggle );
 
 		const popover = el( 'div', 'pet-favorites-modal__bonded-popover', {
@@ -248,7 +249,7 @@ function buildCardElement( pet ) {
 		);
 
 		const label = el( 'p', 'pet-favorites-modal__bonded-popover-label' );
-		label.textContent = 'Must adopt together with:';
+		label.textContent = text( 'adoptTogetherWith' );
 		popover.appendChild( label );
 
 		const list = el( 'ul', 'pet-favorites-modal__bonded-popover-list' );
@@ -283,7 +284,9 @@ function buildCardElement( pet ) {
 			type: 'button',
 			'data-pet-id': pet.id,
 			'data-pet-name': name,
-			'aria-label': `Remove ${ name } from favorites`,
+			'aria-label': name
+				? text( 'removePetFromFavorites', name )
+				: text( 'removeFromFavorites' ),
 		}
 	);
 	unfavBtn.appendChild( createHeartSvg() );
@@ -468,8 +471,8 @@ const { state, actions, callbacks } = store( 'petsync/favorites-modal', {
 
 		get clearButtonText() {
 			return state.clearConfirming
-				? state._clearConfirmLabel || 'Tap again to confirm'
-				: state._clearDefaultLabel || 'Clear all favorites';
+				? text( 'tapAgainToConfirm' )
+				: text( 'clearAllFavorites' );
 		},
 	},
 
@@ -592,19 +595,6 @@ const { state, actions, callbacks } = store( 'petsync/favorites-modal', {
 			// First tap — enter confirm state, revert after 3 seconds.
 			state.clearConfirming = true;
 
-			// Read i18n labels from the button's data attributes on first use.
-			if ( ! state._clearConfirmLabel ) {
-				const btn = document.querySelector(
-					'.pet-favorites-modal__clear-btn'
-				);
-				if ( btn ) {
-					state._clearConfirmLabel =
-						btn.dataset.confirmText || 'Tap again to confirm';
-					state._clearDefaultLabel =
-						btn.dataset.defaultText || 'Clear all favorites';
-				}
-			}
-
 			clearTimeout( state._clearTimer );
 			state._clearTimer = setTimeout( () => {
 				state.clearConfirming = false;
@@ -632,7 +622,7 @@ const { state, actions, callbacks } = store( 'petsync/favorites-modal', {
 					pet.favorited = false;
 				}
 			} );
-			announce( 'All favorites cleared' );
+			announce( text( 'favoritesCleared' ) );
 
 			// Close the modal — nothing left to show.
 			actions.closeModal();
@@ -663,9 +653,7 @@ const { state, actions, callbacks } = store( 'petsync/favorites-modal', {
 						pet.favorited = true;
 					}
 				} );
-				getGlobalActions().notify(
-					"Failed to clear favorites — they've been restored"
-				);
+				getGlobalActions().notify( text( 'favoritesNotCleared' ) );
 			} finally {
 				clearInFlight = false;
 			}

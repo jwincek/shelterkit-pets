@@ -22,6 +22,51 @@ export function getSharedConfig() {
 	return getConfig( 'petsync' ) || {};
 }
 
+/* === Text (#207) === */
+
+/**
+ * Fill printf-style placeholders: %s and %d in order, or numbered as %1$s.
+ *
+ * @param {string}               format The text, with placeholders.
+ * @param {Array<string|number>} args   Values, in placeholder order.
+ * @return {string} The text with the values in place.
+ */
+function fill( format, args ) {
+	let next = 0;
+	return format.replace(
+		/%(?:(\d+)\$)?([sd%])/g,
+		( match, position, type ) => {
+			if ( type === '%' ) {
+				return '%';
+			}
+			const value = args[ position ? Number( position ) - 1 : next++ ];
+			if ( value === undefined ) {
+				return match;
+			}
+			return type === 'd'
+				? String( parseInt( value, 10 ) )
+				: String( value );
+		}
+	);
+}
+
+/**
+ * Translated text from the server, with its placeholders filled in.
+ *
+ * Every piece of text a script shows or announces comes from
+ * get_i18n_strings() in includes/blocks/register-stores.php, never from an
+ * English literal here. ScriptTextTest checks that each key a script uses
+ * exists there.
+ *
+ * @param {string}             key  A key of get_i18n_strings().
+ * @param {...(string|number)} args Values for the placeholders, such as a pet's name.
+ * @return {string} The text, or the key if the page has no such text.
+ */
+export function text( key, ...args ) {
+	const format = getSharedConfig().i18n?.[ key ];
+	return typeof format === 'string' ? fill( format, args ) : key;
+}
+
 /**
  * The status to show on a saved pet that was adopted, or '' (#203).
  *
@@ -216,13 +261,13 @@ export function debounce( fn, delay = 300 ) {
  * navigator.clipboard requires HTTPS. Falls back to the legacy
  * execCommand('copy') approach for HTTP dev environments.
  *
- * @param {string} text Text to copy.
+ * @param {string} value Text to copy.
  * @return {Promise<boolean>} Whether the copy succeeded.
  */
-export async function copyToClipboard( text ) {
+export async function copyToClipboard( value ) {
 	if ( navigator.clipboard ) {
 		try {
-			await navigator.clipboard.writeText( text );
+			await navigator.clipboard.writeText( value );
 			return true;
 		} catch {
 			// clipboard.writeText can throw even when available
@@ -233,7 +278,7 @@ export async function copyToClipboard( text ) {
 	// Legacy fallback — works on HTTP.
 	try {
 		const textarea = document.createElement( 'textarea' );
-		textarea.value = text;
+		textarea.value = value;
 		textarea.style.cssText = 'position:fixed;opacity:0;left:-9999px';
 		document.body.appendChild( textarea );
 		textarea.select();
@@ -254,16 +299,16 @@ export function escapeHtml( str ) {
 /**
  * Highlight search matches in text with <mark> tags.
  *
- * @param {string} text  The text to search within.
+ * @param {string} value The text to search within.
  * @param {string} query The search query to highlight.
  * @return {string} HTML string with matches wrapped in <mark>.
  */
-export function highlightText( text, query ) {
-	if ( ! text || ! query ) {
-		return escapeHtml( text || '' );
+export function highlightText( value, query ) {
+	if ( ! value || ! query ) {
+		return escapeHtml( value || '' );
 	}
 
-	const escapedText = escapeHtml( text );
+	const escapedText = escapeHtml( value );
 	const escapedQuery = query.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
 	return escapedText.replace(
 		new RegExp( `(${ escapedQuery })`, 'gi' ),

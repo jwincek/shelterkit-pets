@@ -94,22 +94,26 @@ $filters = array(
 // Compatibility/meta filters configuration.
 $compat_filters = array(
 	'good_with_dogs'  => array(
-		'label' => __( 'Good with dogs', 'shelterkit-pets' ),
-		'icon'  => '🐕',
-		'show'  => $attributes['showGoodWithDogs'] ?? true,
-		'group' => 'compatibility',
+		'label'  => __( 'Good with dogs', 'shelterkit-pets' ),
+		// Under the "Good with" heading, in the checkbox layout.
+		'option' => _x( 'dogs', 'filter option under the "Good with" heading', 'shelterkit-pets' ),
+		'icon'   => '🐕',
+		'show'   => $attributes['showGoodWithDogs'] ?? true,
+		'group'  => 'compatibility',
 	),
 	'good_with_cats'  => array(
-		'label' => __( 'Good with cats', 'shelterkit-pets' ),
-		'icon'  => '🐈',
-		'show'  => $attributes['showGoodWithCats'] ?? true,
-		'group' => 'compatibility',
+		'label'  => __( 'Good with cats', 'shelterkit-pets' ),
+		'option' => _x( 'cats', 'filter option under the "Good with" heading', 'shelterkit-pets' ),
+		'icon'   => '🐈',
+		'show'   => $attributes['showGoodWithCats'] ?? true,
+		'group'  => 'compatibility',
 	),
 	'good_with_kids'  => array(
-		'label' => __( 'Good with kids', 'shelterkit-pets' ),
-		'icon'  => '👶',
-		'show'  => $attributes['showGoodWithKids'] ?? true,
-		'group' => 'compatibility',
+		'label'  => __( 'Good with kids', 'shelterkit-pets' ),
+		'option' => _x( 'kids', 'filter option under the "Good with" heading', 'shelterkit-pets' ),
+		'icon'   => '👶',
+		'show'   => $attributes['showGoodWithKids'] ?? true,
+		'group'  => 'compatibility',
 	),
 	'shots_current'   => array(
 		'label' => __( 'Shots current', 'shelterkit-pets' ),
@@ -155,6 +159,16 @@ $has_compat_filters = $show_compatibility && count( array_filter( array_column( 
 // Check if any compatibility filters are active.
 $active_compat_count = count( array_filter( $current_compat ) );
 
+// The favorites button's text in the page as sent (#207). The server empties
+// an element whose text it can't work out, and on a block theme this block
+// renders before the plugin's shared state is set.
+wp_interactivity_state(
+	'petsync/grid',
+	array(
+		'favoritesFilterText' => \Petsync\Blocks\favorites_button_text(),
+	)
+);
+
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
 		'class'               => 'pet-filters pet-filters--' . $layout,
@@ -185,6 +199,7 @@ $archive_url = get_post_type_archive_link( 'vcps_pet' );
 							id="pet-filter-<?php echo esc_attr( $key ); ?>"
 							name="<?php echo esc_attr( $key ); ?>"
 							class="pet-filters__select"
+							data-filter-label="<?php echo esc_attr( $filter['label'] ); ?>"
 							data-wp-on--change="actions.handleFilterChange"
 						>
 							<option value=""><?php echo esc_html( $filter['all'] ); ?></option>
@@ -248,6 +263,7 @@ $archive_url = get_post_type_archive_link( 'vcps_pet' );
 											name="<?php echo esc_attr( $key ); ?>"
 											value="yes"
 											class="pet-filters__chip-input"
+											data-filter-label="<?php echo esc_attr( $filter['label'] ); ?>"
 											<?php checked( $current_compat[ $key ], 'yes' ); ?>
 											data-wp-on--change="actions.handleCompatFilterChange"
 										>
@@ -276,11 +292,12 @@ $archive_url = get_post_type_archive_link( 'vcps_pet' );
 												name="<?php echo esc_attr( $key ); ?>"
 												value="yes"
 												class="pet-filters__checkbox"
+												data-filter-label="<?php echo esc_attr( $filter['label'] ); ?>"
 												<?php checked( $current_compat[ $key ], 'yes' ); ?>
 												data-wp-on--change="actions.handleCompatFilterChange"
 											>
 											<span class="pet-filters__checkbox-icon" aria-hidden="true"><?php echo esc_html( $filter['icon'] ); ?></span>
-											<span class="pet-filters__checkbox-text"><?php echo esc_html( str_replace( 'Good with ', '', $filter['label'] ) ); ?></span>
+											<span class="pet-filters__checkbox-text"><?php echo esc_html( $filter['option'] ?? $filter['label'] ); ?></span>
 										</label>
 									<?php endforeach; ?>
 								</fieldset>
@@ -296,6 +313,7 @@ $archive_url = get_post_type_archive_link( 'vcps_pet' );
 												name="<?php echo esc_attr( $key ); ?>"
 												value="yes"
 												class="pet-filters__checkbox"
+												data-filter-label="<?php echo esc_attr( $filter['label'] ); ?>"
 												<?php checked( $current_compat[ $key ], 'yes' ); ?>
 												data-wp-on--change="actions.handleCompatFilterChange"
 											>

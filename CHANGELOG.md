@@ -108,6 +108,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   keep only the structure, and the config validator fails when a declared
   name has no translated words or the config holds words of its own. The
   English is unchanged. (#193)
+- **Text the front-end scripts write could not be translated.** The
+  favorites window's badges ("New", "Special Needs", "Bonded Pair"), the
+  messages after Favorite and Compare, the Favorite and Compare buttons'
+  screen-reader labels, and the announcements for filters, search and
+  sorting were English written into the scripts. The scripts now take every
+  piece of text from the server, translated, and fill names in through
+  placeholders so a translator can order the words. A test fails on English
+  added to a script. Other fixes in the same text:
+  - Filter announcements read out the internal key ("good_with_dogs filter
+    enabled"); they now use the filter's name ("Good with dogs filter on").
+  - The grid's favorites button reads "♥ Favorites (3)", or "♥ Favorites
+    (2 of 3)" when filters hide some, instead of "♥ 3 saved". A script
+    can't choose between a language's plural forms, and a count in brackets
+    needs none.
+  - The Pet Filters block's favorites button and the favorites window's
+    Clear button were empty in the page as sent, until the script ran.
+  - In the Pet Filters block's checkbox layout, the "Good with" options
+    showed the whole translated label, because the code removed an English
+    "Good with " from it. They now have their own translations.
+  - The favorites window's server-rendered "Bonded Pair" badge was not
+    translatable. (#207)
 - **Favorites and comparisons kept counting pets that were gone, and never
   said a saved pet was adopted.** A pet trashed, deleted or set to draft
   stayed in a visitor's lists: the heart badge, the grid's "saved" count and

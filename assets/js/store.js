@@ -18,18 +18,14 @@
  * @since 1.0.0
  */
 
-import {
-	store,
-	getContext,
-	getConfig,
-	getElement,
-} from '@wordpress/interactivity';
+import { store, getContext, getElement } from '@wordpress/interactivity';
 import {
 	storage,
 	announce,
 	executeAbility,
 	updateList,
 	copyToClipboard,
+	text,
 } from 'petsync-utils';
 
 /**
@@ -128,7 +124,6 @@ function* doToggleFavorite( petId, petName ) {
 		return;
 	}
 	const s = store( 'petsync' ).state;
-	const config = getConfig( 'petsync' );
 	const wasIn = s.favorites.includes( petId );
 
 	// Optimistic update.
@@ -139,12 +134,20 @@ function* doToggleFavorite( petId, petName ) {
 		s.pets[ petId ].favorited = ! wasIn;
 	}
 
-	const name = petName || s.pets[ petId ]?.name || 'Pet';
-	showToast(
-		wasIn
-			? `${ name } removed from favorites`
-			: `${ name } added to favorites`
-	);
+	const name = petName || s.pets[ petId ]?.name;
+	if ( wasIn ) {
+		showToast(
+			name
+				? text( 'petRemovedFromFavorites', name )
+				: text( 'removedFromFavorites' )
+		);
+	} else {
+		showToast(
+			name
+				? text( 'petAddedToFavorites', name )
+				: text( 'addedToFavorites' )
+		);
+	}
 
 	try {
 		const { value: result, isLatest } = yield updateList( 'favorites', () =>
@@ -168,7 +171,7 @@ function* doToggleFavorite( petId, petName ) {
 			storage.set( 'favorites', s.favorites );
 		}
 		console.error( 'Failed to toggle favorite:', error );
-		showToast( config.i18n?.error || 'Failed to update favorites' );
+		showToast( text( 'favoritesFailed' ) );
 	}
 }
 
@@ -183,14 +186,10 @@ function* doToggleComparison( petId, petName ) {
 		return;
 	}
 	const s = store( 'petsync' ).state;
-	const config = getConfig( 'petsync' );
 	const wasIn = s.comparison.includes( petId );
 
 	if ( ! wasIn && s.comparison.length >= s.comparisonMax ) {
-		showToast(
-			config.i18n?.compareFull ||
-				'Comparison is full. Remove a pet first.'
-		);
+		showToast( text( 'comparisonFull', s.comparisonMax ) );
 		return;
 	}
 
@@ -201,12 +200,21 @@ function* doToggleComparison( petId, petName ) {
 		s.pets[ petId ].compared = ! wasIn;
 	}
 
-	const name = petName || s.pets[ petId ]?.name || 'Pet';
-	showToast(
-		wasIn
-			? `${ name } removed from comparison`
-			: `${ name } added to comparison (${ s.comparison.length }/${ s.comparisonMax })`
-	);
+	const name = petName || s.pets[ petId ]?.name;
+	if ( wasIn ) {
+		showToast(
+			name
+				? text( 'petRemovedFromComparison', name )
+				: text( 'removedFromComparison' )
+		);
+	} else {
+		const count = s.comparison.length;
+		showToast(
+			name
+				? text( 'petAddedToComparison', name, count, s.comparisonMax )
+				: text( 'addedToComparison', count, s.comparisonMax )
+		);
+	}
 
 	try {
 		const { value: result, isLatest } = yield updateList(
@@ -232,7 +240,7 @@ function* doToggleComparison( petId, petName ) {
 			s.pets[ petId ].compared = wasIn;
 		}
 		console.error( 'Failed to update comparison:', error );
-		showToast( config.i18n?.error || 'Failed to update comparison' );
+		showToast( text( 'comparisonFailed' ) );
 	}
 }
 
@@ -314,30 +322,38 @@ const { state, actions, callbacks } = store( 'petsync', {
 
 		get favoriteLabel() {
 			const { petId, petName } = getPetIdFromContext();
-			const name = petName || state.pets[ petId ]?.name || 'this pet';
-			return state.favorites.includes( petId )
-				? `Unfavorite ${ name }`
-				: `Favorite ${ name }`;
+			const name = petName || state.pets[ petId ]?.name;
+			if ( state.favorites.includes( petId ) ) {
+				return name
+					? text( 'unfavoritePet', name )
+					: text( 'unfavorite' );
+			}
+			return name ? text( 'favoritePet', name ) : text( 'favorite' );
 		},
 		get compareLabel() {
 			const { petId, petName } = getPetIdFromContext();
-			const name = petName || state.pets[ petId ]?.name || 'this pet';
-			return state.comparison.includes( petId )
-				? `Remove ${ name } from comparison`
-				: `Add ${ name } to comparison`;
+			const name = petName || state.pets[ petId ]?.name;
+			if ( state.comparison.includes( petId ) ) {
+				return name
+					? text( 'removePetFromComparison', name )
+					: text( 'removeFromComparison' );
+			}
+			return name
+				? text( 'addPetToComparison', name )
+				: text( 'addToComparison' );
 		},
 
 		/* --- Derived: button text (pet-actions) --- */
 
 		get favoriteButtonText() {
 			return state.isFavorited
-				? state._i18n?.unfavorite || 'Unfavorite'
-				: state._i18n?.favorite || 'Favorite';
+				? text( 'unfavorite' )
+				: text( 'favorite' );
 		},
 		get compareButtonText() {
 			return state.isInComparison
-				? state._i18n?.comparing || 'Comparing'
-				: state._i18n?.compare || 'Compare';
+				? text( 'comparing' )
+				: text( 'compare' );
 		},
 
 		/* --- Derived: share dropdown (pet-actions) --- */
@@ -355,9 +371,7 @@ const { state, actions, callbacks } = store( 'petsync', {
 		},
 		get copyButtonText() {
 			const ctx = getContext();
-			return ctx._linkCopied
-				? state._i18n?.copied || 'Copied!'
-				: state._i18n?.copyLink || 'Copy link';
+			return ctx._linkCopied ? text( 'copied' ) : text( 'copyLink' );
 		},
 	},
 
@@ -413,8 +427,12 @@ const { state, actions, callbacks } = store( 'petsync', {
 			if ( state.pets[ petId ] ) {
 				state.pets[ petId ].compared = false;
 			}
-			const petName = ctxPetName || state.pets[ petId ]?.name || 'Pet';
-			announce( `${ petName } removed from comparison` );
+			const petName = ctxPetName || state.pets[ petId ]?.name;
+			announce(
+				petName
+					? text( 'petRemovedFromComparison', petName )
+					: text( 'removedFromComparison' )
+			);
 
 			try {
 				const { value: result, isLatest } = yield updateList(
@@ -448,7 +466,7 @@ const { state, actions, callbacks } = store( 'petsync', {
 				}
 			} );
 			state.comparison = [];
-			announce( 'Comparison cleared' );
+			announce( text( 'comparisonCleared' ) );
 
 			try {
 				const { isLatest } = yield updateList( 'comparison', () =>
@@ -473,7 +491,7 @@ const { state, actions, callbacks } = store( 'petsync', {
 
 		*viewComparison() {
 			if ( state.comparison.length < 2 ) {
-				announce( 'Add at least 2 pets to compare' );
+				announce( text( 'compareNeedsTwo' ) );
 				return;
 			}
 			const archiveUrl = getArchiveUrl();
@@ -489,7 +507,7 @@ const { state, actions, callbacks } = store( 'petsync', {
 
 		*shareComparison() {
 			if ( state.comparison.length < 2 ) {
-				announce( 'Add at least 2 pets to share' );
+				announce( text( 'shareNeedsTwo' ) );
 				return;
 			}
 			try {
@@ -500,13 +518,13 @@ const { state, actions, callbacks } = store( 'petsync', {
 				);
 				if ( navigator.share ) {
 					yield navigator.share( {
-						title: 'Compare Pets',
+						title: text( 'comparePets' ),
 						url: result.shareUrl,
 					} );
 				} else {
 					const copied = yield copyToClipboard( result.shareUrl );
 					if ( copied ) {
-						showToast( 'Link copied!' );
+						showToast( text( 'linkCopied' ) );
 					}
 				}
 			} catch ( error ) {
@@ -584,12 +602,11 @@ const { state, actions, callbacks } = store( 'petsync', {
 		nativeShare() {
 			const ctx = getContext();
 			const petUrl = ctx.petUrl || window.location.href;
-			const petName = ctx.petName || 'this pet';
 			ctx._shareMenuOpen = false;
 			if ( navigator.share ) {
 				navigator
 					.share( {
-						title: petName,
+						title: ctx.petName || document.title,
 						url: petUrl,
 					} )
 					.catch( () => {} );
@@ -604,17 +621,14 @@ const { state, actions, callbacks } = store( 'petsync', {
 					.writeText( petUrl )
 					.then( () => {
 						ctx._linkCopied = true;
-						announce(
-							state._i18n?.copiedAnnounce ||
-								'Link copied to clipboard'
-						);
+						announce( text( 'linkCopiedToClipboard' ) );
 						// Reset after 2 seconds.
 						setTimeout( () => {
 							ctx._linkCopied = false;
 						}, 2000 );
 					} )
 					.catch( () => {
-						announce( state._i18n?.error || 'Failed to copy link' );
+						announce( text( 'linkNotCopied' ) );
 					} );
 			}
 		},

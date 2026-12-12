@@ -19,10 +19,19 @@ import {
 	withSyncEvent,
 } from '@wordpress/interactivity';
 import { doToggleFavorite, doToggleComparison } from 'petsync-store';
-import { announce } from 'petsync-utils';
+import { announce, text } from 'petsync-utils';
 
 const getGlobalState = () => store( 'petsync' ).state;
 const getGlobalActions = () => store( 'petsync' ).actions;
+
+/**
+ * What a screen reader hears when a search starts or is cleared.
+ *
+ * @param {string} query The words searched for.
+ * @return {string} The announcement.
+ */
+const searchAnnouncement = ( query ) =>
+	query ? text( 'searchingFor', query ) : text( 'searchCleared' );
 
 /* === URL Helpers === */
 
@@ -265,26 +274,6 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 			return state.visibleCount > 0;
 		},
 
-		get resultsText() {
-			if ( state.showFavoritesOnly ) {
-				const inView = state.favoritesInViewCount;
-				if ( inView === 0 ) {
-					return 'No favorites match your current filters';
-				}
-				return inView === 1
-					? 'Showing 1 favorite'
-					: `Showing ${ inView } favorites`;
-			}
-
-			const count = state.visibleCount;
-
-			if ( state.hasActiveFilters ) {
-				return `Showing ${ count } ${ count === 1 ? 'pet' : 'pets' }`;
-			}
-
-			return count === 1 ? 'Showing 1 pet' : `Showing ${ count } pets`;
-		},
-
 		get isPetVisible() {
 			// Server-side filters (taxonomy, compat, search) are handled
 			// via doNavigate. The favorites toggle is client-side only.
@@ -316,24 +305,21 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 			const total = getGlobalState().favorites.length;
 
 			if ( state.showFavoritesOnly ) {
-				if ( inView === 0 ) {
-					return 'No favorites match filters';
-				}
-				return inView === 1
-					? 'Showing 1 favorite'
-					: `Showing ${ inView } favorites`;
+				return inView === 0
+					? text( 'noFavoritesMatchShort' )
+					: text( 'showingFavorites', inView );
 			}
 
 			if ( total === 0 ) {
-				return '♥ Favorites';
+				return text( 'favoritesButton' );
 			}
 
-			// Show "2 of 5 saved" when filters reduce the visible set,
-			// or just "5 saved" when viewing all pets.
+			// Show "(2 of 5)" when filters reduce the visible set, or just
+			// "(5)" when viewing all pets.
 			if ( inView < total ) {
-				return `♥ ${ inView } of ${ total } saved`;
+				return text( 'favoritesCountOf', inView, total );
 			}
-			return `♥ ${ total } saved`;
+			return text( 'favoritesCount', total );
 		},
 	},
 
@@ -344,17 +330,13 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 			state.showFavoritesOnly = ! state.showFavoritesOnly;
 			if ( state.showFavoritesOnly ) {
 				const inView = state.favoritesInViewCount;
-				if ( inView === 0 ) {
-					announce( 'No favorites match your current filters' );
-				} else {
-					announce(
-						inView === 1
-							? 'Showing 1 favorite'
-							: `Showing ${ inView } favorites`
-					);
-				}
+				announce(
+					inView === 0
+						? text( 'noFavoritesMatch' )
+						: text( 'showingFavorites', inView )
+				);
 			} else {
-				announce( 'Showing all pets' );
+				announce( text( 'showingAllPets' ) );
 			}
 		},
 
@@ -453,10 +435,11 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 				ctx.filters[ filterKey ] = select.value;
 			}
 
+			const label = select.dataset.filterLabel || filterKey;
 			announce(
 				select.value
-					? `Filtered by ${ filterKey }`
-					: `${ filterKey } filter cleared`
+					? text( 'filteredBy', label )
+					: text( 'filterCleared', label )
 			);
 
 			// Server-side navigate to get fresh results and updated counts.
@@ -493,10 +476,11 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 				);
 			}
 
+			const label = el.dataset.filterLabel || filterKey;
 			announce(
 				ctx.compatFilters[ filterKey ]
-					? `${ filterKey } filter enabled`
-					: `${ filterKey } filter disabled`
+					? text( 'filterOn', label )
+					: text( 'filterOff', label )
 			);
 
 			// Server-side navigate to get fresh results and updated counts.
@@ -520,11 +504,7 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 
 		*submitSearch() {
 			const ctx = getContext();
-			announce(
-				ctx.searchQuery
-					? `Searching for "${ ctx.searchQuery }"`
-					: 'Search cleared'
-			);
+			announce( searchAnnouncement( ctx.searchQuery ) );
 			yield* doNavigate( ctx, null, 1 );
 		},
 
@@ -536,11 +516,7 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 			if ( event.key === 'Enter' ) {
 				event.preventDefault();
 				const ctx = getContext();
-				announce(
-					ctx.searchQuery
-						? `Searching for "${ ctx.searchQuery }"`
-						: 'Search cleared'
-				);
+				announce( searchAnnouncement( ctx.searchQuery ) );
 				yield* doNavigate( ctx, null, 1 );
 			}
 		},
@@ -555,7 +531,7 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 				searchInput.focus();
 			}
 
-			announce( 'Search cleared' );
+			announce( text( 'searchCleared' ) );
 			yield* doNavigate( ctx, null, 1 );
 		},
 
@@ -579,7 +555,7 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 				}
 			}
 
-			announce( 'Filter removed' );
+			announce( text( 'filterRemoved' ) );
 			yield* doNavigate( ctx, null, 1 );
 		},
 
@@ -602,7 +578,7 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 				);
 			}
 
-			announce( 'All filters cleared' );
+			announce( text( 'filtersCleared' ) );
 
 			// Server-side navigate to get unfiltered results and fresh counts.
 			yield* doNavigate( ctx, null, 1 );
@@ -615,7 +591,7 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 			ctx.sort = event.target.value;
 
 			announce(
-				event.target.value ? 'Sort updated' : 'Sort reset to default'
+				event.target.value ? text( 'sortUpdated' ) : text( 'sortReset' )
 			);
 
 			// Server-side navigate to get re-ordered results.
