@@ -25,7 +25,8 @@
  *                     get_consumed_api_keys(), so the change-detection hash
  *                     can't silently miss a field (stale-display risk).
  *   8. versions      — the plugin header, PETSYNC_VERSION, readme.txt's
- *                     Stable tag, package.json and every block.json agree.
+ *                     Stable tag, package.json, every block.json and the
+ *                     Live Preview blueprint's release tag agree.
  *   9. screenshots   — readme captions pair with the screenshot-N files in
  *                     .wordpress-org/ (a warning until the files exist).
  *  10. uninstall-namespaces — uninstall.php knows every wp_theme name the
@@ -778,6 +779,41 @@ foreach ( glob( $root . '/blocks/*/block.json' ) ?: [] as $block_json ) {
 	$block = json_decode( (string) file_get_contents( $block_json ), true );
 	if ( isset( $block['version'] ) ) {
 		$version_sources[ 'blocks/' . basename( dirname( $block_json ) ) . '/block.json' ] = $block['version'];
+	}
+}
+
+// The Live Preview blueprint loads the demo shelter from GitHub at a release
+// tag. It must be this version's tag, or the preview runs a loader written for
+// a different plugin than the one WordPress.org installs.
+$blueprint_path = $root . '/.wordpress-org/blueprints/blueprint.json';
+if ( is_file( $blueprint_path ) ) {
+	$blueprint = json_decode( (string) file_get_contents( $blueprint_path ), true );
+	if ( ! is_array( $blueprint ) ) {
+		$add( 'error', 'version', '.wordpress-org/blueprints/blueprint.json is not valid JSON — WordPress.org would show no Live Preview.' );
+	} else {
+		$resources = [];
+		$collect   = static function ( $node ) use ( &$collect, &$resources ): void {
+			if ( ! is_array( $node ) ) {
+				return;
+			}
+			if ( 'git:directory' === ( $node['resource'] ?? null ) ) {
+				$resources[] = $node;
+			}
+			foreach ( $node as $child ) {
+				$collect( $child );
+			}
+		};
+		$collect( $blueprint );
+
+		foreach ( $resources as $resource ) {
+			$where = '.wordpress-org/blueprints/blueprint.json (ref for ' . ( $resource['path'] ?? '/' ) . ')';
+			$ref   = (string) ( $resource['ref'] ?? '' );
+			if ( 'tag' !== ( $resource['refType'] ?? null ) || ! str_starts_with( $ref, 'v' ) ) {
+				$add( 'error', 'version', "$where must be a release tag (\"ref\": \"vX.Y.Z\", \"refType\": \"tag\"), so a change on main cannot break the preview." );
+				continue;
+			}
+			$version_sources[ $where ] = substr( $ref, 1 );
+		}
 	}
 }
 

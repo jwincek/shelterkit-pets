@@ -75,15 +75,16 @@ $errors    = [];
  * @param string $pattern     Pattern with one capture group around the version.
  * @param string $replacement Replacement using $1/$2 backreferences.
  * @param string $label       Human label for output.
+ * @param int    $limit       How many matches to replace; -1 for all.
  */
-$patch = static function ( string $path, string $pattern, string $replacement, string $label ) use ( $root, &$changes, &$errors, $dry_run ): void {
+$patch = static function ( string $path, string $pattern, string $replacement, string $label, int $limit = 1 ) use ( $root, &$changes, &$errors, $dry_run ): void {
 	if ( ! is_file( $path ) ) {
 		$errors[] = "missing file: " . str_replace( $root . '/', '', $path );
 		return;
 	}
 
 	$src = (string) file_get_contents( $path );
-	$out = preg_replace( $pattern, $replacement, $src, 1, $count );
+	$out = preg_replace( $pattern, $replacement, $src, $limit, $count );
 
 	if ( null === $out || 0 === $count ) {
 		$errors[] = "no match for $label in " . str_replace( $root . '/', '', $path );
@@ -122,6 +123,11 @@ $patch( $root . '/package-lock.json', '/("packages"\s*:\s*\{\s*""\s*:\s*\{[^{}]*
 foreach ( glob( $root . '/blocks/*/block.json' ) ?: [] as $block_json ) {
 	$patch( $block_json, '/("version"\s*:\s*")[^"]+(")/', '${1}' . $version . '${2}', 'block asset version' );
 }
+
+// The Live Preview blueprint fetches the demo shelter and its loader from
+// GitHub at this release's tag, so the preview runs the loader that matches
+// the plugin WordPress.org installs. Every ref, not just the first.
+$patch( $root . '/.wordpress-org/blueprints/blueprint.json', '/("ref"\s*:\s*"v)[^"]+(")/', '${1}' . $version . '${2}', 'Live Preview demo ref', -1 );
 
 // ── Report ───────────────────────────────────────────────────────────────────
 $prefix = $dry_run ? '[dry-run] ' : '';
