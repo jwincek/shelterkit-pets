@@ -14,7 +14,13 @@
  */
 
 import { store, getContext } from '@wordpress/interactivity';
-import { announce, storage, executeAbility, updateList } from 'petsync-utils';
+import {
+	announce,
+	storage,
+	executeAbility,
+	updateList,
+	adoptedLabel,
+} from 'petsync-utils';
 // The global petsync store: until #175 the block's view.js loaded it.
 import 'petsync-store';
 
@@ -74,6 +80,13 @@ const { state, actions, callbacks } = store( 'petsync/compare-bar', {
 		get slotName() {
 			const pet = state.slotPet;
 			return pet?.name || '';
+		},
+
+		/**
+		 * The adopted status of the pet in this slot, or '' (#203).
+		 */
+		get slotStatus() {
+			return adoptedLabel( state.slotPet );
 		},
 
 		get slotRemoveLabel() {

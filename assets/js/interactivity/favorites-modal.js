@@ -16,7 +16,13 @@
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
 import { doToggleFavorite } from 'petsync-store';
-import { announce, storage, executeAbility, updateList } from 'petsync-utils';
+import {
+	announce,
+	storage,
+	executeAbility,
+	updateList,
+	adoptedLabel,
+} from 'petsync-utils';
 
 const getGlobalState = () => store( 'petsync' ).state;
 const getGlobalActions = () => store( 'petsync' ).actions;
@@ -185,6 +191,18 @@ function buildCardElement( pet ) {
 
 	// Badges.
 	const badgesDiv = el( 'div', 'pet-favorites-modal__card-badges' );
+
+	// An adopted pet stays on the list, labeled, so the visitor learns what
+	// happened to it (#203).
+	const adopted = adoptedLabel( pet );
+	if ( adopted ) {
+		const badge = el(
+			'span',
+			'pet-favorites-modal__badge pet-favorites-modal__badge--adopted'
+		);
+		badge.textContent = adopted;
+		badgesDiv.appendChild( badge );
+	}
 
 	if ( isNew ) {
 		const badge = el(
@@ -733,6 +751,8 @@ const { state, actions, callbacks } = store( 'petsync/favorites-modal', {
 						age: p.age,
 						sex: p.sex,
 						size: p.size,
+						// For the adopted label (#203).
+						status: p.status,
 						has_special_needs: p.has_special_needs,
 						is_new: p.is_new,
 						is_bonded_pair: p.is_bonded_pair,

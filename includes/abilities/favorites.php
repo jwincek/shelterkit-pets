@@ -35,8 +35,11 @@ function toggle( array $input ): array {
 		$favorited   = true;
 	}
 
-	$favorites = array_values( $favorites );
-	\Petsync_Helpers::save_favorites( $favorites );
+	// Reply with what was saved, not what was asked for: the browser writes
+	// the reply into its own copy of the list, so a pet the save dropped
+	// must not come back from here (#203).
+	$favorites = \Petsync_Helpers::save_favorites( $favorites );
+	$favorited = in_array( $id, $favorites, true );
 
 	/**
 	 * Fires after a pet is toggled in/out of favorites.

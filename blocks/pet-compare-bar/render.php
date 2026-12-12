@@ -45,11 +45,16 @@ if ( $comparison ) {
 	);
 
 	foreach ( $posts as $post ) {
+		// The status rides along so an adopted pet's slot can say so (#203).
+		$status_terms               = get_the_terms( $post->ID, \Petsync\Core\Pet_Visibility::taxonomy() );
+		$status_term                = is_array( $status_terms ) ? reset( $status_terms ) : null;
 		$pet_data                   = array(
-			'id'    => $post->ID,
-			'name'  => $post->post_title,
-			'image' => Petsync_Helpers::get_image( $post->ID, 'thumbnail' ),
-			'url'   => get_permalink( $post->ID ),
+			'id'         => $post->ID,
+			'name'       => $post->post_title,
+			'image'      => Petsync_Helpers::get_image( $post->ID, 'thumbnail' ),
+			'url'        => get_permalink( $post->ID ),
+			'status'     => $status_term ? $status_term->name : '',
+			'statusSlug' => $status_term ? $status_term->slug : '',
 		);
 		$compared_pets[ $post->ID ] = $pet_data;
 	}
@@ -248,6 +253,13 @@ $wrapper_attributes = get_block_wrapper_attributes(
 						data-wp-bind--hidden="!state.slotHasPet"
 						<?php echo $pet ? '' : 'hidden'; ?>
 					><?php echo $pet ? esc_html( $pet['name'] ) : ''; ?></span>
+					<?php // An adopted pet's status (#203), from the pets state's `status`. ?>
+					<span
+						class="pet-compare-bar__pet-status"
+						data-wp-text="state.slotStatus"
+						data-wp-bind--hidden="!state.slotStatus"
+						hidden
+					></span>
 				</div>
 			<?php endfor; ?>
 		</div>

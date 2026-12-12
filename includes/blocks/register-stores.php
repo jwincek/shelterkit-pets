@@ -26,14 +26,18 @@ function register_stores(): void {
 	wp_interactivity_config(
 		'petsync',
 		[
-			'restUrl'    => rest_url(),
-			'nonce'      => wp_create_nonce( 'wp_rest' ),
-			'maxCompare' => 4,
-			'features'   => [
+			'restUrl'         => rest_url(),
+			'nonce'           => wp_create_nonce( 'wp_rest' ),
+			'maxCompare'      => 4,
+			'features'        => [
 				'serverFiltering' => true,
 				'searchHighlight' => true,
 			],
-			'i18n'       => get_i18n_strings(),
+			'i18n'            => get_i18n_strings(),
+			// A saved pet with one of these statuses is labeled with it in
+			// the favorites, the compare bar and the comparison (#203).
+			// Names, because pets cached from a card carry only the name.
+			'adoptedStatuses' => \Petsync\Core\Pet_Visibility::adopted_status_names(),
 		]
 	);
 

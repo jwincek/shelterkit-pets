@@ -98,6 +98,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   provider". (#186)
 
 ### Fixed
+- **Favorites and comparisons kept counting pets that were gone, and never
+  said a saved pet was adopted.** A pet trashed, deleted or set to draft
+  stayed in a visitor's lists: the heart badge, the grid's "saved" count and
+  the compare bar counted it, the bar showed a broken slot for it, and it
+  took up one of the four comparison places. The comparison never cleaned
+  itself up, because each change replied with the list from before the
+  removed pets were dropped, and the browser saved that reply. Both lists
+  are now checked whenever they are read, for visitors and signed-in users
+  alike, and every reply sends the list as saved. An adopted pet stays on
+  both lists, labeled with the shelter's name for the status, in the
+  favorites window, the compare bar and the comparison. A list read from a
+  cookie also ignores anything that is not a pet ID; a negative number used
+  to count as the pet with that number. (#203)
 - **Two quick Compare or Favorite clicks kept only the second pet.** A
   visitor's lists are kept in cookies, and the second click's request left
   before the first reply had updated them, so each reply dropped the

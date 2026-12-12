@@ -159,17 +159,34 @@ class Petsync_Helpers {
 		return '' !== trim( self::query_param( 'compare' ) );
 	}
 
+	/**
+	 * The visitor's favorites: pets that are still published, in the order
+	 * they were added.
+	 *
+	 * Checked on every read, not only on save (#203). A pet trashed, deleted
+	 * or drafted since it was saved would otherwise stay in every count and
+	 * leave a gap where its card should be, until the list was next saved.
+	 * An adopted pet stays published, so it stays on the list.
+	 *
+	 * @return int[]
+	 */
 	public static function get_favorites(): array {
 		if ( is_user_logged_in() ) {
 			$data = get_user_meta( get_current_user_id(), '_pet_favorites', true );
 		} else {
-			$data = isset( $_COOKIE['pet_favorites'] ) ? json_decode( wp_unslash( $_COOKIE['pet_favorites'] ), true ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON-decoded, then absint-mapped below.
+			$data = isset( $_COOKIE['pet_favorites'] ) ? json_decode( wp_unslash( $_COOKIE['pet_favorites'] ), true ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON-decoded, then reduced to pet IDs below.
 		}
-		return is_array( $data ) ? array_map( 'absint', $data ) : array();
+		return self::validate_pet_ids( is_array( $data ) ? $data : array() );
 	}
 
-	public static function save_favorites( array $ids ): void {
-		$ids = array_map( 'absint', array_unique( $ids ) );
+	/**
+	 * Save the favorites, keeping only pets that are still published.
+	 *
+	 * @param array<mixed> $ids Pet IDs.
+	 * @return int[] What was saved, for a reply to send back.
+	 */
+	public static function save_favorites( array $ids ): array {
+		$ids = self::validate_pet_ids( $ids );
 
 		if ( is_user_logged_in() ) {
 			update_user_meta( get_current_user_id(), '_pet_favorites', $ids );
@@ -185,34 +202,46 @@ class Petsync_Helpers {
 			$expires = time() + ( 30 * DAY_IN_SECONDS );
 			setcookie( 'pet_favorites', wp_json_encode( $ids ), $expires, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), false );
 		}
+
+		return $ids;
 	}
 
 	// === Comparison Storage ===
 
+	/**
+	 * The pets being compared: published pets only, checked on every read
+	 * like the favorites (#203).
+	 *
+	 * @return int[]
+	 */
 	public static function get_comparison(): array {
 		// Priority: URL > User Meta > Cookie.
 		if ( self::has_query_param( 'compare' ) ) {
-			$ids = array_map( 'absint', explode( ',', self::query_param( 'compare' ) ) );
-			return self::validate_pet_ids( $ids );
+			return self::validate_pet_ids( explode( ',', self::query_param( 'compare' ) ) );
 		}
 
 		if ( is_user_logged_in() ) {
 			$data = get_user_meta( get_current_user_id(), '_pet_comparison', true );
 			if ( is_array( $data ) && ! empty( $data ) ) {
-				return array_map( 'absint', $data );
+				return self::validate_pet_ids( $data );
 			}
 		}
 
 		if ( isset( $_COOKIE['pet_comparison'] ) ) {
-			$data = json_decode( wp_unslash( $_COOKIE['pet_comparison'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON-decoded, then absint-mapped below.
-			return is_array( $data ) ? array_map( 'absint', $data ) : array();
+			$data = json_decode( wp_unslash( $_COOKIE['pet_comparison'] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON-decoded, then reduced to pet IDs below.
+			return self::validate_pet_ids( is_array( $data ) ? $data : array() );
 		}
 
 		return array();
 	}
 
-	public static function save_comparison( array $ids ): void {
-		$ids = array_map( 'absint', array_unique( $ids ) );
+	/**
+	 * Save the comparison, keeping only pets that are still published.
+	 *
+	 * @param array<mixed> $ids Pet IDs.
+	 * @return int[] What was saved, for a reply to send back.
+	 */
+	public static function save_comparison( array $ids ): array {
 		$ids = self::validate_pet_ids( $ids );
 
 		if ( is_user_logged_in() ) {
@@ -224,25 +253,67 @@ class Petsync_Helpers {
 			$expires = time() + ( 30 * DAY_IN_SECONDS );
 			setcookie( 'pet_comparison', wp_json_encode( $ids ), $expires, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), false );
 		}
+
+		return $ids;
 	}
 
+	/**
+	 * Lists already checked in this request, keyed by the IDs asked about
+	 * and the posts' last-changed time, so trashing or drafting a pet
+	 * mid-request is seen. A page asks many times: every pet's `favorited`
+	 * field reads the favorites.
+	 *
+	 * @var array<string, int[]>
+	 */
+	private static array $checked_ids = array();
+
+	/**
+	 * The IDs that belong to published pets, once each, in their order.
+	 *
+	 * Anything else in the list is dropped: a non-numeric value, zero, a
+	 * negative number (absint() would turn -5 into a real pet 5), a post
+	 * that is not a pet, and a pet that is not published.
+	 *
+	 * @param array<mixed> $ids Values from a cookie, user meta or a URL.
+	 * @return int[]
+	 */
 	public static function validate_pet_ids( array $ids ): array {
-		if ( empty( $ids ) ) {
+		$clean = array();
+		foreach ( $ids as $id ) {
+			if ( is_int( $id ) || ( is_string( $id ) && ctype_digit( trim( $id ) ) ) ) {
+				$id = (int) $id;
+				if ( $id > 0 ) {
+					$clean[ $id ] = $id;
+				}
+			}
+		}
+
+		if ( ! $clean ) {
 			return array();
 		}
 
-		$valid = get_posts(
-			array(
-				'post_type'      => 'vcps_pet',
-				'post_status'    => 'publish',
-				'post__in'       => $ids,
-				'posts_per_page' => count( $ids ),
-				'fields'         => 'ids',
-			)
-		);
+		$clean = array_values( $clean );
+		$key   = implode( ',', $clean ) . '|' . wp_cache_get_last_changed( 'posts' );
 
-		// Preserve original order.
-		return array_values( array_intersect( $ids, $valid ) );
+		if ( ! isset( self::$checked_ids[ $key ] ) ) {
+			$valid = array_map(
+				'intval',
+				get_posts(
+					array(
+						'post_type'      => 'vcps_pet',
+						'post_status'    => 'publish',
+						'post__in'       => $clean,
+						'posts_per_page' => count( $clean ),
+						'fields'         => 'ids',
+					)
+				)
+			);
+
+			// Preserve original order.
+			self::$checked_ids[ $key ] = array_values( array_intersect( $clean, $valid ) );
+		}
+
+		return self::$checked_ids[ $key ];
 	}
 
 	// === Interactivity State ===

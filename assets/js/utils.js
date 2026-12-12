@@ -22,6 +22,21 @@ export function getSharedConfig() {
 	return getConfig( 'petsync' ) || {};
 }
 
+/**
+ * The status to show on a saved pet that was adopted, or '' (#203).
+ *
+ * Compares status names, because a pet cached from a card carries only the
+ * name. The names come from the server, as the shelter calls them.
+ *
+ * @param {Object|null} pet A pet from the global pets cache.
+ * @return {string} The status name, or ''.
+ */
+export function adoptedLabel( pet ) {
+	const status = pet?.status || '';
+	const adopted = getSharedConfig().adoptedStatuses || [];
+	return status && adopted.includes( status ) ? status : '';
+}
+
 /* === Storage (localStorage + cookie fallback for anonymous users) === */
 
 export const storage = {

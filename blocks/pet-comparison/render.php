@@ -89,6 +89,8 @@ $show_adoption_fee  = $attributes['showAdoptionFee'] ?? true;
 
 // Normalize display values.
 foreach ( $pets as &$pet ) {
+	// An adopted pet stays in the comparison, labeled (#203).
+	$pet['adopted_label']         = \Petsync\Core\Pet_Visibility::adopted_label( $pet );
 	$pet['compatibility_display'] = $pet['compatibility'] ?: '—';
 	$pet['fee_display']           = $pet['adoption_fee_formatted'] ?: '—';
 	$pet['special_needs_display'] = ( isset( $pet['has_special_needs'] ) && 'yes' === strtolower( (string) $pet['has_special_needs'] ) )
@@ -272,6 +274,9 @@ $wrapper_attributes = get_block_wrapper_attributes(
 							<?php echo esc_html( $pet['name'] ); ?>
 						</a>
 					</h3>
+					<?php if ( '' !== $pet['adopted_label'] ) : ?>
+						<span class="pet-comparison__status"><?php echo esc_html( $pet['adopted_label'] ); ?></span>
+					<?php endif; ?>
 
 					<dl class="pet-comparison__card-attrs">
 						<?php
@@ -346,6 +351,9 @@ $wrapper_attributes = get_block_wrapper_attributes(
 									<?php echo esc_html( $pet['name'] ); ?>
 								</a>
 							</span>
+							<?php if ( '' !== $pet['adopted_label'] ) : ?>
+								<span class="pet-comparison__status"><?php echo esc_html( $pet['adopted_label'] ); ?></span>
+							<?php endif; ?>
 							<button
 								type="button"
 								class="pet-comparison__th-remove"

@@ -159,6 +159,40 @@ final class Pet_Visibility {
 	}
 
 	/**
+	 * The adopted statuses' names, as the shelter calls them, for labeling
+	 * an adopted pet that a visitor saved (#203).
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string[]
+	 */
+	public static function adopted_status_names(): array {
+		$names = array();
+		foreach ( self::adopted_statuses() as $slug ) {
+			$term = get_term_by( 'slug', $slug, self::taxonomy() );
+			if ( $term instanceof \WP_Term ) {
+				$names[] = $term->name;
+			}
+		}
+
+		return $names;
+	}
+
+	/**
+	 * The status to show on a saved pet that was adopted: its name, or ''
+	 * when the pet was not adopted.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param array<string, mixed> $pet Hydrated pet, any profile with `status`.
+	 */
+	public static function adopted_label( array $pet ): string {
+		$slug = (string) ( $pet['statusSlug'] ?? '' );
+
+		return '' !== $slug && in_array( $slug, self::adopted_statuses(), true ) ? (string) ( $pet['status'] ?? '' ) : '';
+	}
+
+	/**
 	 * A status's slug, from its name as a provider sends it or from a slug.
 	 *
 	 * Petstablished sends "Adoption Pending"; the term is `pending`. A status
