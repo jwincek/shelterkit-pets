@@ -15,6 +15,7 @@ import {
 	announce,
 	storage,
 	executeAbility,
+	updateList,
 	copyToClipboard,
 } from 'petsync-utils';
 import { doToggleFavorite } from 'petsync-store';
@@ -139,12 +140,20 @@ const { state, actions, callbacks } = store( 'petsync/comparison', {
 			announce( `${ petName || 'Pet' } removed from comparison` );
 
 			try {
-				const result = yield executeAbility(
-					'petsync/update-comparison',
-					{ action: 'remove', id: petId }
+				const { value: result, isLatest } = yield updateList(
+					'comparison',
+					() =>
+						executeAbility( 'petsync/update-comparison', {
+							action: 'remove',
+							id: petId,
+						} )
 				);
-				gs.comparison = result.ids;
-				storage.set( 'comparison', gs.comparison );
+				// Only the newest reply is the list. storage.set() writes the cookie the
+				// next request carries, so an older reply must leave it to the server.
+				if ( isLatest ) {
+					gs.comparison = result.ids;
+					storage.set( 'comparison', gs.comparison );
+				}
 			} catch ( error ) {
 				console.error( 'Failed to remove from comparison:', error );
 			}

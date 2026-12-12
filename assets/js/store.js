@@ -28,6 +28,7 @@ import {
 	storage,
 	announce,
 	executeAbility,
+	updateList,
 	copyToClipboard,
 } from 'petsync-utils';
 
@@ -146,11 +147,15 @@ function* doToggleFavorite( petId, petName ) {
 	);
 
 	try {
-		const result = yield executeAbility( 'petsync/toggle-favorite', {
-			id: petId,
-		} );
-		s.favorites = result.favorites;
-		storage.set( 'favorites', s.favorites );
+		const { value: result, isLatest } = yield updateList( 'favorites', () =>
+			executeAbility( 'petsync/toggle-favorite', { id: petId } )
+		);
+		// Only the newest reply is the list. storage.set() writes the cookie the
+		// next request carries, so an older reply must leave it to the server.
+		if ( isLatest ) {
+			s.favorites = result.favorites;
+			storage.set( 'favorites', s.favorites );
+		}
 	} catch ( error ) {
 		// Rollback state and localStorage.
 		s.favorites = wasIn
@@ -159,7 +164,9 @@ function* doToggleFavorite( petId, petName ) {
 		if ( s.pets[ petId ] ) {
 			s.pets[ petId ].favorited = wasIn;
 		}
-		storage.set( 'favorites', s.favorites );
+		if ( error.isLatest !== false ) {
+			storage.set( 'favorites', s.favorites );
+		}
 		console.error( 'Failed to toggle favorite:', error );
 		showToast( config.i18n?.error || 'Failed to update favorites' );
 	}
@@ -202,13 +209,21 @@ function* doToggleComparison( petId, petName ) {
 	);
 
 	try {
-		const result = yield executeAbility( 'petsync/update-comparison', {
-			action: wasIn ? 'remove' : 'add',
-			id: petId,
-		} );
-		s.comparison = result.ids;
+		const { value: result, isLatest } = yield updateList(
+			'comparison',
+			() =>
+				executeAbility( 'petsync/update-comparison', {
+					action: wasIn ? 'remove' : 'add',
+					id: petId,
+				} )
+		);
+		// Only the newest reply is the list. storage.set() writes the cookie the
+		// next request carries, so an older reply must leave it to the server.
+		if ( isLatest ) {
+			s.comparison = result.ids;
+			storage.set( 'comparison', s.comparison );
+		}
 		s.comparisonMax = result.max;
-		storage.set( 'comparison', s.comparison );
 	} catch ( error ) {
 		s.comparison = wasIn
 			? [ ...s.comparison, petId ]
@@ -402,12 +417,20 @@ const { state, actions, callbacks } = store( 'petsync', {
 			announce( `${ petName } removed from comparison` );
 
 			try {
-				const result = yield executeAbility(
-					'petsync/update-comparison',
-					{ action: 'remove', id: petId }
+				const { value: result, isLatest } = yield updateList(
+					'comparison',
+					() =>
+						executeAbility( 'petsync/update-comparison', {
+							action: 'remove',
+							id: petId,
+						} )
 				);
-				state.comparison = result.ids;
-				storage.set( 'comparison', state.comparison );
+				// Only the newest reply is the list. storage.set() writes the cookie the
+				// next request carries, so an older reply must leave it to the server.
+				if ( isLatest ) {
+					state.comparison = result.ids;
+					storage.set( 'comparison', state.comparison );
+				}
 			} catch ( error ) {
 				state.comparison = [ ...state.comparison, petId ];
 				if ( state.pets[ petId ] ) {
@@ -428,10 +451,15 @@ const { state, actions, callbacks } = store( 'petsync', {
 			announce( 'Comparison cleared' );
 
 			try {
-				yield executeAbility( 'petsync/update-comparison', {
-					action: 'clear',
-				} );
-				storage.set( 'comparison', [] );
+				const { isLatest } = yield updateList( 'comparison', () =>
+					executeAbility( 'petsync/update-comparison', {
+						action: 'clear',
+					} )
+				);
+				// A pet added since is still on its way; its reply sets the list.
+				if ( isLatest ) {
+					storage.set( 'comparison', [] );
+				}
 			} catch ( error ) {
 				state.comparison = oldComparison;
 				oldComparison.forEach( ( id ) => {

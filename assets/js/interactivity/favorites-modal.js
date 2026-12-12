@@ -16,7 +16,7 @@
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
 import { doToggleFavorite } from 'petsync-store';
-import { announce, storage, executeAbility } from 'petsync-utils';
+import { announce, storage, executeAbility, updateList } from 'petsync-utils';
 
 const getGlobalState = () => store( 'petsync' ).state;
 const getGlobalActions = () => store( 'petsync' ).actions;
@@ -621,13 +621,18 @@ const { state, actions, callbacks } = store( 'petsync/favorites-modal', {
 
 			try {
 				// Single batch server call instead of N individual toggles.
-				yield executeAbility( 'petsync/clear-favorites' );
+				const { isLatest } = yield updateList( 'favorites', () =>
+					executeAbility( 'petsync/clear-favorites' )
+				);
 
 				// Re-assert the cleared state in case a stale toggle-favorite
 				// response (from a previous heart-button click) arrived and
-				// re-added a pet via the toggle's add-if-absent logic.
-				getGlobalState().favorites = [];
-				storage.set( 'favorites', [] );
+				// re-added a pet via the toggle's add-if-absent logic. Not when
+				// a heart was clicked since: its reply sets the list.
+				if ( isLatest ) {
+					getGlobalState().favorites = [];
+					storage.set( 'favorites', [] );
+				}
 			} catch ( error ) {
 				console.error( 'Failed to clear favorites:', error );
 				getGlobalState().favorites = oldFavorites;

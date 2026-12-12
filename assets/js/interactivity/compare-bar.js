@@ -14,7 +14,7 @@
  */
 
 import { store, getContext } from '@wordpress/interactivity';
-import { announce, storage, executeAbility } from 'petsync-utils';
+import { announce, storage, executeAbility, updateList } from 'petsync-utils';
 // The global petsync store: until #175 the block's view.js loaded it.
 import 'petsync-store';
 
@@ -105,17 +105,24 @@ const { state, actions, callbacks } = store( 'petsync/compare-bar', {
 			announce( 'Removed from comparison' );
 
 			try {
-				const result = yield executeAbility(
-					'petsync/update-comparison',
-					{
-						action: 'remove',
-						id: petId,
-					}
+				const { value: result, isLatest } = yield updateList(
+					'comparison',
+					() =>
+						executeAbility( 'petsync/update-comparison', {
+							action: 'remove',
+							id: petId,
+						} )
 				);
-				getGlobalState().comparison = result.ids;
-				storage.set( 'comparison', getGlobalState().comparison );
-			} catch {
-				storage.set( 'comparison', getGlobalState().comparison );
+				// Only the newest reply is the list. storage.set() writes the cookie the
+				// next request carries, so an older reply must leave it to the server.
+				if ( isLatest ) {
+					getGlobalState().comparison = result.ids;
+					storage.set( 'comparison', getGlobalState().comparison );
+				}
+			} catch ( error ) {
+				if ( error.isLatest !== false ) {
+					storage.set( 'comparison', getGlobalState().comparison );
+				}
 			}
 		},
 

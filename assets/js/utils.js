@@ -137,6 +137,47 @@ export async function executeAbility(
 	return response.json();
 }
 
+/**
+ * Changes to the visitor's favorites or comparison, one at a time (#195).
+ *
+ * A logged-out visitor's lists live in cookies. A request sent before the
+ * previous reply has set the cookie starts from the old list, so its reply
+ * drops the previous change: two quick Compare clicks kept only the second
+ * pet. Each change to a list now waits for the one before it to finish, and
+ * only the reply to the newest change is applied, because an older reply
+ * would overwrite clicks made since.
+ *
+ * Every call that changes a list goes through here, from whichever store.
+ *
+ * @param {'favorites'|'comparison'} list The list being changed.
+ * @param {() => Promise<any>}       run  Sends the change, e.g. an executeAbility() call.
+ * @return {Promise<{value: any, isLatest: boolean}>} The reply, and whether no
+ *         change to the same list was made after this one. A failure
+ *         rejects with the error, its `isLatest` set the same way.
+ */
+const listQueues = {};
+export function updateList( list, run ) {
+	if ( ! listQueues[ list ] ) {
+		listQueues[ list ] = { tail: Promise.resolve(), latest: 0 };
+	}
+	const queue = listQueues[ list ];
+	const ticket = ++queue.latest;
+
+	// The tail never rejects, so a failed change does not stop the next one.
+	const result = queue.tail.then( run );
+	queue.tail = result.catch( () => {} );
+
+	return result.then(
+		( value ) => ( { value, isLatest: ticket === queue.latest } ),
+		( error ) => {
+			// A rollback must not write storage either while a later change
+			// is waiting: it would put that change's pet in the cookie early.
+			error.isLatest = ticket === queue.latest;
+			throw error;
+		}
+	);
+}
+
 /* === Utility Functions === */
 
 /**
