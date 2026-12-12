@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **A Help tab for each Pets screen.** The Pets list, Statuses, Kennel Cards,
+  Import, Export, Settings and Sync Log each get a short tab, before Getting
+  started, on what the screen is for and what on it is not obvious: what a
+  status changes, what Mark adopted leaves in place, which blocks work on a
+  kennel card, how to bring photos in with a spreadsheet, what an export
+  leaves out of a backup, how to read the Sync Log. A tab describes only what
+  its reader can do: Pet Staff get no card design tab, and a screen they
+  cannot open is named, not linked. Statuses a shelter has renamed are called
+  by their new names, and Petstablished is mentioned only on a site that
+  syncs. A test fails when a screen is added under Pets without a tab. (#186)
+
+### Changed
+- **The Sync Log shows its trigger, outcome and counts in words.** It printed
+  the stored values (`cron`, `partial`) in English on every site, and the
+  counts as `C: 2 · U: 3 · N: 11 · R: 1 · E: 1`. They now read Scheduled,
+  Partial and "Created 2 · Updated 3 · Unchanged 11 · Removed 1 · Errors 1",
+  and can be translated. (#186)
+- **Clearer descriptions on Settings and Export.** Sync Interval says that
+  scheduled syncs run through WP-Cron, so a quiet site can sync late. Batch
+  Size says it applies to Sync Now only, and when to lower it. Export's Source
+  options are "Added by hand or from a spreadsheet" and "Synced from
+  Petstablished", where they said "Entered by hand" and "Synced from the
+  provider". (#186)
+
+### Fixed
+- **Pet Staff were offered the card design they cannot change.** Kennel
+  Cards showed them Edit card design, which led to WordPress's "not allowed"
+  page, and the picker for the pet the Site Editor shows, which changed a
+  setting for the whole site. Both are now for users who can edit the design;
+  Pet Staff are told an administrator can change it. (#186)
+- **The readme said to reset an edited card design with Reset.** WordPress
+  offers Reset only for template parts that come from a theme. For the Kennel
+  Card it offers Delete, which removes only the saved changes, so the shipped
+  design comes back. The FAQ now says so. (#186)
+
 ## [3.1.0] - 2026-12-08
 
 ### Added

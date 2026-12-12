@@ -295,10 +295,13 @@ class Petsync_Getting_Started {
 	/**
 	 * A link to a screen, or its name when the user cannot open it.
 	 *
+	 * Petsync_Help builds its tabs with it too.
+	 *
 	 * @param string $text Link text.
 	 * @param string $url  Address, or '' for none.
+	 * @return string Escaped HTML.
 	 */
-	private static function link( string $text, string $url ): string {
+	public static function link( string $text, string $url ): string {
 		if ( '' === $url ) {
 			return esc_html( $text );
 		}

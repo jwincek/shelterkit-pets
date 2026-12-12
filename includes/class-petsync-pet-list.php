@@ -146,7 +146,7 @@ class Petsync_Pet_List {
 				</label>
 				<?php if ( $bulk ) : ?>
 					<?php // Once, under the last dropdown. ?>
-					<?php if ( array_key_last( Term_Choice::taxonomies() ) === $taxonomy && $this->has_synced_pets() ) : ?>
+					<?php if ( array_key_last( Term_Choice::taxonomies() ) === $taxonomy && self::has_synced_pets() ) : ?>
 						<p class="description"><?php esc_html_e( 'Pets imported from a shelter platform keep what the platform sends.', 'shelterkit-pets' ); ?></p>
 					<?php endif; ?>
 				<?php else : ?>
@@ -222,7 +222,13 @@ class Petsync_Pet_List {
 		}
 	}
 
-	private function has_synced_pets(): bool {
+	/**
+	 * Whether any pet came from a shelter platform, in any status.
+	 *
+	 * Petsync_Help asks it too, to say what a sync does to such a pet only on
+	 * a site that has one.
+	 */
+	public static function has_synced_pets(): bool {
 		$synced = get_posts(
 			array(
 				'post_type'      => 'vcps_pet',
