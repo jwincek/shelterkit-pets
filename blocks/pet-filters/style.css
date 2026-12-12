@@ -224,13 +224,15 @@
 	outline-offset: 2px;
 }
 
-.pet-filters__chip--active {
+/* By :has(), not the server's --active class, so a chip lights up and goes
+   out when tapped, not only after Apply Filters. */
+.pet-filters__chip:has(.pet-filters__chip-input:checked) {
 	background: var(--wp--preset--color--primary, #007cba);
 	border-color: var(--wp--preset--color--primary, #007cba);
 	color: #fff;
 }
 
-.pet-filters__chip--active:hover {
+.pet-filters__chip:has(.pet-filters__chip-input:checked):hover {
 	background: var(--wp--preset--color--primary, #007cba);
 	color: #fff;
 	opacity: 0.9;

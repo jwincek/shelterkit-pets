@@ -98,6 +98,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   provider". (#186)
 
 ### Fixed
+- **The Pet Filters block filtered nothing.** Apply Filters sent the choices
+  as `animal=cat` and `good_with_dogs=yes`, and the pets page's grid reads
+  `filter_animal` and `compat_goodWithDogs`, so a visitor always landed on
+  every pet. The form now sends the grid's names, and reads them back, so
+  the choices stay selected on the filtered page. Its counts were the plain term counts, which
+  include adopted pets the grid leaves out, so "Cat (8)" found seven; they
+  are now the grid's own counts for the same choices. A choice that nothing
+  matches any more stays listed, at 0, where the select used to disappear.
+  The block's script read a context the block never printed, so every
+  change threw and nothing was announced to screen readers; it now only
+  announces each change and opens and closes More Filters, which also
+  makes **Start collapsed** work, where More Filters opened as soon as the
+  page loaded. A chip lights up when tapped, not only after Apply
+  Filters. (#209)
 - **The Pets menu, the category screens and the pet editor's fields can be
   translated.** Their names came from the plugin's JSON config, which the
   translation tools never read, so a site in another language showed "All

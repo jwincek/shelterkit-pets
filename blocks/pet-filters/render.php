@@ -2,8 +2,9 @@
 /**
  * Pet Filters Block
  *
- * Progressive enhancement: Works as plain HTML form (no JS required),
- * enhanced with Interactivity API for instant filtering.
+ * A plain form: Apply Filters opens the pets page with the visitor's choices,
+ * and its grid filters by them. The script only announces each change and
+ * opens and closes More Filters.
  *
  * @package ShelterKit_Pets
  */
@@ -12,16 +13,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$options = [];
-$ability = function_exists( 'wp_get_ability' ) ? wp_get_ability( 'petsync/get-filter-options' ) : null;
-if ( $ability ) {
-	$result = $ability->execute( [] );
-	if ( ! is_wp_error( $result ) ) {
-		$options = $result;
-	}
-} else {
-	$options = Petsync_Helpers::get_filter_options();
-}
 $layout = $attributes['layout'] ?? 'horizontal';
 
 // Compatibility filter settings.
@@ -29,28 +20,67 @@ $show_compatibility      = $attributes['showCompatibility'] ?? true;
 $compatibility_style     = $attributes['compatibilityStyle'] ?? 'checkboxes';
 $compatibility_collapsed = $attributes['compatibilityCollapsed'] ?? false;
 
-// Get current filter values from URL.
+// The filters the page was opened with, under the names the pet grid reads
+// (#209). Apply Filters sends the visitor to the pets page, and its grid
+// filters by `filter_animal`, `compat_goodWithDogs` and the rest; the names
+// this form used to send were read by nothing.
 $current = array(
-	'animal' => Petsync_Helpers::query_param( 'animal' ),
-	'breed'  => Petsync_Helpers::query_param( 'breed' ),
-	'age'    => Petsync_Helpers::query_param( 'age' ),
-	'sex'    => Petsync_Helpers::query_param( 'sex' ),
-	'size'   => Petsync_Helpers::query_param( 'size' ),
-	'status' => Petsync_Helpers::query_param( 'status' ),
+	'animal' => Petsync_Helpers::query_param( 'filter_animal' ),
+	'breed'  => Petsync_Helpers::query_param( 'filter_breed' ),
+	'age'    => Petsync_Helpers::query_param( 'filter_age' ),
+	'sex'    => Petsync_Helpers::query_param( 'filter_sex' ),
+	'size'   => Petsync_Helpers::query_param( 'filter_size' ),
+	'status' => Petsync_Helpers::query_param( 'filter_status' ),
 );
 
-// Compatibility/meta filter values (checkboxes use 'yes' when checked).
-$current_compat = array(
-	'good_with_dogs'  => Petsync_Helpers::query_param( 'good_with_dogs' ),
-	'good_with_cats'  => Petsync_Helpers::query_param( 'good_with_cats' ),
-	'good_with_kids'  => Petsync_Helpers::query_param( 'good_with_kids' ),
-	'shots_current'   => Petsync_Helpers::query_param( 'shots_current' ),
-	'spayed_neutered' => Petsync_Helpers::query_param( 'spayed_neutered' ),
-	'housebroken'     => Petsync_Helpers::query_param( 'housebroken' ),
-	'special_needs'   => Petsync_Helpers::query_param( 'special_needs' ),
-	'hypoallergenic'  => Petsync_Helpers::query_param( 'hypoallergenic' ),
-	'declawed'        => Petsync_Helpers::query_param( 'declawed' ),
-);
+$current_compat = array();
+foreach ( array( 'goodWithDogs', 'goodWithCats', 'goodWithKids', 'shotsCurrent', 'spayedNeutered', 'housebroken', 'specialNeeds', 'hypoallergenic', 'declawed' ) as $compat_key ) {
+	$current_compat[ $compat_key ] = ! empty( Petsync_Helpers::query_param( 'compat_' . $compat_key ) );
+}
+
+// The options and counts the grid shows for the same filters, so "Cat (7)"
+// here finds seven pets there. Plain term counts included adopted pets.
+$options = array();
+$ability = function_exists( 'wp_get_ability' ) ? wp_get_ability( 'petsync/filter-pets' ) : null;
+if ( $ability ) {
+	$input = array(
+		'status'   => 'available',
+		'per_page' => 1,
+	);
+	foreach ( $current as $filter_key => $value ) {
+		if ( '' !== $value ) {
+			$input[ $filter_key ] = $value;
+		}
+	}
+	foreach ( $current_compat as $compat_key => $on ) {
+		if ( $on ) {
+			$input[ $compat_key ] = true;
+		}
+	}
+
+	$result = $ability->execute( $input );
+	if ( is_array( $result ) ) {
+		$options = $result['counts'] ?? array();
+	}
+} else {
+	$options = Petsync_Helpers::get_filter_options();
+}
+
+// The counts leave out a choice nothing matches any more, and the select with
+// it. Keep the visitor's own choice listed, so they can see it and change it.
+foreach ( $current as $filter_key => $value ) {
+	if ( '' === $value || in_array( $value, array_column( $options[ $filter_key ] ?? array(), 'value' ), true ) ) {
+		continue;
+	}
+	$term = get_term_by( 'slug', $value, Petsync_Helpers::TAXONOMIES[ $filter_key ] );
+	if ( $term instanceof WP_Term ) {
+		$options[ $filter_key ][] = array(
+			'value' => $term->slug,
+			'label' => $term->name,
+			'count' => 0,
+		);
+	}
+}
 
 $filters = array(
 	'animal' => array(
@@ -93,7 +123,7 @@ $filters = array(
 
 // Compatibility/meta filters configuration.
 $compat_filters = array(
-	'good_with_dogs'  => array(
+	'goodWithDogs'   => array(
 		'label'  => __( 'Good with dogs', 'shelterkit-pets' ),
 		// Under the "Good with" heading, in the checkbox layout.
 		'option' => _x( 'dogs', 'filter option under the "Good with" heading', 'shelterkit-pets' ),
@@ -101,51 +131,51 @@ $compat_filters = array(
 		'show'   => $attributes['showGoodWithDogs'] ?? true,
 		'group'  => 'compatibility',
 	),
-	'good_with_cats'  => array(
+	'goodWithCats'   => array(
 		'label'  => __( 'Good with cats', 'shelterkit-pets' ),
 		'option' => _x( 'cats', 'filter option under the "Good with" heading', 'shelterkit-pets' ),
 		'icon'   => '🐈',
 		'show'   => $attributes['showGoodWithCats'] ?? true,
 		'group'  => 'compatibility',
 	),
-	'good_with_kids'  => array(
+	'goodWithKids'   => array(
 		'label'  => __( 'Good with kids', 'shelterkit-pets' ),
 		'option' => _x( 'kids', 'filter option under the "Good with" heading', 'shelterkit-pets' ),
 		'icon'   => '👶',
 		'show'   => $attributes['showGoodWithKids'] ?? true,
 		'group'  => 'compatibility',
 	),
-	'shots_current'   => array(
+	'shotsCurrent'   => array(
 		'label' => __( 'Shots current', 'shelterkit-pets' ),
 		'icon'  => '💉',
 		'show'  => $attributes['showShotsCurrent'] ?? true,
 		'group' => 'health',
 	),
-	'spayed_neutered' => array(
+	'spayedNeutered' => array(
 		'label' => __( 'Spayed/Neutered', 'shelterkit-pets' ),
 		'icon'  => '✓',
 		'show'  => $attributes['showSpayedNeutered'] ?? true,
 		'group' => 'health',
 	),
-	'housebroken'     => array(
+	'housebroken'    => array(
 		'label' => __( 'Housebroken', 'shelterkit-pets' ),
 		'icon'  => '🏠',
 		'show'  => $attributes['showHousebroken'] ?? true,
 		'group' => 'health',
 	),
-	'special_needs'   => array(
+	'specialNeeds'   => array(
 		'label' => __( 'Special needs', 'shelterkit-pets' ),
 		'icon'  => '❤️',
 		'show'  => $attributes['showSpecialNeeds'] ?? true,
 		'group' => 'health',
 	),
-	'hypoallergenic'  => array(
+	'hypoallergenic' => array(
 		'label' => __( 'Hypoallergenic', 'shelterkit-pets' ),
 		'icon'  => '✨',
 		'show'  => $attributes['showHypoallergenic'] ?? true,
 		'group' => 'health',
 	),
-	'declawed'        => array(
+	'declawed'       => array(
 		'label' => __( 'Declawed', 'shelterkit-pets' ),
 		'icon'  => '🐾',
 		'show'  => $attributes['showDeclawed'] ?? false,
@@ -173,7 +203,8 @@ $wrapper_attributes = get_block_wrapper_attributes(
 	array(
 		'class'               => 'pet-filters pet-filters--' . $layout,
 		'data-wp-interactive' => 'petsync/filters',
-		'data-wp-init'        => 'callbacks.init',
+		// Each block's own, so two on a page open and close separately.
+		'data-wp-context'     => (string) wp_json_encode( array( 'expanded' => ! $compatibility_collapsed ) ),
 	)
 );
 
@@ -197,7 +228,7 @@ $archive_url = get_post_type_archive_link( 'vcps_pet' );
 						</label>
 						<select
 							id="pet-filter-<?php echo esc_attr( $key ); ?>"
-							name="<?php echo esc_attr( $key ); ?>"
+							name="<?php echo esc_attr( 'filter_' . $key ); ?>"
 							class="pet-filters__select"
 							data-filter-label="<?php echo esc_attr( $filter['label'] ); ?>"
 							data-wp-on--change="actions.handleFilterChange"
@@ -226,7 +257,7 @@ $archive_url = get_post_type_archive_link( 'vcps_pet' );
 					aria-expanded="<?php echo $compatibility_collapsed ? 'false' : 'true'; ?>"
 					aria-controls="pet-filters-compat"
 					data-wp-on--click="actions.toggleCompatFilters"
-					data-wp-bind--aria-expanded="state.compatFiltersExpanded"
+					data-wp-bind--aria-expanded="context.expanded"
 				>
 					<span class="pet-filters__compat-toggle-text">
 						<?php esc_html_e( 'More Filters', 'shelterkit-pets' ); ?>
@@ -249,7 +280,7 @@ $archive_url = get_post_type_archive_link( 'vcps_pet' );
 				<div 
 					id="pet-filters-compat"
 					class="pet-filters__compat-content pet-filters__compat-content--<?php echo esc_attr( $compatibility_style ); ?>"
-					data-wp-bind--hidden="!state.compatFiltersExpanded"
+					data-wp-bind--hidden="!context.expanded"
 					<?php echo $compatibility_collapsed ? 'hidden' : ''; ?>
 				>
 					<?php if ( $compatibility_style === 'chips' ) : ?>
@@ -257,14 +288,14 @@ $archive_url = get_post_type_archive_link( 'vcps_pet' );
 						<div class="pet-filters__chips" role="group" aria-label="<?php esc_attr_e( 'Compatibility filters', 'shelterkit-pets' ); ?>">
 							<?php foreach ( $compat_filters as $key => $filter ) : ?>
 								<?php if ( $filter['show'] ) : ?>
-									<label class="pet-filters__chip <?php echo $current_compat[ $key ] === 'yes' ? 'pet-filters__chip--active' : ''; ?>">
+									<label class="pet-filters__chip <?php echo $current_compat[ $key ] ? 'pet-filters__chip--active' : ''; ?>">
 										<input
 											type="checkbox"
-											name="<?php echo esc_attr( $key ); ?>"
-											value="yes"
+											name="<?php echo esc_attr( 'compat_' . $key ); ?>"
+											value="1"
 											class="pet-filters__chip-input"
 											data-filter-label="<?php echo esc_attr( $filter['label'] ); ?>"
-											<?php checked( $current_compat[ $key ], 'yes' ); ?>
+											<?php checked( $current_compat[ $key ] ); ?>
 											data-wp-on--change="actions.handleCompatFilterChange"
 										>
 										<span class="pet-filters__chip-icon" aria-hidden="true"><?php echo esc_html( $filter['icon'] ); ?></span>
@@ -289,11 +320,11 @@ $archive_url = get_post_type_archive_link( 'vcps_pet' );
 										<label class="pet-filters__checkbox-label">
 											<input
 												type="checkbox"
-												name="<?php echo esc_attr( $key ); ?>"
-												value="yes"
+												name="<?php echo esc_attr( 'compat_' . $key ); ?>"
+												value="1"
 												class="pet-filters__checkbox"
 												data-filter-label="<?php echo esc_attr( $filter['label'] ); ?>"
-												<?php checked( $current_compat[ $key ], 'yes' ); ?>
+												<?php checked( $current_compat[ $key ] ); ?>
 												data-wp-on--change="actions.handleCompatFilterChange"
 											>
 											<span class="pet-filters__checkbox-icon" aria-hidden="true"><?php echo esc_html( $filter['icon'] ); ?></span>
@@ -310,11 +341,11 @@ $archive_url = get_post_type_archive_link( 'vcps_pet' );
 										<label class="pet-filters__checkbox-label">
 											<input
 												type="checkbox"
-												name="<?php echo esc_attr( $key ); ?>"
-												value="yes"
+												name="<?php echo esc_attr( 'compat_' . $key ); ?>"
+												value="1"
 												class="pet-filters__checkbox"
 												data-filter-label="<?php echo esc_attr( $filter['label'] ); ?>"
-												<?php checked( $current_compat[ $key ], 'yes' ); ?>
+												<?php checked( $current_compat[ $key ] ); ?>
 												data-wp-on--change="actions.handleCompatFilterChange"
 											>
 											<span class="pet-filters__checkbox-icon" aria-hidden="true"><?php echo esc_html( $filter['icon'] ); ?></span>
