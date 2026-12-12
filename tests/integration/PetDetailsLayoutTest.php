@@ -61,8 +61,7 @@ final class PetDetailsLayoutTest extends PetTestCase {
 	}
 
 	public function test_the_plugins_template_saves_no_layout_for_pet_details(): void {
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a template inside this plugin.
-		$template = (string) file_get_contents( PETSYNC_DIR . 'templates/single-vcps_pet.html' );
+		$template = \Petsync_Templates::markup( 'templates', 'single-vcps_pet' );
 
 		$this->assertStringContainsString( '<!-- wp:petsync/pet-details -->', $template );
 	}

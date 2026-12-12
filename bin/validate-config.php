@@ -619,7 +619,7 @@ $ia_files = array_merge(
 	glob( $root . '/blocks/*/render.php' ),
 	glob( $root . '/blocks/*/partials/*.php' ),
 	glob( $root . '/blocks/*/template-default.php' ),
-	glob( $root . '/parts/*.html' )
+	glob( $root . '/parts/*.php' )
 );
 // A partial declares no namespace of its own; it inherits the one in scope at
 // its include site.
@@ -1238,8 +1238,8 @@ foreach ( array_merge( glob( $root . '/assets/js/*.js' ), glob( $root . '/blocks
 $markup_files = array_merge(
 	glob( $root . '/blocks/*/render.php' ) ?: [],
 	glob( $root . '/blocks/*/partials/*.php' ) ?: [],
-	glob( $root . '/parts/*.html' ) ?: [],
-	glob( $root . '/templates/*.html' ) ?: [],
+	glob( $root . '/parts/*.php' ) ?: [],
+	glob( $root . '/templates/*.php' ) ?: [],
 	glob( $root . '/patterns/*.php' ) ?: []
 );
 foreach ( $markup_files as $markup_file ) {
@@ -1524,6 +1524,30 @@ foreach ( $abilities_json as $name => $cfg ) {
 	foreach ( [ 'label', 'description' ] as $key ) {
 		if ( isset( $cfg[ $key ] ) ) {
 			$add( 'error', 'labels', "abilities.json gives '$name' a $key. Put it in Labels::ability() as a translation call instead." );
+		}
+	}
+}
+
+// ── Check 23: the shipped templates print no text of their own ──────────────
+// The templates and template parts were .html files, read as they were, so a
+// translated site showed their headings, the fee note and the kennel card's
+// "Adopt me!" in English, and translators never saw them (#180). They are PHP
+// now, and print visible text only through a translation call. A heading
+// written straight into the markup, or an .html file put back beside them,
+// would bring the problem back. Block comments are skipped: an attribute is
+// not text a visitor reads.
+$blank = static fn( array $m ): string => (string) preg_replace( '/[^\n]/', ' ', $m[0] );
+foreach ( [ 'templates', 'parts' ] as $dir ) {
+	foreach ( glob( $root . "/$dir/*.html" ) ?: [] as $file ) {
+		$add( 'error', 'template-text', "$dir/" . basename( $file ) . ' is read as it is, so its text cannot be translated, and nothing loads it: templates are PHP files. Write it as a .php file that prints its text with esc_html_e().' );
+	}
+	foreach ( glob( $root . "/$dir/*.php" ) ?: [] as $file ) {
+		$visible = (string) preg_replace_callback( '/<\?php.*?(?:\?>|$)/s', $blank, (string) file_get_contents( $file ) );
+		$visible = (string) preg_replace_callback( '/<!--.*?-->/s', $blank, $visible );
+		$visible = (string) preg_replace_callback( '/<[^>]*>/s', $blank, $visible );
+		if ( preg_match( '/\S[^<\n]*/', $visible, $tm, PREG_OFFSET_CAPTURE ) ) {
+			$line = substr_count( substr( $visible, 0, $tm[0][1] ), "\n" ) + 1;
+			$add( 'error', 'template-text', "$dir/" . basename( $file ) . ":$line prints \"" . trim( $tm[0][0] ) . '" as it is, so it stays in English on a translated site. Print it with esc_html_e() instead.' );
 		}
 	}
 }

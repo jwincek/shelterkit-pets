@@ -175,10 +175,37 @@ class Petsync_Templates {
 		);
 	}
 
+	/**
+	 * A shipped template's or template part's block markup, its text in the
+	 * site's language.
+	 *
+	 * Each is a PHP file that prints its markup with the text passed through
+	 * esc_html_e(), the way WordPress's own themes write patterns. They were
+	 * .html files read as they were, so their text stayed in English on a
+	 * translated site and never reached translators (#180).
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param string $dir  'templates' or 'parts'.
+	 * @param string $slug The file's name, without .php.
+	 * @return string The markup, or '' if there is no such file.
+	 */
+	public static function markup( string $dir, string $slug ): string {
+		$file = PETSYNC_DIR . $dir . '/' . $slug . '.php';
+		if ( ! in_array( $dir, array( 'templates', 'parts' ), true ) || ! is_file( $file ) ) {
+			return '';
+		}
+
+		ob_start();
+		( static function () use ( $file ): void {
+			include $file;
+		} )();
+
+		return (string) ob_get_clean();
+	}
+
 	private function build_template_object( string $slug, array $data, string $type = 'wp_template' ): WP_Block_Template {
-		$dir     = 'wp_template_part' === $type ? 'parts' : 'templates';
-		$file    = PETSYNC_DIR . $dir . '/' . $slug . '.html';
-		$content = file_exists( $file ) ? file_get_contents( $file ) : '';
+		$content = self::markup( 'wp_template_part' === $type ? 'parts' : 'templates', $slug );
 
 		$template                 = new WP_Block_Template();
 		$template->id             = self::THEME_NAMESPACE . '//' . $slug;

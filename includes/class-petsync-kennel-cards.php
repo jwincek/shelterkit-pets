@@ -114,12 +114,24 @@ class Petsync_Kennel_Cards {
 	// ── Whether the design is edited, and behind the shipped one (#189) ──────
 
 	/**
-	 * A fingerprint of the shipped card design, parts/kennel-card.html.
+	 * A fingerprint of the shipped card design, parts/kennel-card.php.
+	 *
+	 * Taken from the card's English markup, with translation switched off for
+	 * this plugin's text. The design an edit started from is the same in every
+	 * language, so changing the site's language must not make an edited
+	 * design look behind.
 	 *
 	 * @since 3.2.0
 	 */
 	public static function shipped_design_hash(): string {
-		$markup = (string) file_get_contents( PETSYNC_DIR . 'parts/' . self::PART_SLUG . '.html' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a file of the plugin's own.
+		$english = static fn( $translation, $text ) => $text;
+		add_filter( 'gettext_shelterkit-pets', $english, PHP_INT_MAX, 2 );
+		add_filter( 'gettext_with_context_shelterkit-pets', $english, PHP_INT_MAX, 2 );
+
+		$markup = Petsync_Templates::markup( 'parts', self::PART_SLUG );
+
+		remove_filter( 'gettext_shelterkit-pets', $english, PHP_INT_MAX );
+		remove_filter( 'gettext_with_context_shelterkit-pets', $english, PHP_INT_MAX );
 
 		return md5( str_replace( "\r\n", "\n", $markup ) );
 	}

@@ -1,3 +1,23 @@
+<?php
+/**
+ * Template part: the Kennel Card.
+ *
+ * The printed card for a kennel or cage. Kennel Cards fingerprints its
+ * English output to tell whether an edited design is behind the shipped one
+ * (Petsync_Kennel_Cards::shipped_design_hash()).
+ *
+ * Block markup, printed by Petsync_Templates::markup(). Text a visitor sees
+ * goes through a translation call; validator check 23 fails on any that
+ * doesn't (#180).
+ *
+ * @package ShelterKit_Pets
+ * @since   3.2.0
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
 <!-- wp:group {"className":"kennel-card","layout":{"type":"constrained"}} -->
 <div class="wp-block-group kennel-card">
 
@@ -12,7 +32,7 @@
 			<!-- /wp:heading -->
 
 			<!-- wp:paragraph {"className":"kennel-card__banner"} -->
-			<p class="kennel-card__banner">Adopt me!</p>
+			<p class="kennel-card__banner"><?php /* translators: The banner across the top of a printed kennel card. */ esc_html_e( 'Adopt me!', 'shelterkit-pets' ); ?></p>
 			<!-- /wp:paragraph -->
 
 			<!-- wp:paragraph {"className":"kennel-card__bonded","metadata":{"bindings":{"content":{"source":"petsync/pet-data","args":{"key":"bonded_pair_summary"}}}}} -->
@@ -61,7 +81,7 @@
 			<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:40%">
 
 				<!-- wp:paragraph {"className":"kennel-card__more"} -->
-				<p class="kennel-card__more">See more photos and apply online:</p>
+				<p class="kennel-card__more"><?php /* translators: On a printed kennel card, before the pet's web address. */ esc_html_e( 'See more photos and apply online:', 'shelterkit-pets' ); ?></p>
 				<!-- /wp:paragraph -->
 
 				<!-- wp:paragraph {"className":"kennel-card__url","metadata":{"bindings":{"content":{"source":"petsync/pet-data","args":{"key":"url"}}}}} -->

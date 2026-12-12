@@ -108,6 +108,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   keep only the structure, and the config validator fails when a declared
   name has no translated words or the config holds words of its own. The
   English is unchanged. (#193)
+- **Text in the plugin's templates could not be translated.** The templates
+  and template parts were `.html` files, read as they were, so a site in
+  another language showed the pets page's "Adoptable Pets" heading and
+  introduction, a pet page's "About" and "Health" headings and fee note, and
+  the kennel card's "Adopt me!" and "See more photos and apply online:" in
+  English, and translators never saw them. They are now PHP files that print
+  the same markup with their text translated. The pet page's slider no
+  longer types "Similar Pets" in English: in Similar Pets mode the Pet
+  Slider's default title is "Similar Pets", translated, and the Title
+  setting shows it as its placeholder. The English markup is unchanged, so
+  Kennel Cards' check for an edited design that is behind the shipped one
+  gives the same answers as before, in any language. A template someone has
+  edited in the Site Editor keeps the text it was saved with. Validator
+  check 23 fails on text written straight into a template, or on an `.html`
+  template. (#180)
 - **Text the front-end scripts write could not be translated.** The
   favorites window's badges ("New", "Special Needs", "Bonded Pair"), the
   messages after Favorite and Compare, the Favorite and Compare buttons'
