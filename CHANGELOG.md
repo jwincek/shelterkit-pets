@@ -98,6 +98,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   provider". (#186)
 
 ### Fixed
+- **The Pets menu, the category screens and the pet editor's fields can be
+  translated.** Their names came from the plugin's JSON config, which the
+  translation tools never read, so a site in another language showed "All
+  Pets", "Add New Status", "Microchip ID", the editor's panel headings and
+  the abilities' names in English. They are now translation calls in
+  `Petsync\Core\Labels`, each label a whole phrase ("Add New Pet", not
+  "Add New" and "Pet") so a translator can order the words. The config files
+  keep only the structure, and the config validator fails when a declared
+  name has no translated words or the config holds words of its own. The
+  English is unchanged. (#193)
 - **Favorites and comparisons kept counting pets that were gone, and never
   said a saved pet was adopted.** A pet trashed, deleted or set to draft
   stayed in a visitor's lists: the heart badge, the grid's "saved" count and

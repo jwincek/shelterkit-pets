@@ -81,15 +81,13 @@ class Petsync_Pet_Fields {
 		$editable = $entity['editable_fields'] ?? array();
 		$groups   = $entity['editable_field_groups'] ?? array();
 
-		// Group and field labels come from entities.json (dynamic), so they
-		// can't be wrapped in __() — the string extractor only sees literals,
-		// and a non-literal __() call yields no POT entry anyway. Same trade
-		// the abilities provider makes for ability labels.
+		// entities.json lists the groups and fields; their translated names
+		// come from Labels (#193).
 		$group_list = array();
-		foreach ( $groups as $slug => $label ) {
+		foreach ( $groups as $slug ) {
 			$group_list[] = array(
-				'slug'  => $slug,
-				'label' => $label,
+				'slug'  => (string) $slug,
+				'label' => \Petsync\Core\Labels::group( (string) $slug ),
 			);
 		}
 
@@ -99,7 +97,7 @@ class Petsync_Pet_Fields {
 				'name'    => $name,
 				'group'   => $config['group'] ?? 'basics',
 				'control' => $config['control'] ?? 'text',
-				'label'   => $config['label'] ?? $name,
+				'label'   => \Petsync\Core\Labels::field( (string) $name ),
 				'metaKey' => $prefix . $name,
 			);
 		}

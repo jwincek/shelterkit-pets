@@ -1,11 +1,6 @@
 {
   "post_types": {
     "vcps_pet": {
-      "labels": {
-        "singular": "Pet",
-        "plural": "Pets",
-        "menu_name": "Pets"
-      },
       "public": true,
       "has_archive": true,
       "show_in_rest": true,

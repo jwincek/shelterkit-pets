@@ -182,134 +182,104 @@
           "default": ""
         }
       },
-      "_comment_editable_fields": "Which api_fields a human can fill in when a pet has no provider, and how. api_fields above describes where a value comes FROM a provider; this describes how a value is ENTERED by hand. Each entry here is registered as post meta (_pet_<name>) and takes precedence over the API snapshot at hydration time, so a manual pet needs no provider and a synced pet is unaffected. Fields absent from this list are provider-internal (bonded_group_id, bonded_pet_ids, youtube_urls) and have no manual equivalent.",
-      "editable_field_groups": {
-        "basics": "Basics",
-        "health": "Health",
-        "compatibility": "Good with",
-        "adoption": "Adoption",
-        "media": "Media"
-      },
+      "_comment_editable_fields": "Which api_fields a human can fill in when a pet has no provider, and how. editable_field_groups lists the editor panels in order. Field and panel names are translated in Petsync\\Core\\Labels, not written here (#193). api_fields above describes where a value comes FROM a provider; this describes how a value is ENTERED by hand. Each entry here is registered as post meta (_pet_<name>) and takes precedence over the API snapshot at hydration time, so a manual pet needs no provider and a synced pet is unaffected. Fields absent from this list are provider-internal (bonded_group_id, bonded_pet_ids, youtube_urls) and have no manual equivalent.",
+      "editable_field_groups": [ "basics", "health", "compatibility", "adoption", "media" ],
       "editable_fields": {
         "weight": {
           "group": "basics",
-          "control": "text",
-          "label": "Weight"
+          "control": "text"
         },
         "numerical_age": {
           "group": "basics",
-          "control": "text",
-          "label": "Age (numeric)"
+          "control": "text"
         },
         "coat_pattern": {
           "group": "basics",
-          "control": "text",
-          "label": "Coat pattern"
+          "control": "text"
         },
         "secondary_color": {
           "group": "basics",
-          "control": "text",
-          "label": "Secondary colour"
+          "control": "text"
         },
         "tertiary_color": {
           "group": "basics",
-          "control": "text",
-          "label": "Tertiary colour"
+          "control": "text"
         },
         "microchip_id": {
           "group": "basics",
-          "control": "text",
-          "label": "Microchip ID"
+          "control": "text"
         },
         "bonded_names": {
           "group": "basics",
-          "control": "text",
-          "label": "Bonded with (names, comma-separated)"
+          "control": "text"
         },
         "shots_current": {
           "group": "health",
-          "control": "tristate",
-          "label": "Shots up to date"
+          "control": "tristate"
         },
         "spayed_neutered": {
           "group": "health",
-          "control": "tristate",
-          "label": "Spayed / neutered"
+          "control": "tristate"
         },
         "housebroken": {
           "group": "health",
-          "control": "tristate",
-          "label": "House-trained"
+          "control": "tristate"
         },
         "declawed": {
           "group": "health",
-          "control": "tristate",
-          "label": "Declawed"
+          "control": "tristate"
         },
         "hypoallergenic": {
           "group": "health",
-          "control": "tristate",
-          "label": "Hypoallergenic"
+          "control": "tristate"
         },
         "has_special_needs": {
           "group": "health",
-          "control": "tristate",
-          "label": "Has special needs"
+          "control": "tristate"
         },
         "special_needs_detail": {
           "group": "health",
-          "control": "textarea",
-          "label": "Special needs detail"
+          "control": "textarea"
         },
         "ok_with_dogs": {
           "group": "compatibility",
-          "control": "tristate",
-          "label": "Dogs"
+          "control": "tristate"
         },
         "ok_with_cats": {
           "group": "compatibility",
-          "control": "tristate",
-          "label": "Cats"
+          "control": "tristate"
         },
         "ok_with_kids": {
           "group": "compatibility",
-          "control": "tristate",
-          "label": "Kids"
+          "control": "tristate"
         },
         "adoption_fee": {
           "group": "adoption",
-          "control": "text",
-          "label": "Adoption fee"
+          "control": "text"
         },
         "adoption_form_url": {
           "group": "adoption",
-          "control": "url",
-          "label": "Adoption form URL"
+          "control": "url"
         },
         "youtube_url": {
           "group": "media",
-          "control": "url",
-          "label": "YouTube URL"
+          "control": "url"
         },
         "gallery_ids": {
           "group": "media",
-          "control": "media",
-          "label": "Gallery images"
+          "control": "media"
         },
         "yard_required": {
           "group": "adoption",
-          "control": "tristate",
-          "label": "Yard required"
+          "control": "tristate"
         },
         "fence_required": {
           "group": "adoption",
-          "control": "tristate",
-          "label": "Fenced yard required"
+          "control": "tristate"
         },
         "apartment_ok": {
           "group": "adoption",
-          "control": "tristate",
-          "label": "Apartment suitable"
+          "control": "tristate"
         }
       },
       "_comment_taxonomy_source_map": "Single-value taxonomy mappings: provider API key -> taxonomy. Sibling of attribute_map below (which maps boolean API keys -> vcps_pet_attribute term slugs). Both are consumed by the sync when writing terms, and both feed the change-detection hash via get_consumed_api_keys().",

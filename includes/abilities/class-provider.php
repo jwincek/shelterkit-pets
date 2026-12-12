@@ -113,12 +113,12 @@ class Provider {
 
 		$permission_callback = self::resolve_permission( $config['permission'] ?? 'public' );
 
-		// Ability label/description come from abilities.json (dynamic), so they
-		// can't be wrapped in __() — the string extractor only sees literals,
-		// and a non-literal __() call yields no POT entry anyway.
-		$args = [
-			'label'               => $config['label'] ?? $name,
-			'description'         => $config['description'] ?? '',
+		// The label and description are translated in Labels (#193);
+		// abilities.json holds no words of its own.
+		$words = \Petsync\Core\Labels::ability( $name );
+		$args  = [
+			'label'               => $words['label'],
+			'description'         => $words['description'],
 			'category'            => $config['category'] ?? 'pets',
 			// Every ability's output leaves through here, so staff-only fields
 			// are removed once, for every ability including any added later,

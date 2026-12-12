@@ -61,6 +61,9 @@
  *  21. block-text    — a text setting with a translated default declares no
  *                     default in block.json, and reads through
  *                     petsync_block_text().
+ *  22. labels        — every post type, taxonomy, editor field, editor panel
+ *                     and ability the config declares has translated words
+ *                     in Petsync\Core\Labels, and the config holds none.
  *
  * Usage:
  *   php bin/validate-config.php [--format=human|json]
@@ -459,7 +462,7 @@ foreach ( $editable_fields as $field => $cfg ) {
 	}
 
 	$group = $cfg['group'] ?? null;
-	if ( null === $group || ! array_key_exists( $group, $editable_groups ) ) {
+	if ( null === $group || ! in_array( $group, $editable_groups, true ) ) {
 		$add( 'error', 'editable-fields', "editable_fields '$field' is in group '" . ( $group ?? '(none)' ) . "', which is not declared in editable_field_groups — its panel would never render." );
 	}
 
@@ -481,7 +484,7 @@ foreach ( $editable_fields as $field => $cfg ) {
 }
 
 // A group with no fields renders an empty panel.
-foreach ( array_keys( $editable_groups ) as $group_slug ) {
+foreach ( $editable_groups as $group_slug ) {
 	$used = array_filter( $editable_fields, static fn( $c ) => ( $c['group'] ?? null ) === $group_slug );
 	if ( ! $used ) {
 		$add( 'warning', 'editable-fields', "editable_field_groups '$group_slug' has no fields — it would render an empty panel." );
@@ -1462,6 +1465,65 @@ foreach ( glob( $root . '/blocks/*/block.json' ) as $block_json ) {
 					$add( 'error', 'block-text', "$file reads '$attribute' through petsync_block_text(), but block.json gives it a default, which WordPress uses instead of the translated one. Remove the default." );
 				}
 			}
+		}
+	}
+}
+
+// ── Check 22: everything the config names has translated words in PHP ───────
+// `wp i18n make-pot` extracts only literal strings, so words written in the
+// JSON never reached translators: the Pets menu, the category screens and the
+// pet editor's field labels were English on every translated site (#193).
+// The config holds structure. Petsync\Core\Labels holds the words, one match
+// arm per declared name, which is what this reads.
+$labels_php = $read( 'includes/core/class-labels.php' );
+$label_arms = static function ( string $method ) use ( $labels_php ): array {
+	if ( ! preg_match( '/function ' . $method . '\(.*?\n\t}\n/s', $labels_php, $body ) ) {
+		return [];
+	}
+	preg_match_all( "/^\t\t\t'([^']+)'\s*=>/m", $body[0], $m );
+	return $m[1];
+};
+$post_types_json = (array) ( $load_json( 'config/post-types.json' )['post_types'] ?? [] );
+$taxonomies_json = (array) ( $load_json( 'config/taxonomies.json' )['taxonomies'] ?? [] );
+$abilities_json  = (array) ( $load_json( 'config/abilities.json' )['abilities'] ?? [] );
+
+$named = [
+	'post_type' => array_keys( $post_types_json ),
+	'taxonomy'  => array_keys( $taxonomies_json ),
+	'field'     => array_keys( $editable_fields ),
+	'group'     => array_values( array_filter( $editable_groups, 'is_string' ) ),
+	'ability'   => array_keys( $abilities_json ),
+];
+foreach ( $named as $method => $names ) {
+	$arms = $label_arms( $method );
+	foreach ( array_diff( $names, $arms ) as $name ) {
+		$add( 'error', 'labels', "The config declares '$name', but Labels::$method() has no words for it, so it would show untranslated: its raw name, or WordPress's own Post or Tag labels." );
+	}
+	foreach ( array_diff( $arms, $names ) as $name ) {
+		$add( 'warning', 'labels', "Labels::$method() has words for '$name', which the config no longer declares." );
+	}
+}
+
+// The config carries no words of its own, so none can creep back in English.
+foreach ( [ 'post-types.json' => $post_types_json, 'taxonomies.json' => $taxonomies_json ] as $file => $items ) {
+	foreach ( $items as $name => $cfg ) {
+		if ( isset( $cfg['labels'] ) ) {
+			$add( 'error', 'labels', "config/$file gives '$name' labels. Put them in Labels::" . ( 'post-types.json' === $file ? 'post_type' : 'taxonomy' ) . '() as translation calls instead.' );
+		}
+	}
+}
+foreach ( $editable_fields as $field => $cfg ) {
+	if ( isset( $cfg['label'] ) ) {
+		$add( 'error', 'labels', "entities.json gives editable field '$field' a label. Put it in Labels::field() as a translation call instead." );
+	}
+}
+if ( ! array_is_list( $editable_groups ) || array_filter( $editable_groups, static fn( $g ) => ! is_string( $g ) ) ) {
+	$add( 'error', 'labels', 'entities.json editable_field_groups must be a list of group slugs, in panel order. Their headings go in Labels::group().' );
+}
+foreach ( $abilities_json as $name => $cfg ) {
+	foreach ( [ 'label', 'description' ] as $key ) {
+		if ( isset( $cfg[ $key ] ) ) {
+			$add( 'error', 'labels', "abilities.json gives '$name' a $key. Put it in Labels::ability() as a translation call instead." );
 		}
 	}
 }
