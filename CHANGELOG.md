@@ -26,6 +26,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   created. "Meet our pets" is the Pet Slider, with its own link to every
   pet, for a home page or anywhere else. Neither names a theme's colors or
   font sizes, so neither breaks when the theme changes. (#187)
+- **The checklist does its steps, and outlasts the first pet.** "Show them on
+  your site" has a **Create an Adoptable Pets page** button: it makes a draft
+  page from the pattern and opens it in the editor, and once there is a draft
+  it offers that draft instead of a second page. Once a pet is published,
+  "Print kennel cards" has **Print a test card**, which opens Kennel Cards
+  with the newest pet ticked. The checklist used to go with the first pet,
+  just as an admin trying the plugin with one pet still had the shelter's
+  details and the pets page to do. Now the steps stay above the Pets list in
+  a "Next steps" box until both are done or the user dismisses it. It is
+  shown only to users who can do one of them, so Pet Staff do not get it.
+  The dismissal is kept per user and deleted on uninstall. (#188)
 
 ### Changed
 - **The Sync Log shows its trigger, outcome and counts in words.** It printed

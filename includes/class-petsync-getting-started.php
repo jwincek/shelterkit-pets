@@ -10,9 +10,15 @@
  * screen and ticked once it is done. Every plugin screen also gets them as a
  * Help tab, with the support forum alongside.
  *
- * Nothing here writes anything. A step is ticked from what the site already
- * holds, and the list goes away by itself once there is a pet, so there is no
- * dismiss button to remember. It never shows outside the plugin's screens.
+ * Once there is a pet, the steps still to do move to a "Next steps" box above
+ * the list, so an admin who tries the plugin with one pet does not lose them
+ * at that moment. It goes away by itself once the shelter's details are in
+ * and visitors can find the pets, or when the user dismisses it (#188).
+ *
+ * A step is ticked from what the site already holds. Only two things here
+ * write anything, and only when asked: "Create an Adoptable Pets page" makes a
+ * draft page from the pattern (#187), and dismissing the box is saved for
+ * that user. Nothing shows outside the plugin's screens.
  *
  * A step whose screen the current user cannot open is named, not linked.
  *
@@ -44,10 +50,54 @@ class Petsync_Getting_Started {
 
 	private const LISTING_BLOCK = 'petsync/pet-listing-grid';
 
+	/**
+	 * The admin-post action that makes a draft pets page.
+	 */
+	public const CREATE_PAGE_ACTION = 'petsync_create_pets_page';
+
+	/**
+	 * The admin-post action that dismisses the next-steps box.
+	 */
+	public const DISMISS_ACTION = 'petsync_dismiss_next_steps';
+
+	/**
+	 * User meta: set once the user has dismissed the next-steps box.
+	 * uninstall.php deletes it.
+	 */
+	public const DISMISSED_META = 'petsync_next_steps_dismissed';
+
+	/**
+	 * The pattern the pets page is made from (#187).
+	 */
+	private const PETS_PAGE_PATTERN = 'adoptable-pets-page';
+
+	/**
+	 * The forms the printed buttons submit, printed once in the admin footer.
+	 *
+	 * The checklist sits inside the list table's own form, and a form cannot
+	 * hold another, so each button names its form with the form attribute.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $forms = array();
+
+	/**
+	 * The next-steps box's steps for this request, once worked out: an empty
+	 * list when the box is not shown.
+	 *
+	 * @var list<array<string, mixed>>|null
+	 */
+	private ?array $next_steps = null;
+
 	public function __construct() {
 		add_action( 'current_screen', array( $this, 'add_help' ) );
 		add_action( 'manage_posts_extra_tablenav', array( $this, 'print_checklist' ) );
+		add_action( 'admin_notices', array( $this, 'print_next_steps' ) );
+		add_action( 'admin_footer', array( $this, 'print_forms' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
+		add_filter( 'admin_body_class', array( $this, 'body_class' ) );
+		add_action( 'admin_post_' . self::CREATE_PAGE_ACTION, array( $this, 'create_pets_page' ) );
+		add_action( 'admin_post_' . self::DISMISS_ACTION, array( $this, 'dismiss_next_steps' ) );
 	}
 
 	/**
@@ -83,9 +133,13 @@ class Petsync_Getting_Started {
 	 * checking them, since it is on every plugin screen and checking whether
 	 * the pets are shown on the site searches published content.
 	 *
+	 * `action` is a button that does the step, or '' for none, and is offered
+	 * only when checking. `can` says whether the user can open any screen the
+	 * step needs.
+	 *
 	 * @param bool $check Whether to check which steps are done.
-	 * @return list<array{title: string, html: string, done: bool|null}> `html`
-	 *         is escaped, ready to print.
+	 * @return list<array{id: string, title: string, html: string, done: bool|null, action: string, can: bool}>
+	 *         `html` and `action` are escaped, ready to print.
 	 */
 	public static function steps( bool $check = true ): array {
 		return array(
@@ -106,9 +160,12 @@ class Petsync_Getting_Started {
 		);
 
 		return array(
-			'title' => __( 'Enter your shelter\'s details', 'shelterkit-pets' ),
-			'html'  => $html . self::ask_an_administrator( '' === $url ),
-			'done'  => $check ? class_exists( 'ShelterKit_Profile' ) && ShelterKit_Profile::has_contact_details() : null,
+			'id'     => 'shelter-details',
+			'title'  => __( 'Enter your shelter\'s details', 'shelterkit-pets' ),
+			'html'   => $html . self::ask_an_administrator( '' === $url ),
+			'done'   => $check ? class_exists( 'ShelterKit_Profile' ) && ShelterKit_Profile::has_contact_details() : null,
+			'action' => '',
+			'can'    => '' !== $url,
 		);
 	}
 
@@ -128,9 +185,12 @@ class Petsync_Getting_Started {
 		);
 
 		return array(
-			'title' => __( 'Add your animals', 'shelterkit-pets' ),
-			'html'  => $html . self::ask_an_administrator( '' === $add_new . $import . $sync ),
-			'done'  => $check ? self::site_has_pets() : null,
+			'id'     => 'add-pets',
+			'title'  => __( 'Add your animals', 'shelterkit-pets' ),
+			'html'   => $html . self::ask_an_administrator( '' === $add_new . $import . $sync ),
+			'done'   => $check ? self::site_has_pets() : null,
+			'action' => '',
+			'can'    => '' !== $add_new . $import . $sync,
 		);
 	}
 
@@ -164,16 +224,75 @@ class Petsync_Getting_Started {
 			);
 		}
 
+		$done = $check ? self::pets_are_shown() : null;
+
 		return array(
-			'title' => __( 'Show them on your site', 'shelterkit-pets' ),
-			'html'  => $html . self::ask_an_administrator( '' === $navigation . $page ),
-			'done'  => $check ? self::pets_are_shown() : null,
+			'id'     => 'show-pets',
+			'title'  => __( 'Show them on your site', 'shelterkit-pets' ),
+			'html'   => $html . self::ask_an_administrator( '' === $navigation . $page ),
+			'done'   => $done,
+			'action' => false === $done && '' !== $page ? self::pets_page_action() : '',
+			'can'    => '' !== $navigation . $page,
 		);
 	}
 
 	/**
-	 * Never ticked. Printing happens in the browser, so the site cannot know
-	 * it happened, and cards need pets, so the list is gone before it matters.
+	 * The button that makes the pets page, or a link to the draft one already
+	 * made, so a second click does not make a second page.
+	 *
+	 * @return string Escaped HTML.
+	 */
+	private static function pets_page_action(): string {
+		$draft = self::draft_pets_page();
+		if ( $draft ) {
+			return sprintf(
+				'<a class="button" href="%s">%s</a>',
+				esc_url( (string) get_edit_post_link( $draft, 'raw' ) ),
+				esc_html__( 'Continue your draft pets page', 'shelterkit-pets' )
+			);
+		}
+
+		return sprintf(
+			'<button type="submit" class="button button-primary" form="%s">%s</button> <span class="description">%s</span>',
+			esc_attr( self::CREATE_PAGE_ACTION ),
+			esc_html__( 'Create an Adoptable Pets page', 'shelterkit-pets' ),
+			esc_html__( 'A draft page with your pets, their filters, favorites and comparison, ready to publish.', 'shelterkit-pets' )
+		);
+	}
+
+	/**
+	 * A draft page holding the Pet Listing Grid that the user can edit, or 0.
+	 */
+	public static function draft_pets_page(): int {
+		$drafts = get_posts(
+			array(
+				'post_type'              => 'page',
+				'post_status'            => 'draft',
+				's'                      => '<!-- wp:' . self::LISTING_BLOCK,
+				'sentence'               => true,
+				'search_columns'         => array( 'post_content' ),
+				'fields'                 => 'ids',
+				'posts_per_page'         => 5,
+				'orderby'                => 'date',
+				'order'                  => 'DESC',
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+			)
+		);
+
+		foreach ( $drafts as $id ) {
+			if ( current_user_can( 'edit_post', $id ) ) {
+				return (int) $id;
+			}
+		}
+
+		return 0;
+	}
+
+	/**
+	 * Never ticked: printing happens in the browser, so the site cannot know
+	 * it happened. Once a pet is published, the step offers a test card: Kennel
+	 * Cards with the newest pet ticked, as the pet list's own link opens it.
 	 */
 	private static function kennel_cards_step( bool $check ): array {
 		$url = self::page_url( Petsync_Kennel_Cards::PAGE_SLUG );
@@ -184,10 +303,35 @@ class Petsync_Getting_Started {
 			self::link( __( 'Pets → Kennel Cards', 'shelterkit-pets' ), $url )
 		);
 
+		$action = '';
+		if ( $check && '' !== $url ) {
+			$newest = get_posts(
+				array(
+					'post_type'              => 'vcps_pet',
+					'post_status'            => 'publish',
+					'posts_per_page'         => 1,
+					'orderby'                => 'date',
+					'order'                  => 'DESC',
+					'update_post_meta_cache' => false,
+				)
+			);
+			$print  = $newest ? Petsync_Kennel_Cards::url_for( $newest[0] ) : null;
+			if ( null !== $print ) {
+				$action = sprintf(
+					'<a class="button" href="%s">%s</a>',
+					esc_url( $print ),
+					esc_html__( 'Print a test card', 'shelterkit-pets' )
+				);
+			}
+		}
+
 		return array(
-			'title' => __( 'Print kennel cards', 'shelterkit-pets' ),
-			'html'  => $html . self::ask_an_administrator( '' === $url ),
-			'done'  => $check ? false : null,
+			'id'     => 'kennel-cards',
+			'title'  => __( 'Print kennel cards', 'shelterkit-pets' ),
+			'html'   => $html . self::ask_an_administrator( '' === $url ),
+			'done'   => $check ? false : null,
+			'action' => $action,
+			'can'    => '' !== $url,
 		);
 	}
 
@@ -195,9 +339,11 @@ class Petsync_Getting_Started {
 	 * Whether visitors can find the pets: the Pet Listing Grid block on
 	 * something published, or a link to the pets page in the navigation.
 	 *
-	 * Read-only, and only run while the site has no pets. Templates of every
-	 * installed theme are searched, not only the active one's; a link left in
-	 * a theme switched away from is rare enough not to be worth a join.
+	 * Read-only. Run on the Pets list only: while the site has no pets, and
+	 * then until this and the shelter's details are done or the user dismisses
+	 * the next steps. Templates of every installed theme are searched, not
+	 * only the active one's; a link left in a theme switched away from is rare
+	 * enough not to be worth a join.
 	 */
 	public static function pets_are_shown(): bool {
 		$viewable = array_values(
@@ -324,6 +470,57 @@ class Petsync_Getting_Started {
 		);
 	}
 
+	/**
+	 * What a step's action may contain.
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	private static function allowed_action_html(): array {
+		return array(
+			'a'      => array(
+				'href'  => true,
+				'class' => true,
+			),
+			'button' => array(
+				'type'  => true,
+				'class' => true,
+				'form'  => true,
+			),
+			'span'   => array( 'class' => true ),
+		);
+	}
+
+	/**
+	 * The steps as a list, each with its tick and its action.
+	 *
+	 * @param list<array<string, mixed>> $steps From steps().
+	 */
+	private function print_steps( array $steps ): void {
+		?>
+		<ol class="petsync-getting-started__steps">
+			<?php foreach ( $steps as $step ) : ?>
+				<li class="petsync-getting-started__step<?php echo $step['done'] ? ' is-done' : ''; ?>">
+					<h3 class="petsync-getting-started__title">
+						<?php echo esc_html( $step['title'] ); ?>
+						<?php if ( $step['done'] ) : ?>
+							<span class="petsync-getting-started__done"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span><?php esc_html_e( 'Done', 'shelterkit-pets' ); ?></span>
+						<?php endif; ?>
+					</h3>
+					<p><?php echo wp_kses( $step['html'], self::allowed_html() ); ?></p>
+					<?php if ( '' !== $step['action'] ) : ?>
+						<p class="petsync-getting-started__action"><?php echo wp_kses( $step['action'], self::allowed_action_html() ); ?></p>
+						<?php
+						if ( str_contains( $step['action'], 'form="' . self::CREATE_PAGE_ACTION . '"' ) ) {
+							$this->forms[ self::CREATE_PAGE_ACTION ] = true;
+						}
+						?>
+					<?php endif; ?>
+				</li>
+			<?php endforeach; ?>
+		</ol>
+		<?php
+	}
+
 	// ── The empty Pets list ──────────────────────────────────────────────────
 
 	/**
@@ -350,24 +547,11 @@ class Petsync_Getting_Started {
 			return;
 		}
 
-		$steps = self::steps();
 		?>
 		<div class="petsync-getting-started">
 			<h2><?php esc_html_e( 'Get started with ShelterKit Pets', 'shelterkit-pets' ); ?></h2>
-			<p><?php esc_html_e( 'There are no pets here yet. These steps get your animals onto your website. This list goes away once the first pet is added.', 'shelterkit-pets' ); ?></p>
-			<ol class="petsync-getting-started__steps">
-				<?php foreach ( $steps as $step ) : ?>
-					<li class="petsync-getting-started__step<?php echo $step['done'] ? ' is-done' : ''; ?>">
-						<h3 class="petsync-getting-started__title">
-							<?php echo esc_html( $step['title'] ); ?>
-							<?php if ( $step['done'] ) : ?>
-								<span class="petsync-getting-started__done"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span><?php esc_html_e( 'Done', 'shelterkit-pets' ); ?></span>
-							<?php endif; ?>
-						</h3>
-						<p><?php echo wp_kses( $step['html'], self::allowed_html() ); ?></p>
-					</li>
-				<?php endforeach; ?>
-			</ol>
+			<p><?php esc_html_e( 'There are no pets here yet. These steps get your animals onto your website. Once the first pet is added, the steps still to do stay above the list until they are done.', 'shelterkit-pets' ); ?></p>
+			<?php $this->print_steps( self::steps() ); ?>
 			<p>
 				<?php
 				echo wp_kses(
@@ -384,8 +568,159 @@ class Petsync_Getting_Started {
 		<?php
 	}
 
+	// ── Next steps, once there are pets ──────────────────────────────────────
+
+	/**
+	 * The steps for the next-steps box, or an empty list when it is not shown.
+	 *
+	 * Shown on the Pets list once the site has a pet, to a user who has not
+	 * dismissed it and who can still do one of the two steps that matter
+	 * before visitors see the pets: the shelter's details, and a way to find
+	 * the pets. Kennel cards alone do not keep it: that step is never ticked.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function next_steps(): array {
+		if ( null !== $this->next_steps ) {
+			return $this->next_steps;
+		}
+
+		$this->next_steps = array();
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'edit-vcps_pet' !== $screen->id
+			|| get_user_meta( get_current_user_id(), self::DISMISSED_META, true )
+			|| ! self::site_has_pets()
+		) {
+			return $this->next_steps;
+		}
+
+		$steps = self::steps();
+		foreach ( $steps as $step ) {
+			if ( in_array( $step['id'], array( 'shelter-details', 'show-pets' ), true ) && ! $step['done'] && $step['can'] ) {
+				$this->next_steps = $steps;
+				break;
+			}
+		}
+
+		return $this->next_steps;
+	}
+
+	/**
+	 * The next-steps box, as a notice, which WordPress places below the
+	 * screen's heading. Its close button is a form, so the choice is kept.
+	 */
+	public function print_next_steps(): void {
+		$steps = $this->next_steps();
+		if ( ! $steps ) {
+			return;
+		}
+
+		$this->forms[ self::DISMISS_ACTION ] = true;
+		?>
+		<div class="notice petsync-getting-started petsync-next-steps">
+			<h2><?php esc_html_e( 'Next steps', 'shelterkit-pets' ); ?></h2>
+			<p><?php esc_html_e( 'Your pets are in. These steps get them in front of adopters. This box goes away once your shelter\'s details are in and visitors can find your pets. The steps are also in the Help tab at the top of each Pets screen.', 'shelterkit-pets' ); ?></p>
+			<?php $this->print_steps( $steps ); ?>
+			<button type="submit" class="notice-dismiss" form="<?php echo esc_attr( self::DISMISS_ACTION ); ?>">
+				<span class="screen-reader-text"><?php esc_html_e( 'Dismiss the next steps', 'shelterkit-pets' ); ?></span>
+			</button>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The forms the printed buttons submit, outside the list table's form.
+	 */
+	public function print_forms(): void {
+		foreach ( array_keys( $this->forms ) as $action ) {
+			?>
+			<form id="<?php echo esc_attr( $action ); ?>" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" hidden>
+				<input type="hidden" name="action" value="<?php echo esc_attr( $action ); ?>" />
+				<?php // By hand, not wp_nonce_field(): its ids would repeat the list table form's. ?>
+				<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( $action ) ); ?>" />
+				<input type="hidden" name="_wp_http_referer" value="<?php echo esc_attr( remove_query_arg( '_wp_http_referer' ) ); ?>" />
+			</form>
+			<?php
+		}
+	}
+
+	/**
+	 * admin-post handler for "Create an Adoptable Pets page": a draft page
+	 * from the pattern, opened in the editor.
+	 */
+	public function create_pets_page(): void {
+		check_admin_referer( self::CREATE_PAGE_ACTION );
+
+		if ( ! current_user_can( 'edit_pages' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to create pages.', 'shelterkit-pets' ), '', array( 'response' => 403 ) );
+		}
+
+		$page_id = wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'draft',
+				'post_title'   => __( 'Adoptable Pets', 'shelterkit-pets' ),
+				// wp_insert_post() unslashes what it is given.
+				'post_content' => wp_slash( self::pets_page_content() ),
+			),
+			true
+		);
+
+		if ( is_wp_error( $page_id ) ) {
+			wp_die( esc_html( $page_id->get_error_message() ), '', array( 'response' => 500 ) );
+		}
+
+		// wp_safe_redirect() returns false when a wp_redirect filter cancels it,
+		// which is how a test watches this without the request ending.
+		if ( wp_safe_redirect( (string) get_edit_post_link( $page_id, 'raw' ) ) ) {
+			exit;
+		}
+	}
+
+	/**
+	 * The pets page's blocks: the pattern's, or the grid alone if something
+	 * has unregistered the pattern.
+	 */
+	public static function pets_page_content(): string {
+		$pattern = WP_Block_Patterns_Registry::get_instance()->get_registered( Petsync_Patterns::PREFIX . self::PETS_PAGE_PATTERN );
+
+		return is_array( $pattern ) && ! empty( $pattern['content'] )
+			? (string) $pattern['content']
+			: '<!-- wp:' . self::LISTING_BLOCK . ' /-->';
+	}
+
+	/**
+	 * admin-post handler for the next-steps box's close button.
+	 */
+	public function dismiss_next_steps(): void {
+		check_admin_referer( self::DISMISS_ACTION );
+
+		$type = get_post_type_object( 'vcps_pet' );
+		if ( ! $type || ! current_user_can( $type->cap->edit_posts ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'shelterkit-pets' ), '', array( 'response' => 403 ) );
+		}
+
+		update_user_meta( get_current_user_id(), self::DISMISSED_META, 1 );
+
+		$back = wp_get_referer();
+		if ( wp_safe_redirect( $back ? $back : admin_url( 'edit.php?post_type=vcps_pet' ) ) ) {
+			exit;
+		}
+	}
+
+	/**
+	 * Marks the empty Pets list, which getting-started.css replaces with the
+	 * checklist.
+	 *
+	 * @param string $classes Space-separated classes.
+	 */
+	public function body_class( $classes ): string {
+		return self::is_empty_pets_list() ? $classes . ' petsync-no-pets' : (string) $classes;
+	}
+
 	public function enqueue( string $hook ): void {
-		if ( 'edit.php' !== $hook || ! self::is_empty_pets_list() ) {
+		if ( 'edit.php' !== $hook || ! ( self::is_empty_pets_list() || $this->next_steps() ) ) {
 			return;
 		}
 

@@ -55,6 +55,7 @@ final class UninstallTest extends PetTestCase {
 
 		$user = self::factory()->user->create();
 		update_user_meta( $user, '_pet_favorites', array( $manual ) );
+		update_user_meta( $user, \Petsync_Getting_Started::DISMISSED_META, 1 );
 
 		// A customised kennel card.
 		$parts = array(
@@ -78,6 +79,7 @@ final class UninstallTest extends PetTestCase {
 		$this->assertFalse( get_option( Editor_Preview::OPTION ), 'the preview pet is plugin state like any other' );
 
 		$this->assertSame( '', get_user_meta( $user, '_pet_favorites', true ) );
+		$this->assertSame( '', get_user_meta( $user, \Petsync_Getting_Started::DISMISSED_META, true ), 'the next steps dismissal' );
 
 		foreach ( $parts as $part ) {
 			$this->assertNull( get_post( $part ), 'Site Editor customisations go' );
