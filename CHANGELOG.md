@@ -59,6 +59,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before this release has no note, so it is reported once as possibly
   missing changes until restored or kept. Only users who can edit the
   design see either button. (#189)
+- **A Live Preview on the WordPress.org listing.** The listing can open
+  ShelterKit Pets in WordPress Playground, in the browser, with the demo
+  shelter's sixteen animals already in place, so a shelter can try the pet
+  list, kennel cards and the public pets page before installing anything.
+  It shows to everyone once the preview is made public on WordPress.org.
+  (#190)
 
 ### Changed
 - **The Sync Log shows its trigger, outcome and counts in words.** It printed

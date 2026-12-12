@@ -1,0 +1,49 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"landingPage": "/wp-admin/edit.php?post_type=vcps_pet",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"steps": [
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "wordpress.org/plugins",
+				"slug": "shelterkit-pets"
+			},
+			"options": {
+				"activate": true
+			}
+		},
+		{
+			"step": "login"
+		},
+		{
+			"step": "writeFiles",
+			"writeToPath": "/tmp/shelterkit-pets-demo/bin",
+			"filesTree": {
+				"resource": "git:directory",
+				"url": "https://github.com/jwincek/shelterkit-pets",
+				"ref": "v3.1.0",
+				"refType": "tag",
+				"path": "bin"
+			}
+		},
+		{
+			"step": "writeFiles",
+			"writeToPath": "/tmp/shelterkit-pets-demo/assets-src/demo",
+			"filesTree": {
+				"resource": "git:directory",
+				"url": "https://github.com/jwincek/shelterkit-pets",
+				"ref": "v3.1.0",
+				"refType": "tag",
+				"path": "assets-src/demo"
+			}
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp eval-file /tmp/shelterkit-pets-demo/bin/demo-site.php import"
+		}
+	]
+}

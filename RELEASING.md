@@ -17,8 +17,9 @@ release gathers them under the version number. On a branch named
    ```
 
    That rewrites the plugin header, `PETSYNC_VERSION`, `readme.txt`'s
-   `Stable tag`, `package.json` and all 21 `block.json` files. Validator
-   check 8 fails the build if any of them disagree.
+   `Stable tag`, `package.json`, all 21 `block.json` files and the release
+   tag in the Live Preview blueprint. Validator check 8 fails the build if
+   any of them disagree.
 
 2. **Finish `CHANGELOG.md`.** Rename `[Unreleased]` to `[X.Y.Z] - date`,
    check it is grouped as Security, Added, Changed, Deprecated and Fixed, and
@@ -129,6 +130,27 @@ sources and how to regenerate them.
 Screenshots pair with the `== Screenshots ==` captions in `readme.txt` by
 number, not by filename. A gap attaches captions to the wrong images without
 any error; validator check 9 reports a mismatch.
+
+### Live Preview
+
+`.wordpress-org/blueprints/blueprint.json` is what WordPress.org's **Live
+Preview** button opens in WordPress Playground. It installs ShelterKit Pets
+from WordPress.org, logs in, loads the demo shelter, and opens on the Pets
+list. The demo shelter and its loader come from GitHub at the tag named in
+the blueprint, which `bin/bump-version.php` sets to this release's tag, so
+the preview always pairs the plugin WordPress.org serves with the loader from
+the same commit. A change to `bin/demo-site.php` or `assets-src/demo/` reaches
+the preview only at the next release. **Never delete or move a release tag:**
+the live preview fetches from it.
+
+To try a blueprint before it ships, open
+`https://playground.wordpress.net/?blueprint-url=` followed by the raw GitHub
+address of the file on a pushed branch. That installs the released plugin, so
+it tests the released pair, not the branch's code.
+
+WordPress.org shows the button only to the plugin's committers until a
+committer sets the preview to public in the **Advanced** view of the plugin's
+page on WordPress.org. Check the preview there first, once per new blueprint.
 
 The screenshots are generated from a demo site (see
 [CONTRIBUTING.md](CONTRIBUTING.md#screenshots)). Regenerate them in the release

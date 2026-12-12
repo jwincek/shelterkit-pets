@@ -255,6 +255,15 @@ Shot 6 previews `assets-src/demo/intake.csv`, a sheet with something to show:
 animals to add, an update, a refused status and an ignored column. Nothing
 is imported.
 
+**The Live Preview runs the same loader.** The WordPress.org listing's Live
+Preview (`.wordpress-org/blueprints/blueprint.json`) copies `bin/` and
+`assets-src/demo/` from GitHub at the release tag into WordPress Playground,
+outside the plugin's folder, and runs
+`wp eval-file /tmp/shelterkit-pets-demo/bin/demo-site.php import`. So the
+loader must keep finding its data through `dirname( __DIR__ )`, must not
+reach the network, and must work with the plugin version of the same tag.
+Playground runs WordPress on SQLite, not MySQL.
+
 **Numbering is load-bearing.** `screenshot-N` pairs with the Nth line of the
 `== Screenshots ==` block in `readme.txt`. A gap or a mismatch fails silently
 on WordPress.org: captions attach to the wrong image. The `SHOTS` array in
