@@ -88,6 +88,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   provider". (#186)
 
 ### Fixed
+- **Two quick Compare or Favorite clicks kept only the second pet.** A
+  visitor's lists are kept in cookies, and the second click's request left
+  before the first reply had updated them, so each reply dropped the
+  change before it. Changes to a list now go one at a time, and only the
+  newest reply is applied. Clicking several pets in a row keeps them all,
+  and favoriting a pet, another, then the first again leaves only the
+  second, as it should. (#195)
 - **Favorite and Compare did nothing in a post, on a classic theme's page,
   and in a template part outside pages.** The global store and its state
   loaded only where the plugin expected a pet block, and its check for one
