@@ -31,6 +31,7 @@ Petstablished is the supported platform today; support for additional shelter-ma
 * Import a spreadsheet, photos included, with a preview of every row before anything is written. Export to CSV or JSON in the same format, for editing or as a backup.
 * Optional batched sync from Petstablished, with an admin progress UI and WP-Cron scheduling.
 * Pet blocks: cards, listing grid, slider, filters, gallery, attributes, health, compatibility, comparison, favorites, adoption CTA, and more.
+* Patterns for an adoptable pets page and a "Meet our pets" section, with favorites and comparison ready to use. The pets page is offered whenever you create a page.
 * Adoption call-to-action links to the pet's Petstablished application form, an internal page of your choice, or a downloadable PDF application.
 * Taxonomy filtering (species, breed, age, size, sex, color, coat and status) plus URL-driven compatibility filters (good with dogs/cats/kids, house-trained, hypoallergenic, declawed). A breed or color link anywhere on the site opens the pet archive with that filter applied.
 * Block Bindings connect block attributes to pet data.

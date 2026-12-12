@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cannot open is named, not linked. Statuses a shelter has renamed are called
   by their new names, and Petstablished is mentioned only on a site that
   syncs. A test fails when a screen is added under Pets without a tab. (#186)
+- **Block patterns: "Adoptable pets page" and "Meet our pets".** Both are
+  under ShelterKit Pets in the inserter. The pets page holds the Pet Listing
+  Grid with its filters, plus the compare bar, favorites button, notices and
+  back-to-top button that a pets page needs and that a hand-built page tends
+  to miss; it is offered in the "Choose a pattern" window whenever a page is
+  created. "Meet our pets" is the Pet Slider, with its own link to every
+  pet, for a home page or anywhere else. Neither names a theme's colors or
+  font sizes, so neither breaks when the theme changes. (#187)
 
 ### Changed
 - **The Sync Log shows its trigger, outcome and counts in words.** It printed
@@ -33,6 +41,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   provider". (#186)
 
 ### Fixed
+- **Favorite and Compare did nothing in a post, on a classic theme's page,
+  and in a template part outside pages.** The global store and its state
+  loaded only where the plugin expected a pet block, and its check for one
+  in the post, `has_block( 'petsync/' )`, never matched. Without the state,
+  every favorite and compare button threw a script error. The check now
+  works, and any pet block that renders where the check could not see it,
+  such as a synced pattern, a widget or a footer on an archive, loads the
+  store itself. (#187)
 - **Pet Staff were offered the card design they cannot change.** Kennel
   Cards showed them Edit card design, which led to WordPress's "not allowed"
   page, and the picker for the pet the Site Editor shows, which changed a

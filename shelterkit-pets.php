@@ -210,6 +210,7 @@ function petsync_init(): void {
 	new Petsync_Blocks();
 	new Petsync_Variations();
 	new Petsync_Templates();
+	new Petsync_Patterns();
 
 	// Config-driven abilities registration (replaces old Petsync_Abilities class).
 	add_action(

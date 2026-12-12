@@ -49,11 +49,26 @@ class Petsync_Blocks {
 		'pet-toast',
 	);
 
+	/**
+	 * Whether a pet block has rendered during this request.
+	 *
+	 * @var bool
+	 */
+	private bool $rendered_pet_block = false;
+
+	/**
+	 * Whether the global store, its state and frontend.css are loaded.
+	 *
+	 * @var bool
+	 */
+	private bool $interactivity_loaded = false;
+
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_block_bindings' ) );
 		add_action( 'init', array( $this, 'register_script_modules' ) );
 		add_action( 'init', array( $this, 'register_blocks' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_interactivity' ) );
+		add_filter( 'render_block_data', array( $this, 'note_pet_block' ) );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor_assets' ) );
 		add_action( 'enqueue_block_assets', array( $this, 'enqueue_canvas_styles' ) );
 	}
@@ -405,9 +420,46 @@ class Petsync_Blocks {
 	}
 
 	public function enqueue_interactivity(): void {
-		if ( ! $this->should_enqueue() ) {
+		if ( $this->rendered_pet_block || $this->should_enqueue() ) {
+			$this->load_interactivity();
+		}
+	}
+
+	/**
+	 * Load the global store for a pet block should_enqueue() did not foresee.
+	 *
+	 * should_enqueue() decides from the request and the queried post, so it
+	 * cannot see a pet block in a template part on a post or an archive, in a
+	 * synced pattern or in a widget. Without the global store's state every
+	 * favorite and compare button on the page throws, and the grid's filters
+	 * stop with them.
+	 *
+	 * A block theme renders its whole template before wp_head, so the flag is
+	 * set by the time enqueue_interactivity() runs and the load happens there,
+	 * as it always has for pages. A classic theme renders content after
+	 * wp_head; it also prints the import map and script modules in the
+	 * footer, so loading while the block renders is still in time.
+	 *
+	 * @param mixed $parsed_block The block about to render.
+	 * @return mixed The block, unchanged.
+	 */
+	public function note_pet_block( mixed $parsed_block ): mixed {
+		if ( is_array( $parsed_block ) && str_starts_with( (string) ( $parsed_block['blockName'] ?? '' ), self::NAMESPACE . '/' ) ) {
+			$this->rendered_pet_block = true;
+
+			if ( did_action( 'wp_enqueue_scripts' ) ) {
+				$this->load_interactivity();
+			}
+		}
+
+		return $parsed_block;
+	}
+
+	private function load_interactivity(): void {
+		if ( $this->interactivity_loaded ) {
 			return;
 		}
+		$this->interactivity_loaded = true;
 
 		require_once PETSYNC_DIR . 'includes/blocks/register-stores.php';
 
@@ -443,9 +495,12 @@ class Petsync_Blocks {
 			return true;
 		}
 
-		// Check for pet blocks in current post content.
+		// Check for pet blocks in current post content. has_block() needs a
+		// full block name followed by a space, so has_block( 'petsync/' )
+		// never matched: a pet block in a post or on a classic theme's page
+		// went without the global store.
 		$post = get_post();
-		if ( $post && has_block( 'petsync/', $post ) ) {
+		if ( $post && str_contains( $post->post_content, '<!-- wp:' . self::NAMESPACE . '/' ) ) {
 			return true;
 		}
 

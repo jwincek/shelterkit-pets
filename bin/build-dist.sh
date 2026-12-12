@@ -124,7 +124,7 @@ fi
 # repository after its guard was written. So the top level of the build is an
 # allowlist, and a new entry there has to be a decision rather than an
 # oversight.
-ALLOWED_TOP=( "$SLUG.php" readme.txt uninstall.php LICENSE assets blocks config includes languages parts templates )
+ALLOWED_TOP=( "$SLUG.php" readme.txt uninstall.php LICENSE assets blocks config includes languages parts patterns templates )
 UNEXPECTED=()
 while IFS= read -r -d '' entry; do
 	name="$(basename "$entry")"
