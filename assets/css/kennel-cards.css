@@ -8,6 +8,19 @@
 
 /* ── Picker ─────────────────────────────────────────────────────────────── */
 
+/* An edited card design, with Restore and Keep (#189). */
+.petsync-kennel__design-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0.5em 0;
+}
+
+.petsync-kennel__design-actions form {
+	margin: 0;
+}
+
+
 .petsync-kennel__picker {
 	display: grid;
 	grid-template-columns: repeat( auto-fill, minmax( 220px, 1fr ) );

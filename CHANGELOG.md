@@ -37,6 +37,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a "Next steps" box until both are done or the user dismisses it. It is
   shown only to users who can do one of them, so Pet Staff do not get it.
   The dismissal is kept per user and deleted on uninstall. (#188)
+- **Site Health checks and a ShelterKit Pets section in Site Health Info.**
+  Tools → Site Health now recommends filling in the shelter's contact
+  details when pets exist and they are missing, since kennel cards then
+  print without a way to reach the shelter. On a site that syncs from Petstablished it
+  reports a sync whose newest Sync Log entry is an error, and a scheduled
+  sync that has not run for three days. None of these is ever marked
+  critical. The Info tab gets a ShelterKit Pets section to copy into a
+  support request: version and schema, pets by status and how many are
+  synced, whether Petstablished is set up (never the key itself), the
+  schedule, the last sync and its log entry, the card design and whether the
+  theme is a block theme. (#189)
+- **Kennel Cards says when an edited card design is missing changes, and
+  restores the shipped one in one click.** When the Kennel Card is first
+  edited in the Site Editor, the plugin notes which shipped design it
+  started from. If a later update changes the shipped card, Kennel Cards
+  and Site Health say the edited design is missing those changes, and
+  Kennel Cards offers **Restore the shipped design**, which moves the edited
+  design to the trash after a confirmation, and **Keep my design**, which
+  stops the reminder until the shipped card changes again. A design edited
+  before this release has no note, so it is reported once as possibly
+  missing changes until restored or kept. Only users who can edit the
+  design see either button. (#189)
 
 ### Changed
 - **The Sync Log shows its trigger, outcome and counts in words.** It printed
@@ -66,9 +88,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   setting for the whole site. Both are now for users who can edit the design;
   Pet Staff are told an administrator can change it. (#186)
 - **The readme said to reset an edited card design with Reset.** WordPress
-  offers Reset only for template parts that come from a theme. For the Kennel
-  Card it offers Delete, which removes only the saved changes, so the shipped
-  design comes back. The FAQ now says so. (#186)
+  offers Reset only for template parts that come from a theme; for the
+  Kennel Card it offers Delete. The FAQ and the Card design Help tab now
+  point to **Restore the shipped design** on Kennel Cards instead, which does
+  the same in one step. (#186, #189)
 
 ## [3.1.0] - 2026-12-08
 

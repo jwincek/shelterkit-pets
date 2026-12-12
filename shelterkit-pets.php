@@ -212,6 +212,10 @@ function petsync_init(): void {
 	new Petsync_Templates();
 	new Petsync_Patterns();
 
+	// The Site Editor saves the kennel card design over REST, not in wp-admin,
+	// so this is registered here rather than with the rest of Kennel Cards.
+	add_action( 'save_post_wp_template_part', array( 'Petsync_Kennel_Cards', 'note_design_origin' ), 10, 3 );
+
 	// Config-driven abilities registration (replaces old Petsync_Abilities class).
 	add_action(
 		'wp_abilities_api_categories_init',
@@ -287,6 +291,7 @@ function petsync_init(): void {
 		new Petsync_Pet_List();
 		new Petsync_Getting_Started();
 		new Petsync_Help();
+		new Petsync_Site_Health();
 	}
 	new Petsync_Sync();
 }

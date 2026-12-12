@@ -241,13 +241,11 @@ class Petsync_Help {
 					$titles( array( 'petsync/pet-attributes' ) ),
 					$titles( array( 'petsync/pet-health' ) )
 				),
-				// WordPress offers Reset only for a part with a theme file. For
-				// this one, Delete removes the saved changes and nothing else.
 				sprintf(
-					/* translators: 1: "Appearance → Editor → Patterns → All template parts"; 2: "Delete", an action in the card's menu there. */
-					esc_html__( 'Once you change the design, it is yours, and card fixes in later updates do not reach it. To go back to the shipped design, open %1$s, open the Kennel Card\'s actions menu and choose %2$s. That deletes only your changes: the shipped design comes back, and your shelter\'s details, stored separately, are kept.', 'shelterkit-pets' ),
-					self::strong( __( 'Appearance → Editor → Patterns → All template parts', 'shelterkit-pets' ) ),
-					self::strong( __( 'Delete', 'shelterkit-pets' ) )
+					/* translators: 1: "Restore the shipped design", 2: "Keep my design"; both buttons on this screen. */
+					esc_html__( 'Once you change the design, it is yours, and card fixes in later updates do not reach it. If an update changes the shipped design, this screen and Site Health say so. %1$s puts the shipped design back and moves yours to the trash; %2$s stops the reminder until the shipped design changes again. Your shelter\'s details are stored separately and are kept either way.', 'shelterkit-pets' ),
+					self::strong( __( 'Restore the shipped design', 'shelterkit-pets' ) ),
+					self::strong( __( 'Keep my design', 'shelterkit-pets' ) )
 				),
 			),
 		);

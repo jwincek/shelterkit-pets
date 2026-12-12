@@ -32,6 +32,22 @@ class Petsync_Kennel_Cards {
 	private const PART_SLUG = 'kennel-card';
 
 	/**
+	 * Post meta on an edited card design: a hash of the shipped design it
+	 * started from, recorded when the edit is first saved (#189).
+	 */
+	public const SHIPPED_DESIGN_META = '_petsync_shipped_design';
+
+	/**
+	 * The admin-post action that restores the shipped design.
+	 */
+	public const RESTORE_ACTION = 'petsync_restore_card_design';
+
+	/**
+	 * The admin-post action that keeps an edited design as it is.
+	 */
+	public const KEEP_ACTION = 'petsync_keep_card_design';
+
+	/**
 	 * Printing kennel cards is a staff function, not a contributor one.
 	 *
 	 * This was `edit_posts`, which includes Contributors and Authors. The print
@@ -91,6 +107,175 @@ class Petsync_Kennel_Cards {
 	public function __construct() {
 		add_action( 'admin_menu', array( $this, 'register_page' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
+		add_action( 'admin_post_' . self::RESTORE_ACTION, array( $this, 'restore_design' ) );
+		add_action( 'admin_post_' . self::KEEP_ACTION, array( $this, 'keep_design' ) );
+	}
+
+	// ── Whether the design is edited, and behind the shipped one (#189) ──────
+
+	/**
+	 * A fingerprint of the shipped card design, parts/kennel-card.html.
+	 *
+	 * @since 3.2.0
+	 */
+	public static function shipped_design_hash(): string {
+		$markup = (string) file_get_contents( PETSYNC_DIR . 'parts/' . self::PART_SLUG . '.html' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a file of the plugin's own.
+
+		return md5( str_replace( "\r\n", "\n", $markup ) );
+	}
+
+	/**
+	 * Record which shipped design an edit started from, when the Site Editor
+	 * first saves it. Later saves keep the record, so it says what the edit
+	 * was based on, not when it was last touched.
+	 *
+	 * Hooked in shelterkit-pets.php, outside wp-admin: the Site Editor saves
+	 * over REST.
+	 *
+	 * @param int     $post_id The template part's post.
+	 * @param WP_Post $post    The post.
+	 * @param bool    $update  Whether this updates an existing post.
+	 */
+	public static function note_design_origin( $post_id, $post, $update ): void {
+		if ( $update || ! $post instanceof WP_Post || self::PART_SLUG !== $post->post_name ) {
+			return;
+		}
+
+		update_post_meta( (int) $post_id, self::SHIPPED_DESIGN_META, self::shipped_design_hash() );
+	}
+
+	/**
+	 * The edited design's post, or 0 when the shipped design is in use.
+	 *
+	 * @since 3.2.0
+	 */
+	public static function edited_design_id(): int {
+		$template = self::get_card_template();
+
+		return $template && 'custom' === $template->source ? (int) $template->wp_id : 0;
+	}
+
+	/**
+	 * Where the card design stands.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return string 'shipped' when not edited; for an edited design,
+	 *                'current' when it started from today's shipped design,
+	 *                'behind' when the shipped design has changed since, and
+	 *                'unknown' when it was edited before this was recorded.
+	 */
+	public static function design_state(): string {
+		$id = self::edited_design_id();
+		if ( ! $id ) {
+			return 'shipped';
+		}
+
+		$origin = (string) get_post_meta( $id, self::SHIPPED_DESIGN_META, true );
+		if ( '' === $origin ) {
+			return 'unknown';
+		}
+
+		return hash_equals( self::shipped_design_hash(), $origin ) ? 'current' : 'behind';
+	}
+
+	/**
+	 * Restore, or keep, for an edited design, on the pet picker: only for
+	 * users who can edit the design.
+	 */
+	private function render_design_notice(): void {
+		$state = self::can_edit_design() ? self::design_state() : 'shipped';
+		if ( 'shipped' === $state ) {
+			return;
+		}
+
+		$messages = array(
+			'behind'  => __( 'The shipped Kennel Card design has changed since yours was edited, so your design is missing those changes.', 'shelterkit-pets' ),
+			'unknown' => __( 'Your Kennel Card design was edited in the Site Editor before ShelterKit Pets recorded which version it started from, so it may be missing changes made to the shipped design since.', 'shelterkit-pets' ),
+			'current' => __( 'Your Kennel Card design is edited in the Site Editor. If an update changes the shipped design, this screen and Site Health will say so.', 'shelterkit-pets' ),
+		);
+
+		$confirm = __( 'Restore the shipped Kennel Card design? Your edited design moves to the trash, and every card prints with the shipped design.', 'shelterkit-pets' );
+		$action  = admin_url( 'admin-post.php' );
+		?>
+		<div class="<?php echo esc_attr( 'current' === $state ? 'petsync-kennel__design' : 'notice notice-warning inline petsync-kennel__design' ); ?>">
+			<p><?php echo esc_html( $messages[ $state ] ); ?></p>
+			<div class="petsync-kennel__design-actions">
+				<form method="post" action="<?php echo esc_url( $action ); ?>" onsubmit="return window.confirm( '<?php echo esc_js( $confirm ); ?>' );">
+					<input type="hidden" name="action" value="<?php echo esc_attr( self::RESTORE_ACTION ); ?>" />
+					<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::RESTORE_ACTION ) ); ?>" />
+					<button type="submit" class="button"><?php esc_html_e( 'Restore the shipped design', 'shelterkit-pets' ); ?></button>
+				</form>
+				<?php if ( 'current' !== $state ) : ?>
+					<form method="post" action="<?php echo esc_url( $action ); ?>">
+						<input type="hidden" name="action" value="<?php echo esc_attr( self::KEEP_ACTION ); ?>" />
+						<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( wp_create_nonce( self::KEEP_ACTION ) ); ?>" />
+						<button type="submit" class="button"><?php esc_html_e( 'Keep my design', 'shelterkit-pets' ); ?></button>
+					</form>
+				<?php endif; ?>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * admin-post handler for "Restore the shipped design": the edited design
+	 * goes to the trash, not away for good, and the shipped one is used again.
+	 */
+	public function restore_design(): void {
+		check_admin_referer( self::RESTORE_ACTION );
+
+		if ( ! self::can_edit_design() ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to change the card design.', 'shelterkit-pets' ), '', array( 'response' => 403 ) );
+		}
+
+		// An edit can exist under the plugin's name and under the theme's;
+		// trash each in turn until the shipped design is the one in use.
+		for ( $i = 0; $i < 3; $i++ ) {
+			$id = self::edited_design_id();
+			if ( ! $id || ! wp_trash_post( $id ) ) {
+				break;
+			}
+		}
+
+		$this->back_to_kennel_cards( 'restored' );
+	}
+
+	/**
+	 * admin-post handler for "Keep my design": record that the edit is
+	 * meant, as of today's shipped design, so it is not flagged again until
+	 * the shipped design changes.
+	 */
+	public function keep_design(): void {
+		check_admin_referer( self::KEEP_ACTION );
+
+		if ( ! self::can_edit_design() ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to change the card design.', 'shelterkit-pets' ), '', array( 'response' => 403 ) );
+		}
+
+		$id = self::edited_design_id();
+		if ( $id ) {
+			update_post_meta( $id, self::SHIPPED_DESIGN_META, self::shipped_design_hash() );
+		}
+
+		$this->back_to_kennel_cards( 'kept' );
+	}
+
+	private function back_to_kennel_cards( string $done ): void {
+		$url = add_query_arg(
+			array(
+				'post_type'      => 'vcps_pet',
+				'page'           => self::PAGE_SLUG,
+				'petsync_design' => $done,
+			),
+			admin_url( 'edit.php' )
+		);
+
+		// wp_safe_redirect() returns false when a wp_redirect filter cancels it,
+		// which is how a test watches this without the request ending.
+		if ( wp_safe_redirect( $url ) ) {
+			exit;
+		}
 	}
 
 	public function register_page(): void {
@@ -364,7 +549,18 @@ class Petsync_Kennel_Cards {
 				?>
 			</p>
 
+			<?php
+			$done = \Petsync_Helpers::query_param( 'petsync_design' );
+			if ( 'restored' === $done ) {
+				echo '<div class="notice notice-success inline"><p>' . esc_html__( 'The shipped card design is back. Your edited design is in the trash.', 'shelterkit-pets' ) . '</p></div>';
+			} elseif ( 'kept' === $done ) {
+				echo '<div class="notice notice-success inline"><p>' . esc_html__( 'Your card design is kept. If an update changes the shipped design, this screen and Site Health will say so.', 'shelterkit-pets' ) . '</p></div>';
+			}
+			?>
+
 			<?php $this->render_shelter_details_notice(); ?>
+
+			<?php $this->render_design_notice(); ?>
 
 			<?php
 			if ( self::can_edit_design() ) {
@@ -372,7 +568,7 @@ class Petsync_Kennel_Cards {
 			}
 			?>
 
-			<?php if ( ! $this->get_card_template() ) : ?>
+			<?php if ( ! self::get_card_template() ) : ?>
 				<div class="notice notice-error">
 					<p><?php esc_html_e( 'The Kennel Card design could not be loaded, so cards cannot be printed.', 'shelterkit-pets' ); ?></p>
 				</div>
@@ -599,7 +795,7 @@ class Petsync_Kennel_Cards {
 	 * @return string Rendered HTML.
 	 */
 	private function render_card( int $pet_id ): string {
-		$template = $this->get_card_template();
+		$template = self::get_card_template();
 
 		if ( ! $template || '' === trim( (string) $template->content ) ) {
 			return '';
@@ -661,7 +857,7 @@ class Petsync_Kennel_Cards {
 	 *
 	 * @return WP_Block_Template|null
 	 */
-	private function get_card_template(): ?WP_Block_Template {
+	private static function get_card_template(): ?WP_Block_Template {
 		$found = get_block_templates( array( 'slug__in' => array( self::PART_SLUG ) ), 'wp_template_part' );
 
 		foreach ( $found as $template ) {
@@ -683,7 +879,7 @@ class Petsync_Kennel_Cards {
 	 * @return string Admin URL.
 	 */
 	private function get_design_edit_url(): string {
-		$template = $this->get_card_template();
+		$template = self::get_card_template();
 		$id       = $template->id ?? ( get_stylesheet() . '//' . self::PART_SLUG );
 
 		return add_query_arg(
