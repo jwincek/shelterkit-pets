@@ -33,7 +33,7 @@ final class CardShelterDetailsTest extends PetTestCase {
 	 * The regression this whole change exists for.
 	 */
 	public function test_the_shipped_card_carries_no_placeholder_prose(): void {
-		$card = (string) file_get_contents( PETSYNC_DIR . 'parts/kennel-card.html' );
+		$card = \Petsync_Templates::markup( 'parts', 'kennel-card' );
 
 		$this->assertStringNotContainsString( 'Add your shelter', $card, 'the card must not instruct the public' );
 		$this->assertStringContainsString(

@@ -168,9 +168,10 @@ final class BlockMetadataTest extends PetTestCase {
 			}
 		};
 
-		foreach ( array_merge( glob( PETSYNC_DIR . 'templates/*.html' ) ?: array(), glob( PETSYNC_DIR . 'parts/*.html' ) ?: array() ) as $file ) {
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a template inside this plugin.
-			$walk( parse_blocks( (string) file_get_contents( $file ) ), array(), basename( $file ) );
+		foreach ( array( 'templates', 'parts' ) as $dir ) {
+			foreach ( glob( PETSYNC_DIR . $dir . '/*.php' ) ?: array() as $file ) {
+				$walk( parse_blocks( \Petsync_Templates::markup( $dir, basename( $file, '.php' ) ) ), array(), basename( $file ) );
+			}
 		}
 
 		$this->assertGreaterThanOrEqual( 10, $checked, 'the templates were found and walked' );

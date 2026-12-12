@@ -198,7 +198,7 @@ sitemaps. A new taxonomy needs a matching `filter_*` key in the grid's
 
 The kennel card ships as a template part. Once a shelter edits it in the Site
 Editor, WordPress serves their copy from the database and never reads the
-shipped file again. A fix written as a block attribute in `parts/kennel-card.html`
+shipped file again. A fix written as a block attribute in `parts/kennel-card.php`
 therefore misses exactly the sites most likely to have hit the bug. Markup
 decides which fields appear and in what order; measurements and print mechanics
 live in `assets/css/kennel-cards.css`, which reaches every site.
@@ -213,6 +213,16 @@ live in `assets/css/kennel-cards.css`, which reaches every site.
   translations never load; without the second, it can run before the packages
   it uses exist. `ScriptTranslationsTest` and `ScriptDependenciesTest` enforce
   both.
+- **The front-end script modules write no text of their own.** They can't use
+  `__()` while the plugin supports WordPress 6.9, so they take every message
+  and label from `get_i18n_strings()` in `includes/blocks/register-stores.php`,
+  through `text()` in `utils.js`. A count goes in brackets after a label
+  ("♥ Favorites (3)"), because a script can't choose a plural form.
+  `ScriptTextTest` fails on English written into a script.
+- **Templates and template parts are PHP files that print their markup**, with
+  any text a visitor reads passed through `esc_html_e()`. An `.html` template
+  is read as it is, so its text can't be translated. Validator check 23
+  enforces this.
 - **No inline `<script>` or `<style>`.** Enqueue a file, or pass values as
   custom properties on a block's wrapper.
 - **`@since` names the release of this plugin that first shipped the thing.**

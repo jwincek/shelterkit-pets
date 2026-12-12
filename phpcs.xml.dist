@@ -108,6 +108,10 @@
 		<!-- register_block_type() looks for exactly <script>.asset.php beside a
 		     block.json script; the name is core's, not ours to choose. -->
 		<exclude-pattern>*.asset.php</exclude-pattern>
+		<!-- A template's file is named after its slug, which WordPress's template
+		     hierarchy fixes: single-vcps_pet is the single template for the
+		     vcps_pet post type. -->
+		<exclude-pattern>/templates/*</exclude-pattern>
 	</rule>
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<exclude-pattern>/tests/*</exclude-pattern>

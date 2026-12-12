@@ -23,6 +23,7 @@ final class BlockTextDefaultsTest extends PetTestCase {
 		'Home'                          => 'Accueil',
 		'Adoptable Pets'                => 'Animaux à adopter',
 		'Meet Our Pets'                 => 'Nos animaux',
+		'Similar Pets'                  => 'Animaux semblables',
 		'Find Your New Best Friend'     => 'Trouvez votre compagnon',
 		'View All Pets'                 => 'Voir tous les animaux',
 		'Good with'                     => 'S’entend avec',
@@ -163,6 +164,23 @@ final class BlockTextDefaultsTest extends PetTestCase {
 		$html = $this->render_for( $pet, str_replace( array( 'PAGE', 'PDF' ), array( (string) $page, (string) $pdf ), $markup ) );
 
 		$this->assertStringContainsString( esc_html( $expected ), $html );
+	}
+
+	/**
+	 * The pet page's slider used to type "Similar Pets" in the template, in
+	 * English (#180). In Similar Pets mode the default says so instead.
+	 */
+	public function test_a_similar_pets_slider_says_so_in_the_sites_language(): void {
+		$pet   = $this->make_manual_pet();
+		$other = $this->make_manual_pet();
+		wp_set_object_terms( $pet, 'Available', 'vcps_pet_status' );
+		wp_set_object_terms( $other, 'Available', 'vcps_pet_status' );
+
+		$html = $this->render_for( $pet, '<!-- wp:petsync/pet-slider {"similarPetsMode":true} /-->' );
+
+		$this->assertStringContainsString( '>Animaux semblables</h2>', $html );
+		$this->assertStringNotContainsString( 'Nos animaux', $html );
+		$this->assertStringContainsString( '>Our friends</h2>', $this->render_for( $pet, '<!-- wp:petsync/pet-slider {"similarPetsMode":true,"title":"Our friends"} /-->' ) );
 	}
 
 	public function test_the_compatibility_heading_switches_in_the_sites_language(): void {

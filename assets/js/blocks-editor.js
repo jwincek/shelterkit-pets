@@ -636,10 +636,15 @@
 								el( 'input', {
 									type: 'text',
 									value: attributes.title || '',
-									placeholder: __(
-										'Meet Our Pets',
-										'shelterkit-pets'
-									),
+									placeholder: attributes.similarPetsMode
+										? __(
+												'Similar Pets',
+												'shelterkit-pets'
+										  )
+										: __(
+												'Meet Our Pets',
+												'shelterkit-pets'
+										  ),
 									onChange: ( e ) =>
 										setAttributes( {
 											title: e.target.value,

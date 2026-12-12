@@ -20,7 +20,7 @@
 
 	/**
 	 * The blocks a new Pet Details starts with, the same arrangement as
-	 * templates/single-vcps_pet.html.
+	 * templates/single-vcps_pet.php.
 	 */
 	const TEMPLATE = [
 		// Breadcrumb

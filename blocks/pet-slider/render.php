@@ -24,7 +24,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Attributes with defaults.
-$title              = petsync_block_text( $attributes, 'title', __( 'Meet Our Pets', 'shelterkit-pets' ) );
+// A slider of similar pets, as on a pet's own page, defaults to saying so.
+$title              = petsync_block_text(
+	$attributes,
+	'title',
+	empty( $attributes['similarPetsMode'] ) ? __( 'Meet Our Pets', 'shelterkit-pets' ) : __( 'Similar Pets', 'shelterkit-pets' )
+);
 $show_title         = $attributes['showTitle'] ?? true;
 $count              = $attributes['count'] ?? 8;
 $order_by           = $attributes['orderBy'] ?? 'random';
