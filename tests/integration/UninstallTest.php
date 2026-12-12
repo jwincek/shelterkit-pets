@@ -56,6 +56,8 @@ final class UninstallTest extends PetTestCase {
 		$user = self::factory()->user->create();
 		update_user_meta( $user, '_pet_favorites', array( $manual ) );
 		update_user_meta( $user, \Petsync_Getting_Started::DISMISSED_META, 1 );
+		update_user_meta( $user, \Petsync_Whats_New::DISMISSED_META, '3.2.0' );
+		\Petsync_Whats_New::record_new_install();
 
 		// A customised kennel card.
 		$parts = array(
@@ -80,6 +82,8 @@ final class UninstallTest extends PetTestCase {
 
 		$this->assertSame( '', get_user_meta( $user, '_pet_favorites', true ) );
 		$this->assertSame( '', get_user_meta( $user, \Petsync_Getting_Started::DISMISSED_META, true ), 'the next steps dismissal' );
+		$this->assertSame( '', get_user_meta( $user, \Petsync_Whats_New::DISMISSED_META, true ), "the What's new dismissal" );
+		$this->assertFalse( get_option( \Petsync_Whats_New::OPTION ), 'the versions the site has run' );
 
 		foreach ( $parts as $part ) {
 			$this->assertNull( get_post( $part ), 'Site Editor customisations go' );
@@ -109,6 +113,7 @@ final class UninstallTest extends PetTestCase {
 
 		$pet = $this->make_manual_pet();
 		update_option( Editor_Preview::OPTION, $pet );
+		\Petsync_Whats_New::record_new_install();
 		set_transient( 'petsync_sync_session', array( 'total' => 3 ), HOUR_IN_SECONDS );
 		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'petsync_scheduled_sync' );
 
@@ -117,6 +122,7 @@ final class UninstallTest extends PetTestCase {
 		$this->assertNotNull( get_post( $pet ) );
 		$this->assertNotFalse( get_option( 'petsync_settings' ) );
 		$this->assertSame( $pet, (int) get_option( Editor_Preview::OPTION ) );
+		$this->assertNotFalse( get_option( \Petsync_Whats_New::OPTION ), 'a reinstall is not a new install' );
 
 		$this->assertFalse( get_transient( 'petsync_sync_session' ) );
 		$this->assertFalse( wp_next_scheduled( 'petsync_scheduled_sync' ) );

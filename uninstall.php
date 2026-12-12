@@ -195,6 +195,9 @@ function petsync_uninstall_site(): bool {
 	// preserve-by-default path keeps its stored data correctly versioned for
 	// a later reinstall.
 	delete_option( 'petsync_db_version' );
+	// Which versions this site has run, for the "What's new" notice. Kept on
+	// the default path for the same reason: a reinstall is not a new install.
+	delete_option( 'petsync_versions' );
 
 	// Who could work with pets: the Pet Staff role, and the pet permissions
 	// given to every role. Kept on the default path, like the pets themselves,
@@ -244,6 +247,7 @@ function petsync_uninstall(): void {
 		delete_metadata( 'user', 0, '_pet_favorites', '', true );
 		delete_metadata( 'user', 0, '_pet_comparison', '', true );
 		delete_metadata( 'user', 0, 'petsync_next_steps_dismissed', '', true );
+		delete_metadata( 'user', 0, 'petsync_whats_new_dismissed', '', true );
 	}
 }
 
