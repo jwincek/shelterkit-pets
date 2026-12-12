@@ -259,6 +259,13 @@ $wrapper_attributes = get_block_wrapper_attributes(
 									<p class="pet-favorites-modal__card-detail"><?php echo esc_html( $pet['size'] ); ?></p>
 								<?php endif; ?>
 								<div class="pet-favorites-modal__card-badges">
+									<?php
+									// An adopted pet stays on the list, labeled (#203).
+									$adopted_label = \Petsync\Core\Pet_Visibility::adopted_label( $pet );
+									if ( '' !== $adopted_label ) :
+										?>
+										<span class="pet-favorites-modal__badge pet-favorites-modal__badge--adopted"><?php echo esc_html( $adopted_label ); ?></span>
+									<?php endif; ?>
 									<?php if ( ! empty( $pet['is_new'] ) ) : ?>
 										<span class="pet-favorites-modal__badge pet-favorites-modal__badge--new"><?php esc_html_e( 'New', 'shelterkit-pets' ); ?></span>
 									<?php endif; ?>

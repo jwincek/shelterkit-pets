@@ -45,7 +45,9 @@ function update( array $input ): array {
 			break;
 	}
 
-	\Petsync_Helpers::save_comparison( $ids );
+	// What was saved: removed pets dropped. The browser writes the reply
+	// into its copy of the list, so it must not get them back (#203).
+	$ids = \Petsync_Helpers::save_comparison( $ids );
 
 	/**
 	 * Fires after the comparison list is updated.
@@ -58,10 +60,10 @@ function update( array $input ): array {
 	 */
 	do_action( 'petsync_comparison_updated', $action, $ids, $prev_ids );
 
-	// Build the response using the known-good $ids rather than
-	// re-reading via get_comparison(), which can fall back to a
-	// stale $_COOKIE value from the incoming request (setcookie()
-	// only updates the response headers, not $_COOKIE).
+	// Build the response from the saved $ids rather than re-reading via
+	// get_comparison(), which can fall back to a stale $_COOKIE value from
+	// the incoming request (setcookie() only updates the response headers,
+	// not $_COOKIE).
 	$pets = [];
 	if ( $ids ) {
 		$posts = get_posts(

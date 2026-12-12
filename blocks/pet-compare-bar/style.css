@@ -252,6 +252,23 @@
 	display: none;
 }
 
+/* An adopted pet's status, under its name (#203). */
+.pet-compare-bar__pet-status {
+	display: block;
+	max-width: 56px;
+	font-size: 0.625rem;
+	font-weight: 600;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	line-height: 1.2;
+}
+
+.pet-compare-bar__pet-status[hidden] {
+	display: none;
+}
+
 /* Remove button */
 .pet-compare-bar__remove {
 	position: absolute;
@@ -413,7 +430,8 @@
 		height: 8px;
 	}
 
-	.pet-compare-bar__pet-name {
+	.pet-compare-bar__pet-name,
+	.pet-compare-bar__pet-status {
 		max-width: 44px;
 		font-size: 0.625rem;
 	}

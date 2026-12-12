@@ -409,6 +409,12 @@
 	display: none !important;
 }
 
+/* An adopted pet stays on the list, labeled with its status (#203). */
+.pet-favorites-modal__badge--adopted {
+	background: #ede7f6;
+	color: #4527a0;
+}
+
 .pet-favorites-modal__badge--new {
 	background: #e8f5e9;
 	color: #2e7d32;
