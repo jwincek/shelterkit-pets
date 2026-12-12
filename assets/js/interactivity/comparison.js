@@ -17,6 +17,7 @@ import {
 	executeAbility,
 	updateList,
 	copyToClipboard,
+	text,
 } from 'petsync-utils';
 import { doToggleFavorite } from 'petsync-store';
 
@@ -90,12 +91,12 @@ const { state, actions, callbacks } = store( 'petsync/comparison', {
 				);
 				const copied = yield copyToClipboard( result.shareUrl );
 				if ( copied ) {
-					getGlobalState().notification = 'Link copied!';
+					getGlobalState().notification = text( 'linkCopied' );
 					setTimeout(
 						() => ( getGlobalState().notification = null ),
 						3000
 					);
-					announce( 'Comparison link copied' );
+					announce( text( 'comparisonLinkCopied' ) );
 				}
 			} catch ( error ) {
 				console.error( 'Copy failed:', error );
@@ -137,7 +138,11 @@ const { state, actions, callbacks } = store( 'petsync/comparison', {
 			if ( gs.pets[ petId ] ) {
 				gs.pets[ petId ].compared = false;
 			}
-			announce( `${ petName || 'Pet' } removed from comparison` );
+			announce(
+				petName
+					? text( 'petRemovedFromComparison', petName )
+					: text( 'removedFromComparison' )
+			);
 
 			try {
 				const { value: result, isLatest } = yield updateList(

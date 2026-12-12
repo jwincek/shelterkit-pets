@@ -20,6 +20,7 @@ import {
 	executeAbility,
 	updateList,
 	adoptedLabel,
+	text,
 } from 'petsync-utils';
 // The global petsync store: until #175 the block's view.js loaded it.
 import 'petsync-store';
@@ -90,9 +91,10 @@ const { state, actions, callbacks } = store( 'petsync/compare-bar', {
 		},
 
 		get slotRemoveLabel() {
-			const pet = state.slotPet;
-			const name = pet?.name || 'pet';
-			return `Remove ${ name } from comparison`;
+			const name = state.slotPet?.name;
+			return name
+				? text( 'removePetFromComparison', name )
+				: text( 'removeFromComparison' );
 		},
 	},
 
@@ -115,7 +117,7 @@ const { state, actions, callbacks } = store( 'petsync/compare-bar', {
 			if ( getGlobalState().pets[ petId ] ) {
 				getGlobalState().pets[ petId ].compared = false;
 			}
-			announce( 'Removed from comparison' );
+			announce( text( 'removedFromComparison' ) );
 
 			try {
 				const { value: result, isLatest } = yield updateList(
@@ -150,7 +152,7 @@ const { state, actions, callbacks } = store( 'petsync/compare-bar', {
 		 */
 		*viewComparison() {
 			if ( getGlobalState().comparison.length < 2 ) {
-				announce( 'Add at least 2 pets to compare' );
+				announce( text( 'compareNeedsTwo' ) );
 				return;
 			}
 

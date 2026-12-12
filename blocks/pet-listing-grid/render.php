@@ -509,6 +509,7 @@ $filter_config = array(
 									class="pet-listing-grid__filter-select"
 									data-wp-on--change="actions.updateFilter"
 									data-filter-key="<?php echo esc_attr( $key ); ?>"
+									data-filter-label="<?php echo esc_attr( $config['label'] ); ?>"
 								>
 									<option value=""><?php echo esc_html( $config['all'] ); ?> (<?php echo esc_html( $total ); ?>)</option>
 									<?php foreach ( $options as $opt ) : ?>
@@ -582,6 +583,7 @@ $filter_config = array(
 											data-wp-on--click="actions.toggleCompatFilter"
 											data-wp-class--is-active="context.compatFilters.<?php echo esc_attr( $key ); ?>"
 											data-compat-key="<?php echo esc_attr( $key ); ?>"
+											data-filter-label="<?php echo esc_attr( $filter['label'] ); ?>"
 											aria-pressed="<?php echo $url_compat[ $key ] ? 'true' : 'false'; ?>"
 											data-wp-bind--aria-pressed="context.compatFilters.<?php echo esc_attr( $key ); ?>"
 										>
@@ -606,6 +608,7 @@ $filter_config = array(
 												data-wp-on--change="actions.toggleCompatFilter"
 												data-wp-bind--checked="context.compatFilters.<?php echo esc_attr( $key ); ?>"
 												data-compat-key="<?php echo esc_attr( $key ); ?>"
+												data-filter-label="<?php echo esc_attr( $filter['label'] ); ?>"
 												<?php checked( $url_compat[ $key ] ); ?>
 											>
 											<span class="pet-listing-grid__compat-checkbox-icon" aria-hidden="true">

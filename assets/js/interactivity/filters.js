@@ -11,7 +11,7 @@
  */
 
 import { store, getContext } from '@wordpress/interactivity';
-import { announce } from 'petsync-utils';
+import { announce, text } from 'petsync-utils';
 // The global petsync store: until #175 the block's view.js loaded it.
 import 'petsync-store';
 
@@ -71,10 +71,11 @@ const { state, actions } = store( 'petsync/filters', {
 			}
 
 			updateUrlFilters( ctx.filters );
+			const label = select.dataset.filterLabel || select.name;
 			announce(
 				select.value
-					? `Filtered by ${ select.name }`
-					: `${ select.name } filter cleared`
+					? text( 'filteredBy', label )
+					: text( 'filterCleared', label )
 			);
 
 			if ( ctx.navigateOnChange ) {
@@ -105,10 +106,11 @@ const { state, actions } = store( 'petsync/filters', {
 				);
 			}
 
+			const label = input.dataset.filterLabel || filterKey;
 			announce(
 				ctx.compatFilters[ filterKey ]
-					? `${ filterKey } filter enabled`
-					: `${ filterKey } filter disabled`
+					? text( 'filterOn', label )
+					: text( 'filterOff', label )
 			);
 		},
 
@@ -146,7 +148,7 @@ const { state, actions } = store( 'petsync/filters', {
 			url.searchParams.delete( 'pet_search' );
 			window.history.replaceState( null, '', url.toString() );
 
-			announce( 'Search cleared' );
+			announce( text( 'searchCleared' ) );
 		},
 
 		resetFilters() {
@@ -176,7 +178,7 @@ const { state, actions } = store( 'petsync/filters', {
 				.forEach( ( key ) => url.searchParams.delete( key ) );
 			window.history.replaceState( null, '', url.toString() );
 
-			announce( 'All filters cleared' );
+			announce( text( 'filtersCleared' ) );
 
 			if ( ctx.navigateOnChange ) {
 				window.location.href = url.toString();
