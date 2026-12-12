@@ -93,7 +93,7 @@ When a pet has a YouTube video — imported from Petstablished, or added by hand
 
 Using Petstablished? Instead of step 3, go to **Pets → Settings**, enter your public API key under **Petstablished**, save, and click **Sync Now** to import your listings. Optionally enable scheduled syncing to keep them current.
 
-Until the first pet is added, the **Pets** list shows these steps as a checklist, linked to each screen. They are also under **Help** on every plugin screen, next to a link to the support forum.
+Until the first pet is added, the **Pets** list shows these steps as a checklist, linked to each screen, with a button that makes a ready-to-publish pets page. Once there are pets, the steps still to do stay above the list until they are done or you dismiss them. They are also under **Help** on every plugin screen, next to a link to the support forum.
 
 == Frequently Asked Questions ==
 

@@ -1,6 +1,7 @@
 <?php
 /**
- * The getting-started checklist on an empty Pets list, and the Help tab.
+ * The getting-started checklist on an empty Pets list, the next steps that
+ * follow the first pet, their buttons, and the Help tab.
  *
  * @package ShelterKit_Pets
  */
@@ -13,6 +14,7 @@ use Petsync_Getting_Started;
 use Petsync_Kennel_Cards;
 use ReflectionMethod;
 use ShelterKit_Profile;
+use WPDieException;
 
 final class GettingStartedTest extends PetTestCase {
 
@@ -45,6 +47,7 @@ final class GettingStartedTest extends PetTestCase {
 	}
 
 	public function tear_down(): void {
+		unset( $_REQUEST['_wpnonce'], $_SERVER['HTTP_REFERER'] );
 		foreach ( $this->menu_globals as $name => $value ) {
 			$GLOBALS[ $name ] = $value;
 		}
@@ -346,5 +349,227 @@ final class GettingStartedTest extends PetTestCase {
 
 		$this->assertStringNotContainsString( '<a', $html );
 		$this->assertStringContainsString( 'An administrator can add them', $html );
+	}
+	// ── Next steps, once there are pets (#188) ───────────────────────────────
+
+	/**
+	 * What the Pets list prints: the next-steps box and the forms its buttons
+	 * submit, from one instance, as on a real request.
+	 */
+	private function next_steps_box(): string {
+		$getting_started = new Petsync_Getting_Started();
+
+		ob_start();
+		$getting_started->print_next_steps();
+		$getting_started->print_forms();
+		return (string) ob_get_clean();
+	}
+
+	private function pets_list_with_a_pet( string $role = 'administrator' ): int {
+		$this->log_in_as( $role );
+		set_current_screen( 'edit-vcps_pet' );
+
+		return $this->make_manual_pet();
+	}
+
+	public function test_the_next_steps_follow_the_first_pet(): void {
+		$this->pets_list_with_a_pet();
+
+		$html = $this->next_steps_box();
+
+		$this->assertStringContainsString( 'petsync-next-steps', $html );
+		$this->assertSame( 4, substr_count( $html, '<li class="petsync-getting-started__step' ) );
+		$this->assertSame( 1, substr_count( $html, ' is-done' ), 'adding the animals is done' );
+		$this->assertStringContainsString( 'form="' . Petsync_Getting_Started::DISMISS_ACTION . '"', $html );
+		$this->assertStringContainsString( 'id="' . Petsync_Getting_Started::DISMISS_ACTION . '"', $html, 'the close button needs its form' );
+	}
+
+	public function test_the_next_steps_stay_while_either_step_is_left(): void {
+		$this->pets_list_with_a_pet();
+
+		ShelterKit_Profile::save( array( 'email' => 'adopt@example.org' ) );
+		$this->assertStringContainsString( 'petsync-next-steps', $this->next_steps_box(), 'the pets are not on the site yet' );
+
+		self::factory()->post->create(
+			array(
+				'post_type'    => 'page',
+				'post_content' => '<!-- wp:petsync/pet-listing-grid /-->',
+			)
+		);
+		$this->assertSame( '', $this->next_steps_box(), 'both done: kennel cards alone do not keep it' );
+	}
+
+	public function test_the_next_steps_are_not_on_the_empty_list_or_other_screens(): void {
+		$this->log_in_as( 'administrator' );
+		set_current_screen( 'edit-vcps_pet' );
+		$this->assertSame( '', $this->next_steps_box(), 'the empty list has the full checklist' );
+
+		$this->make_manual_pet();
+		set_current_screen( 'vcps_pet_page_petsync-kennel-cards' );
+		$this->assertSame( '', $this->next_steps_box() );
+	}
+
+	public function test_pet_staff_get_no_next_steps_they_cannot_do(): void {
+		$this->pets_list_with_a_pet( \Petsync\Core\Capabilities::ROLE );
+
+		$this->assertSame( '', $this->next_steps_box() );
+	}
+
+	public function test_an_editor_gets_the_pets_page_step(): void {
+		$this->pets_list_with_a_pet( 'editor' );
+
+		$html = $this->next_steps_box();
+
+		$this->assertStringContainsString( 'petsync-next-steps', $html );
+		$this->assertStringContainsString( 'form="' . Petsync_Getting_Started::CREATE_PAGE_ACTION . '"', $html );
+		$this->assertStringContainsString( 'An administrator can do this.', $html, "the shelter's details are named, not linked" );
+	}
+
+	public function test_dismissing_keeps_the_box_away_for_that_user_only(): void {
+		$this->pets_list_with_a_pet();
+		$back = admin_url( 'edit.php?post_type=vcps_pet' );
+
+		$_REQUEST['_wpnonce']    = wp_create_nonce( Petsync_Getting_Started::DISMISS_ACTION );
+		$_SERVER['HTTP_REFERER'] = $back;
+		$to                      = $this->capture_redirect();
+
+		( new Petsync_Getting_Started() )->dismiss_next_steps();
+
+		$this->assertSame( $back, $to->location );
+		$this->assertSame( '', $this->next_steps_box() );
+
+		$this->log_in_as( 'administrator' );
+		set_current_screen( 'edit-vcps_pet' );
+		$this->assertStringContainsString( 'petsync-next-steps', $this->next_steps_box(), 'another administrator still has them' );
+	}
+
+	public function test_dismissing_needs_the_nonce(): void {
+		$this->pets_list_with_a_pet();
+
+		$this->expectException( WPDieException::class );
+		( new Petsync_Getting_Started() )->dismiss_next_steps();
+	}
+
+	public function test_the_kennel_cards_step_offers_a_test_card_of_a_published_pet(): void {
+		$this->log_in_as( 'administrator' );
+		$this->make_manual_pet( array( 'post_status' => 'draft' ) );
+		$this->assertSame( '', $this->step( 'Print kennel cards' )['action'], 'Kennel Cards lists published pets only' );
+
+		$pet = get_post( $this->make_manual_pet() );
+		$this->assertStringContainsString( esc_url( Petsync_Kennel_Cards::url_for( $pet ) ), $this->step( 'Print kennel cards' )['action'] );
+		$this->assertSame( '', $this->step( 'Print kennel cards', false )['action'], 'not in the Help tab' );
+	}
+
+	// ── "Create an Adoptable Pets page" (#188) ──────────────────────────────
+
+	/**
+	 * Where the next wp_safe_redirect() would go, without the request ending.
+	 */
+	private function capture_redirect(): \stdClass {
+		$to = new \stdClass();
+		add_filter(
+			'wp_redirect',
+			static function ( $location ) use ( $to ) {
+				$to->location = $location;
+				return false;
+			}
+		);
+
+		return $to;
+	}
+
+	public function test_the_empty_list_offers_to_create_the_pets_page(): void {
+		$this->log_in_as( 'administrator' );
+		set_current_screen( 'edit-vcps_pet' );
+		$getting_started = new Petsync_Getting_Started();
+
+		ob_start();
+		$getting_started->print_checklist( 'top' );
+		$getting_started->print_forms();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'form="' . Petsync_Getting_Started::CREATE_PAGE_ACTION . '"', $html );
+		$this->assertSame( 1, substr_count( $html, '<form ' ), 'one form, outside the list table\'s, which cannot hold it' );
+		$this->assertStringContainsString( 'id="' . Petsync_Getting_Started::CREATE_PAGE_ACTION . '"', $html );
+		$this->assertStringNotContainsString( 'id="_wpnonce"', $html, 'the list table form has that id already' );
+		$this->assertMatchesRegularExpression( '/name="_wpnonce" value="([^"]+)"/', $html );
+		preg_match( '/name="_wpnonce" value="([^"]+)"/', $html, $nonce );
+		$this->assertSame( 1, wp_verify_nonce( $nonce[1], Petsync_Getting_Started::CREATE_PAGE_ACTION ) );
+	}
+
+	public function test_a_user_who_cannot_make_pages_gets_no_button(): void {
+		$this->log_in_as( 'author' );
+
+		$this->assertSame( '', $this->step( 'Show them on your site' )['action'] );
+	}
+
+	public function test_creating_the_pets_page_makes_a_draft_from_the_pattern(): void {
+		$this->log_in_as( 'administrator' );
+		$_REQUEST['_wpnonce'] = wp_create_nonce( Petsync_Getting_Started::CREATE_PAGE_ACTION );
+		$to                   = $this->capture_redirect();
+
+		( new Petsync_Getting_Started() )->create_pets_page();
+
+		$page_id = Petsync_Getting_Started::draft_pets_page();
+		$this->assertGreaterThan( 0, $page_id );
+		$page = get_post( $page_id );
+		$this->assertSame( 'draft', $page->post_status, 'the admin publishes it' );
+		$this->assertSame( 'Adoptable Pets', $page->post_title );
+		$this->assertSame( Petsync_Getting_Started::pets_page_content(), $page->post_content, "exactly the pattern's blocks" );
+		$this->assertStringContainsString( '<!-- wp:petsync/pet-compare-bar', $page->post_content, 'from the pattern, not the bare grid' );
+		$this->assertSame( get_edit_post_link( $page_id, 'raw' ), $to->location );
+
+		$this->assertStringContainsString( 'Continue your draft pets page', $this->step( 'Show them on your site' )['action'], 'a second click does not make a second page' );
+		$this->assertStringNotContainsString( 'form="', $this->step( 'Show them on your site' )['action'] );
+	}
+
+	public function test_creating_needs_the_nonce(): void {
+		$this->log_in_as( 'administrator' );
+
+		$this->expectException( WPDieException::class );
+		( new Petsync_Getting_Started() )->create_pets_page();
+	}
+
+	public function test_creating_needs_edit_pages(): void {
+		$this->log_in_as( 'author' );
+		$_REQUEST['_wpnonce'] = wp_create_nonce( Petsync_Getting_Started::CREATE_PAGE_ACTION );
+
+		try {
+			( new Petsync_Getting_Started() )->create_pets_page();
+			$this->fail( 'an author made a page' );
+		} catch ( WPDieException $e ) {
+			$this->assertSame( 0, Petsync_Getting_Started::draft_pets_page() );
+		}
+	}
+
+	// ── The stylesheet ───────────────────────────────────────────────────────
+
+	public function test_only_the_empty_list_hides_the_table(): void {
+		$this->log_in_as( 'administrator' );
+		set_current_screen( 'edit-vcps_pet' );
+		$getting_started = new Petsync_Getting_Started();
+
+		$this->assertSame( 'folded petsync-no-pets', $getting_started->body_class( 'folded' ) );
+
+		$this->make_manual_pet();
+		$this->assertSame( 'folded', $getting_started->body_class( 'folded' ), 'getting-started.css hides the table under this class' );
+
+		$css = (string) preg_replace( '#/\*.*?\*/#s', '', (string) file_get_contents( PETSYNC_DIR . 'assets/css/getting-started.css' ) );
+		preg_match_all( '/([^{}]+)\{[^}]*display:\s*none/', $css, $hiding );
+		$this->assertNotEmpty( $hiding[1] );
+		foreach ( preg_split( '/,\s*/', implode( ',', $hiding[1] ) ) as $selector ) {
+			if ( str_contains( $selector, '.wp-list-table' ) || str_contains( $selector, 'subsubsub' ) || str_contains( $selector, 'tablenav' ) ) {
+				$this->assertStringStartsWith( '.petsync-no-pets ', trim( $selector ), 'a rule hiding the list must not apply once there are pets' );
+			}
+		}
+	}
+
+	public function test_the_stylesheet_loads_for_the_next_steps(): void {
+		$this->pets_list_with_a_pet();
+
+		( new Petsync_Getting_Started() )->enqueue( 'edit.php' );
+
+		$this->assertTrue( wp_style_is( 'petsync-getting-started', 'enqueued' ) );
+		wp_dequeue_style( 'petsync-getting-started' );
 	}
 }

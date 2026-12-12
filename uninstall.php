@@ -19,7 +19,8 @@
  *    (wp_template / wp_template_part posts filed under this plugin's
  *    wp_theme term), plus that term itself
  *  - settings, sync-state and editor-preview options
- *  - per-user favorites/comparison meta
+ *  - per-user favorites/comparison meta, and whether each user dismissed
+ *    the Pets list's next steps
  *  - the Pet Staff role, and the pet permissions given to every role
  *
  * Kept even then: pet photos. They are ordinary Media Library attachments,
@@ -242,6 +243,7 @@ function petsync_uninstall(): void {
 	if ( $delete_user_meta ) {
 		delete_metadata( 'user', 0, '_pet_favorites', '', true );
 		delete_metadata( 'user', 0, '_pet_comparison', '', true );
+		delete_metadata( 'user', 0, 'petsync_next_steps_dismissed', '', true );
 	}
 }
 

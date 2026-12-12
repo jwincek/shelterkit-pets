@@ -1,19 +1,22 @@
 /**
- * The getting-started checklist on an empty Pets list (Petsync_Getting_Started).
+ * The getting-started checklist and the next-steps box
+ * (Petsync_Getting_Started).
  *
- * Loaded only while the site has no pets. The empty table, its column
- * headings, the views above it and the pagination say nothing the checklist
- * does not, so they are hidden, as WooCommerce does for an empty product list.
+ * On an empty Pets list (body class petsync-no-pets) the empty table, its
+ * column headings, the views above it and the pagination say nothing the
+ * checklist does not, so they are hidden, as WooCommerce does for an empty
+ * product list. Once there are pets, the list stays and the steps still to do
+ * sit above it in a notice.
  */
 
-#posts-filter .wp-list-table,
-#posts-filter .tablenav.top > :not(.petsync-getting-started),
-.wrap .subsubsub {
+.petsync-no-pets #posts-filter .wp-list-table,
+.petsync-no-pets #posts-filter .tablenav.top > :not(.petsync-getting-started),
+.petsync-no-pets .wrap .subsubsub {
 	display: none;
 }
 
 /* The checklist is printed in the navigation above the table. */
-#posts-filter .tablenav.top {
+.petsync-no-pets #posts-filter .tablenav.top {
 	height: auto;
 }
 
@@ -54,4 +57,26 @@
 .petsync-getting-started__done .dashicons {
 	margin-right: 2px;
 	vertical-align: text-bottom;
+}
+
+.petsync-getting-started__action {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 12px;
+}
+
+.petsync-getting-started__action .description {
+	color: #646970;
+}
+
+/* The next-steps box: a notice, with a close button that is a form's. */
+.petsync-next-steps.notice {
+	position: relative;
+	padding-right: 38px;
+	border-left: 4px solid #72aee6;
+}
+
+.petsync-next-steps .petsync-getting-started__step.is-done p {
+	display: none;
 }
