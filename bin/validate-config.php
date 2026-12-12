@@ -1200,7 +1200,8 @@ $markup_files = array_merge(
 	glob( $root . '/blocks/*/render.php' ) ?: [],
 	glob( $root . '/blocks/*/partials/*.php' ) ?: [],
 	glob( $root . '/parts/*.html' ) ?: [],
-	glob( $root . '/templates/*.html' ) ?: []
+	glob( $root . '/templates/*.html' ) ?: [],
+	glob( $root . '/patterns/*.php' ) ?: []
 );
 foreach ( $markup_files as $markup_file ) {
 	$markup = (string) file_get_contents( $markup_file );
