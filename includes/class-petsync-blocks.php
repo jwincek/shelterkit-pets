@@ -68,9 +68,45 @@ class Petsync_Blocks {
 		add_action( 'init', array( $this, 'register_script_modules' ) );
 		add_action( 'init', array( $this, 'register_blocks' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_interactivity' ) );
+		add_action( 'send_headers', array( $this, 'keep_visitor_lists_out_of_page_caches' ) );
 		add_filter( 'render_block_data', array( $this, 'note_pet_block' ) );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor_assets' ) );
 		add_action( 'enqueue_block_assets', array( $this, 'enqueue_canvas_styles' ) );
+	}
+
+	// === Page caches ===
+
+	/**
+	 * Tell page caches not to store this page when a logged-out visitor with
+	 * saved favorites or a comparison asks for it (#206).
+	 *
+	 * The page's state carries the visitor's lists, from their cookies, which
+	 * a page cache ignores. A stored copy served them to every later visitor,
+	 * and its start-up code saved them as each one's own. The common page
+	 * cache plugins skip a page that defines DONOTCACHEPAGE; caches in front
+	 * of WordPress read the headers.
+	 *
+	 * Every such page, not only pages with pets: whether this one shows any
+	 * is not known yet. A cache still serves this visitor the copies it has;
+	 * it only does not store the ones made for them.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @return bool Whether the page was marked, for tests.
+	 */
+	public function keep_visitor_lists_out_of_page_caches(): bool {
+		if ( is_user_logged_in() || ! Petsync_Helpers::visitor_has_saved_lists() ) {
+			return false;
+		}
+
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- the constant page cache plugins read.
+		}
+		if ( ! headers_sent() ) {
+			nocache_headers();
+		}
+
+		return true;
 	}
 
 	// === Block Bindings ===

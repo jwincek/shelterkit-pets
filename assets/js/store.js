@@ -18,7 +18,12 @@
  * @since 1.0.0
  */
 
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import {
+	store,
+	getConfig,
+	getContext,
+	getElement,
+} from '@wordpress/interactivity';
 import {
 	storage,
 	announce,
@@ -248,7 +253,7 @@ function* doToggleComparison( petId, petName ) {
  * Store definition
  * ========================================================================= */
 
-const { state, actions, callbacks } = store( 'petsync', {
+const { state, actions } = store( 'petsync', {
 	/* -----------------------------------------------------------------
 	 * STATE
 	 * ----------------------------------------------------------------- */
@@ -633,58 +638,82 @@ const { state, actions, callbacks } = store( 'petsync', {
 			}
 		},
 	},
-
-	/* -----------------------------------------------------------------
-	 * CALLBACKS
-	 * ----------------------------------------------------------------- */
-
-	callbacks: {
-		/**
-		 * Initialize global state from localStorage on first load.
-		 */
-		initGlobalState() {
-			if ( state.favorites.length === 0 ) {
-				const stored = storage.get( 'favorites', [] );
-				if ( stored.length > 0 ) {
-					state.favorites = stored;
-				}
-			}
-			if ( state.comparison.length === 0 ) {
-				const stored = storage.get( 'comparison', [] );
-				if ( stored.length > 0 ) {
-					state.comparison = stored;
-				}
-			}
-		},
-
-		/**
-		 * Register a pet from context into the global pets cache.
-		 */
-		registerPet() {
-			const ctx = getContext();
-			if ( ctx.petId ) {
-				actions.cachePet( {
-					id: ctx.petId,
-					name: ctx.petName,
-					image: ctx.petImage,
-					thumb: ctx.petThumb,
-					url: ctx.petUrl,
-					status: ctx.petStatus,
-					breed: ctx.petBreed,
-					animal: ctx.petAnimal,
-					age: ctx.petAge,
-					sex: ctx.petSex,
-					size: ctx.petSize,
-				} );
-			}
-		},
-	},
 } );
+
+/* -----------------------------------------------------------------
+ * THE VISITOR'S OWN LISTS (#206)
+ * ----------------------------------------------------------------- */
+
+/*
+ * A page cache stores a page rendered for one logged-out visitor and serves
+ * it to the next ones, with the first visitor's favorites and comparison in
+ * its state. Start-up code then saved those lists as each later visitor's
+ * own: a new visitor took on someone else's lists, and a returning one lost
+ * theirs to the empty lists of a page cached for a visitor with none.
+ *
+ * So for a logged-out visitor the page's lists are only a first guess. Their
+ * own are in their cookies, which no page cache sees: when those differ from
+ * the page, the page's lists are replaced, from the server when there is
+ * anything to fetch, so that pets that are gone are dropped (#203). Changes
+ * go through updateList(), so a click made meanwhile is not overwritten.
+ * Nothing here saves the page's lists as the visitor's.
+ *
+ * A logged-in visitor's lists come from their account, and page caches do
+ * not serve logged-in visitors.
+ */
+
+/**
+ * Whether two lists hold the same pet IDs in the same order.
+ *
+ * @param {Array} a One list.
+ * @param {Array} b The other.
+ * @return {boolean} The same.
+ */
+const sameIds = ( a, b ) =>
+	a.length === b.length &&
+	a.every( ( id, i ) => Number( id ) === Number( b[ i ] ) );
+
+const ownLists = [
+	[ 'favorites', 'petsync/get-favorites', ( reply ) => reply.favorites ],
+	[ 'comparison', 'petsync/get-comparison', ( reply ) => reply.ids ],
+];
+
+if ( ! getConfig( 'petsync' )?.loggedIn ) {
+	ownLists.forEach( ( [ list, ability, idsIn ] ) => {
+		// A shared comparison link's list is the page's own, by design.
+		if ( list === 'comparison' && state.comparisonFromUrl ) {
+			return;
+		}
+
+		const own = storage.own( list );
+		if ( sameIds( own, state[ list ] || [] ) ) {
+			return;
+		}
+		if ( ! own.length ) {
+			state[ list ] = [];
+			return;
+		}
+
+		updateList( list, () =>
+			executeAbility( ability, null, { method: 'GET' } )
+		)
+			.then( ( { value, isLatest } ) => {
+				if ( ! isLatest || ! Array.isArray( idsIn( value ) ) ) {
+					return;
+				}
+				if ( value.pets?.length ) {
+					actions.cachePets( value.pets );
+				}
+				state[ list ] = idsIn( value );
+				storage.set( list, state[ list ] );
+			} )
+			.catch( () => {} );
+	} );
+}
 
 export {
 	state,
 	actions,
-	callbacks,
 	storage,
 	announce,
 	executeAbility,

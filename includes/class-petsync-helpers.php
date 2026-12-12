@@ -160,6 +160,26 @@ class Petsync_Helpers {
 	}
 
 	/**
+	 * Whether a logged-out visitor's cookies hold any favorites or comparison.
+	 * Only whether the lists are empty: no lookups, as it runs on every page.
+	 *
+	 * @since 3.2.0
+	 */
+	public static function visitor_has_saved_lists(): bool {
+		foreach ( array( 'pet_favorites', 'pet_comparison' ) as $cookie ) {
+			if ( ! isset( $_COOKIE[ $cookie ] ) || ! is_string( $_COOKIE[ $cookie ] ) ) {
+				continue;
+			}
+			$data = json_decode( wp_unslash( $_COOKIE[ $cookie ] ), true ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON-decoded, and only counted.
+			if ( is_array( $data ) && array() !== $data ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * The visitor's favorites: pets that are still published, in the order
 	 * they were added.
 	 *

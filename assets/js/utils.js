@@ -85,6 +85,27 @@ export function adoptedLabel( pet ) {
 /* === Storage (localStorage + cookie fallback for anonymous users) === */
 
 export const storage = {
+	/**
+	 * The visitor's own saved list, from the cookie the server reads: never
+	 * the page's, which a page cache may have rendered for someone else
+	 * (#206). [] when there is none.
+	 *
+	 * @param {'favorites'|'comparison'} key The list.
+	 * @return {number[]} Pet IDs.
+	 */
+	own( key ) {
+		const cookie = document.cookie
+			.split( '; ' )
+			.find( ( part ) => part.startsWith( `pet_${ key }=` ) );
+		try {
+			const value = cookie
+				? JSON.parse( decodeURIComponent( cookie.split( '=' )[ 1 ] ) )
+				: [];
+			return Array.isArray( value ) ? value.map( Number ) : [];
+		} catch {
+			return [];
+		}
+	},
 	get( key, defaultValue = null ) {
 		try {
 			const stored = localStorage.getItem( `petstablished_${ key }` );
@@ -175,7 +196,8 @@ export async function executeAbility(
 		credentials: 'same-origin',
 		headers: {
 			'Content-Type': 'application/json',
-			'X-WP-Nonce': config.nonce,
+			// None for a logged-out visitor: see the shared config (#206).
+			...( config.nonce ? { 'X-WP-Nonce': config.nonce } : {} ),
 		},
 	};
 
