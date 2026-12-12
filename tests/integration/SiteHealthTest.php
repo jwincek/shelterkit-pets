@@ -212,6 +212,10 @@ final class SiteHealthTest extends PetTestCase {
 		$this->assertContains( Petsync_Site_Health::SYNC_TEST, $this->direct_ids( $this->health()->add_tests( array() ) ) );
 	}
 
+	public function test_the_theme_test_runs_on_every_site(): void {
+		$this->assertContains( Petsync_Site_Health::THEME_TEST, $this->direct_ids( $this->health()->add_tests( array() ) ), 'the theme matters before the first pet too' );
+	}
+
 	public function test_other_tests_are_kept(): void {
 		$tests = $this->health()->add_tests( array( 'direct' => array( 'theirs' => array( 'label' => 'Theirs' ) ) ) );
 
@@ -281,12 +285,34 @@ final class SiteHealthTest extends PetTestCase {
 		$this->assertSame( 'recommended', $this->health()->test_card_design()['status'] );
 	}
 
+	public function test_a_classic_theme_is_reported_with_what_still_works(): void {
+		$this->assertFalse( wp_is_block_theme(), 'the suite runs on a classic theme' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$result = $this->health()->test_block_theme();
+		$this->assertSame( 'recommended', $result['status'] );
+		$this->assertStringContainsString( esc_html( (string) wp_get_theme()->get( 'Name' ) ) . ' is a classic theme', $result['description'] );
+		$this->assertStringContainsString( 'Pet blocks placed on a page still work', $result['description'] );
+		$this->assertStringContainsString( 'themes.php', $result['actions'] );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$this->assertSame( '', $this->health()->test_block_theme()['actions'], 'only someone who can switch themes is sent to Themes' );
+	}
+
+	public function test_a_block_theme_is_good(): void {
+		$this->use_block_theme();
+
+		$result = $this->health()->test_block_theme();
+		$this->assertSame( 'good', $result['status'] );
+		$this->assertSame( Petsync_Site_Health::THEME_TEST, $result['test'] );
+	}
+
 	public function test_no_result_is_critical(): void {
 		$this->save_settings( array( 'public_key' => 'abc' ) );
 		Petsync_Sync_Log::record( Petsync_Sync_Log::build_entry( time(), time(), 'cron', 'error', array(), array( 'x' ) ) );
 		update_post_meta( $this->edit_design(), Petsync_Kennel_Cards::SHIPPED_DESIGN_META, 'old' );
 
-		foreach ( array( 'test_contact_details', 'test_sync', 'test_card_design' ) as $test ) {
+		foreach ( array( 'test_contact_details', 'test_sync', 'test_card_design', 'test_block_theme' ) as $test ) {
 			$this->assertNotSame( 'critical', $this->health()->{$test}()['status'], $test );
 		}
 	}

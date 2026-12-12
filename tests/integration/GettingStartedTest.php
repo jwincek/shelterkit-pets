@@ -140,6 +140,7 @@ final class GettingStartedTest extends PetTestCase {
 	 * screen that would refuse them.
 	 */
 	public function test_steps_the_user_cannot_do_are_named_not_linked(): void {
+		$this->use_block_theme();
 		$this->log_in_as( \Petsync\Core\Capabilities::ROLE );
 
 		$details = $this->step( "Enter your shelter's details" )['html'];
@@ -159,6 +160,34 @@ final class GettingStartedTest extends PetTestCase {
 		$this->assertStringContainsString( 'href="http://example.org/adopt/pets/"', $show, 'the pets page itself is public' );
 
 		$this->assertStringContainsString( 'page=petsync-kennel-cards', $this->step( 'Print kennel cards' )['html'] );
+	}
+
+	public function test_on_a_block_theme_the_step_offers_the_pets_page(): void {
+		$this->use_block_theme();
+		$this->log_in_as( 'administrator' );
+
+		$show = $this->step( 'Show them on your site' )['html'];
+		$this->assertStringContainsString( 'href="http://example.org/adopt/pets/"', $show );
+		$this->assertStringContainsString( 'site-editor.php?p=%2Fnavigation', $show );
+		$this->assertStringNotContainsString( 'classic theme', $show );
+		$this->assertStringContainsString( 'favorites and comparison', $this->step( 'Show them on your site' )['action'] );
+	}
+
+	/**
+	 * A classic theme shows the pets archive as a plain list of posts, so the
+	 * step suggests a page with the grid instead of linking the archive (#196).
+	 */
+	public function test_on_a_classic_theme_the_step_suggests_a_page_not_the_pets_page(): void {
+		$this->assertFalse( wp_is_block_theme(), 'the suite runs on a classic theme' );
+		$this->log_in_as( 'administrator' );
+
+		$show = $this->step( 'Show them on your site' )['html'];
+		$this->assertStringNotContainsString( '/adopt/pets/', $show );
+		$this->assertStringContainsString( 'Pet Listing Grid block to a page', $show );
+		$this->assertStringContainsString( 'post-new.php?post_type=page', $show );
+		$this->assertStringContainsString( 'Appearance → Menus', $show );
+		$this->assertStringContainsString( 'Your theme is a classic theme', $show );
+		$this->assertStringNotContainsString( 'comparison', $this->step( 'Show them on your site' )['action'], 'the comparison needs a block theme' );
 	}
 
 	public function test_the_help_tab_lists_the_steps_without_checking_them(): void {

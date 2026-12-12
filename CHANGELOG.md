@@ -75,6 +75,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (#191)
 
 ### Changed
+- **ShelterKit Pets now says it needs a block theme.** Its pet page, pets
+  page and comparison are block templates, which a classic theme never
+  uses: there a pet's own page shows only its description, the pets page is
+  the theme's plain list of posts, and Compare leads to that list. Pet
+  blocks on a page and kennel cards still work. The readme, the plugin's
+  description and a new FAQ say so, Tools → Site Health recommends a block
+  theme when a classic one is active, and on a classic theme the checklist's
+  "Show them on your site" step suggests a page with the Pet Listing Grid
+  instead of linking the pets page, and its button no longer promises a
+  comparison. (#196)
 - **The Sync Log shows its trigger, outcome and counts in words.** It printed
   the stored values (`cron`, `partial`) in English on every site, and the
   counts as `C: 2 · U: 3 · N: 11 · R: 1 · E: 1`. They now read Scheduled,

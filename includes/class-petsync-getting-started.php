@@ -208,7 +208,7 @@ class Petsync_Getting_Started {
 
 		$block = self::link( __( 'Pages → Add New Page', 'shelterkit-pets' ), $page );
 
-		if ( $archive ) {
+		if ( $archive && wp_is_block_theme() ) {
 			$html = sprintf(
 				/* translators: 1: the address of the pets page, linked; 2: where the site's navigation is edited; 3: "Pages → Add New Page". 2 and 3 are links when the user can open them. */
 				esc_html__( 'Your pets have a page of their own, at %1$s. Link it from your site\'s navigation (%2$s), or add the Pet Listing Grid block to a page (%3$s).', 'shelterkit-pets' ),
@@ -216,6 +216,15 @@ class Petsync_Getting_Started {
 				self::link( $where, $navigation ),
 				$block
 			);
+		} elseif ( $archive ) {
+			// A classic theme shows the pets archive as a plain list of posts,
+			// so it is not offered; the grid on a page works on any theme.
+			$html = sprintf(
+				/* translators: 1: "Pages → Add New Page"; 2: where the site's menus are edited. Both are links when the user can open them. */
+				esc_html__( 'Add the Pet Listing Grid block to a page (%1$s), then link that page from your site\'s menu (%2$s).', 'shelterkit-pets' ),
+				$block,
+				self::link( $where, $navigation )
+			) . ' ' . esc_html__( 'Your theme is a classic theme, so a pet\'s own page shows only its description. A block theme shows the full pet page.', 'shelterkit-pets' );
 		} else {
 			$html = sprintf(
 				/* translators: %s: "Pages → Add New Page", a link when the user can open it. */
@@ -256,7 +265,10 @@ class Petsync_Getting_Started {
 			'<button type="submit" class="button button-primary" form="%s">%s</button> <span class="description">%s</span>',
 			esc_attr( self::CREATE_PAGE_ACTION ),
 			esc_html__( 'Create an Adoptable Pets page', 'shelterkit-pets' ),
-			esc_html__( 'A draft page with your pets, their filters, favorites and comparison, ready to publish.', 'shelterkit-pets' )
+			wp_is_block_theme()
+				? esc_html__( 'A draft page with your pets, their filters, favorites and comparison, ready to publish.', 'shelterkit-pets' )
+				// The comparison opens on the pets archive, which a classic theme shows as a plain list.
+				: esc_html__( 'A draft page with your pets, their filters and favorites, ready to publish.', 'shelterkit-pets' )
 		);
 	}
 

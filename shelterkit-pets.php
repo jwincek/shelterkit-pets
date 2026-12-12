@@ -2,7 +2,7 @@
 /**
  * Plugin Name: ShelterKit Pets
  * Plugin URI: https://github.com/jwincek/shelterkit-pets
- * Description: Adoptable pet listings for animal shelters — blocks for cards, grids, filters, galleries, favorites and comparison, with sync from Petstablished.
+ * Description: Adoptable pet listings for animal shelters — blocks for cards, grids, filters, galleries, favorites and comparison, with sync from Petstablished. Needs a block theme.
  * Version: 3.1.0
  * Requires at least: 6.9
  * Requires PHP: 8.1

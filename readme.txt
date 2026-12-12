@@ -22,6 +22,8 @@ Built on the modern WordPress stack — the Abilities API, Block Bindings, and t
 
 Petstablished is the supported platform today; support for additional shelter-management platforms (such as Shelterluv) is planned. No platform account is required — the plugin works standalone.
 
+ShelterKit Pets needs a block theme, such as Twenty Twenty-Five, for its pet pages. On a classic theme, pet blocks placed on a page and kennel cards still work, but a pet's own page shows only its description; see the FAQ.
+
 **Features**
 
 * Printable kennel cards: pick the animals, choose a size, print. Four to a sheet, two to a sheet, or one per page. A bonded pet's card names the animal it must be adopted with.
@@ -86,6 +88,8 @@ When a pet has a YouTube video — imported from Petstablished, or added by hand
 
 == Installation ==
 
+ShelterKit Pets needs a block theme for its pet pages. If yours is a classic theme, **Tools → Site Health** says so and explains what still works.
+
 1. Upload the plugin folder to `/wp-content/plugins/`, or install it through the Plugins screen in WordPress.
 2. Activate the plugin through the **Plugins** screen.
 3. Go to **Pets → Add New** and enter your first animal — name, photo, description, and the species/breed/age/size details in the sidebar panels.
@@ -102,6 +106,12 @@ Until the first pet is added, the **Pets** list shows these steps as a checklist
 No. You can add pets by hand from the WordPress editor — name, photo, description, species, breed, age, size, sex and color, plus adoption fee, health and compatibility details. Every block works the same either way.
 
 If you already keep your animals in a spreadsheet, **Pets → Import** will take it in one pass rather than making you retype it. And if you do use Petstablished, connect it and your listings are imported and kept up to date automatically.
+
+= Does it work with my theme? =
+
+With any block theme, such as Twenty Twenty-Five: each pet gets a page of its own with its photos, details and adoption button, the pets page lists them all with filters, and visitors can compare pets side by side. These pages are block templates, and only a block theme uses them.
+
+On a classic theme, some things still work: pet blocks placed on a page, including the **Adoptable pets page** pattern, and printing kennel cards. But a pet's own page shows only its description, the pets page is the theme's plain list of posts, and **Compare** leads to that list instead of a comparison. **Tools → Site Health** tells you which kind of theme you have.
 
 = I have a spreadsheet of animals. Can I upload it? =
 
