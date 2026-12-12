@@ -37,6 +37,8 @@ class Petsync_Site_Health {
 
 	public const DESIGN_TEST = 'petsync_kennel_card_design';
 
+	public const THEME_TEST = 'petsync_block_theme';
+
 	/**
 	 * The Info tab section's key.
 	 */
@@ -80,6 +82,11 @@ class Petsync_Site_Health {
 			'test'  => array( $this, 'test_card_design' ),
 		);
 
+		$tests['direct'][ self::THEME_TEST ] = array(
+			'label' => __( 'Theme for pet pages', 'shelterkit-pets' ),
+			'test'  => array( $this, 'test_block_theme' ),
+		);
+
 		return $tests;
 	}
 
@@ -111,6 +118,52 @@ class Petsync_Site_Health {
 			__( 'Kennel cards print without an address, phone number or email, and search engines are not told where your animals are.', 'shelterkit-pets' ),
 			self::action( __( 'Enter your shelter\'s details', 'shelterkit-pets' ), $url ),
 			__( 'ShelterKit', 'shelterkit-pets' )
+		);
+	}
+
+	/**
+	 * A classic theme, which can't show the plugin's pet pages.
+	 *
+	 * The pet page, the pets archive and the comparison are block templates,
+	 * which only a block theme uses. On a classic theme a pet's page falls
+	 * back to the theme's single post template and shows only the
+	 * description, and the compare bar sends visitors to an archive that
+	 * holds no comparison. Pet blocks on a page and kennel cards still work.
+	 *
+	 * @return array<string, mixed> A Site Health result.
+	 */
+	public function test_block_theme(): array {
+		$theme = wp_get_theme()->get( 'Name' );
+		$theme = is_string( $theme ) && '' !== $theme ? $theme : get_stylesheet();
+
+		if ( wp_is_block_theme() ) {
+			return self::result(
+				self::THEME_TEST,
+				'good',
+				__( 'Your theme can show pet pages', 'shelterkit-pets' ),
+				sprintf(
+					/* translators: %s: the active theme's name. */
+					__( '%s is a block theme, so each pet has a page of its own and visitors can compare pets.', 'shelterkit-pets' ),
+					$theme
+				),
+				''
+			);
+		}
+
+		$actions = current_user_can( 'switch_themes' )
+			? self::action( __( 'Choose a block theme', 'shelterkit-pets' ), admin_url( 'themes.php' ) )
+			: '';
+
+		return self::result(
+			self::THEME_TEST,
+			'recommended',
+			__( 'Your theme can\'t show pet pages', 'shelterkit-pets' ),
+			sprintf(
+				/* translators: %s: the active theme's name. */
+				__( 'ShelterKit Pets needs a block theme for its pet pages, and %s is a classic theme. On it, a pet\'s own page shows only its description, the pets page is a plain list of posts, and Compare leads to that list instead of a comparison. Pet blocks placed on a page still work, and so does printing kennel cards.', 'shelterkit-pets' ),
+				$theme
+			),
+			$actions
 		);
 	}
 

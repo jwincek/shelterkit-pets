@@ -39,6 +39,41 @@ abstract class PetTestCase extends WP_UnitTestCase {
 	}
 
 	/**
+	 * What use_block_theme() replaced: the theme directories and the active
+	 * theme. Null when the test did not switch.
+	 *
+	 * @var array{0: array<int, string>, 1: string}|null
+	 */
+	private ?array $theme_before = null;
+
+	public function tear_down(): void {
+		if ( null !== $this->theme_before ) {
+			$GLOBALS['wp_theme_directories'] = $this->theme_before[0]; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restores what use_block_theme() changed, as core's theme tests do.
+			search_theme_directories( true );
+			wp_clean_themes_cache();
+			switch_theme( $this->theme_before[1] );
+			$this->theme_before = null;
+		}
+
+		parent::tear_down();
+	}
+
+	/**
+	 * Switch to the test library's block theme for this test. The suite runs
+	 * on `default`, a classic theme. Restored in tear_down().
+	 */
+	protected function use_block_theme(): void {
+		$this->theme_before = array( $GLOBALS['wp_theme_directories'], get_stylesheet() );
+
+		register_theme_directory( DIR_TESTDATA . '/themedir1' );
+		search_theme_directories( true );
+		wp_clean_themes_cache();
+		switch_theme( 'block-theme' );
+
+		$this->assertTrue( wp_is_block_theme(), 'the test library ships a block theme' );
+	}
+
+	/**
 	 * A pet with no provider — as if created by hand in the editor.
 	 *
 	 * @param array<string, mixed> $args Overrides for wp_insert_post.
