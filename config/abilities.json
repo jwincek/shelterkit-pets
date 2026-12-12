@@ -1,8 +1,6 @@
 {
   "abilities": {
     "petsync/get-pet": {
-      "label": "Get Pet",
-      "description": "Retrieves a single pet by post ID with full hydrated data.",
       "category": "pets",
       "permission": "public",
       "meta": {
@@ -187,8 +185,6 @@
       }
     },
     "petsync/list-pets": {
-      "label": "List Pets",
-      "description": "Retrieves a paginated list of pets with taxonomy and compatibility filters.",
       "category": "pets",
       "permission": "public",
       "meta": {
@@ -291,8 +287,6 @@
       }
     },
     "petsync/filter-pets": {
-      "label": "Filter Pets",
-      "description": "Retrieves filtered, paginated pets with live filter counts for each taxonomy value.",
       "category": "pets",
       "permission": "public",
       "meta": {
@@ -439,8 +433,6 @@
       }
     },
     "petsync/batch-get-pets": {
-      "label": "Batch Get Pets",
-      "description": "Retrieves multiple pets by their post IDs in one request.",
       "category": "pets",
       "permission": "public",
       "meta": {
@@ -489,8 +481,6 @@
       }
     },
     "petsync/get-filter-options": {
-      "label": "Get Filter Options",
-      "description": "Retrieves all available filter values from pet taxonomies with term counts.",
       "category": "pets",
       "permission": "public",
       "meta": {
@@ -531,8 +521,6 @@
       }
     },
     "petsync/toggle-favorite": {
-      "label": "Toggle Favorite",
-      "description": "Adds or removes a pet from the current user's favorites list.",
       "category": "pets",
       "permission": "public_with_session",
       "meta": {
@@ -578,8 +566,6 @@
       }
     },
     "petsync/get-favorites": {
-      "label": "Get Favorites",
-      "description": "Retrieves the current user's favorite pet IDs and hydrated pet data.",
       "category": "pets",
       "permission": "public_with_session",
       "meta": {
@@ -613,8 +599,6 @@
       }
     },
     "petsync/clear-favorites": {
-      "label": "Clear All Favorites",
-      "description": "Removes all pets from the current user's favorites list in a single operation.",
       "category": "pets",
       "permission": "public_with_session",
       "meta": {
@@ -646,8 +630,6 @@
       }
     },
     "petsync/update-comparison": {
-      "label": "Update Comparison",
-      "description": "Manages the pet comparison list: add, remove, clear, or set pets.",
       "category": "pets",
       "permission": "public_with_session",
       "meta": {
@@ -721,8 +703,6 @@
       }
     },
     "petsync/get-comparison": {
-      "label": "Get Comparison",
-      "description": "Retrieves the current comparison list with hydrated pet data and share URL.",
       "category": "pets",
       "permission": "public_with_session",
       "meta": {
@@ -765,8 +745,6 @@
       }
     },
     "petsync/get-adoption-stats": {
-      "label": "Get Adoption Stats",
-      "description": "Retrieves aggregate adoption statistics for use in block bindings and archive pages.",
       "category": "pets",
       "permission": "public",
       "meta": {
@@ -827,8 +805,6 @@
       }
     },
     "petsync/check-adoptions": {
-      "label": "Check Adoptions",
-      "description": "Says which of the given pets were adopted, including pets the site no longer shows, so a site that featured one can say it found a home. Answers only for pets the site has published at some point, and says nothing else about an unlisted pet. Also gives the address of the page listing the pets still waiting.",
       "category": "pets",
       "permission": "public",
       "meta": {
@@ -878,8 +854,6 @@
       }
     },
     "petsync/set-pet-gallery": {
-      "label": "Set Pet Gallery",
-      "description": "Replaces a pet's hand-curated gallery with the given attachments. An empty list clears it, which for an imported pet restores its provider images.",
       "category": "pets",
       "permission": "edit_pets",
       "meta": {

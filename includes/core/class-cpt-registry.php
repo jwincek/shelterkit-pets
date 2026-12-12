@@ -45,7 +45,7 @@ class CPT_Registry {
 			register_post_type(
 				$slug,
 				[
-					'labels'          => self::build_labels( $config['labels'] ),
+					'labels'          => Labels::post_type( $slug ),
 					'public'          => $config['public'] ?? false,
 					'show_ui'         => $config['show_ui'] ?? true,
 					'show_in_menu'    => $config['show_in_menu'] ?? true,
@@ -101,7 +101,7 @@ class CPT_Registry {
 
 		foreach ( $taxonomies as $slug => $config ) {
 			$args = [
-				'labels'             => self::build_labels( $config['labels'] ),
+				'labels'             => Labels::taxonomy( $slug ),
 				'public'             => $config['public'] ?? true,
 				'show_ui'            => $config['show_ui'] ?? true,
 				'show_in_rest'       => $config['show_in_rest'] ?? true,
@@ -279,7 +279,7 @@ class CPT_Registry {
 					$prefix . $field,
 					[
 						'type'              => self::map_type( $declared_type ),
-						'description'       => $editable['label'] ?? $field,
+						'description'       => Labels::field( $field ),
 						'single'            => true,
 						'show_in_rest'      => self::rest_visibility( true, null, $declared_type, in_array( $field, $staff_only, true ) ),
 						'sanitize_callback' => self::get_sanitizer( $declared_type ),
@@ -311,29 +311,6 @@ class CPT_Registry {
 		}
 
 		return ( $in_rest && $schema ) ? [ 'schema' => $schema ] : $in_rest;
-	}
-
-	/**
-	 * Build standard WordPress labels from a simple singular/plural config.
-	 */
-	private static function build_labels( array $config ): array {
-		$singular = $config['singular'];
-		$plural   = $config['plural'];
-
-		return [
-			'name'               => $plural,
-			'singular_name'      => $singular,
-			'menu_name'          => $config['menu_name'] ?? $plural,
-			'all_items'          => "All $plural",
-			'add_new'            => 'Add New',
-			'add_new_item'       => "Add New $singular",
-			'edit_item'          => "Edit $singular",
-			'new_item'           => "New $singular",
-			'view_item'          => "View $singular",
-			'search_items'       => "Search $plural",
-			'not_found'          => "No $plural found",
-			'not_found_in_trash' => "No $plural found in Trash",
-		];
 	}
 
 	/**
