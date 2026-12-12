@@ -1,0 +1,14 @@
+/**
+ * The "What's new" notice on the Pets screens (#191). Its close button is a
+ * form button, not WordPress's script-added one, so it needs the room that
+ * `.is-dismissible` would have made.
+ */
+.petsync-whats-new.notice {
+	position: relative;
+	padding-right: 38px;
+}
+
+.petsync-whats-new ul {
+	list-style: disc;
+	padding-left: 1.5em;
+}

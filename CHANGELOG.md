@@ -65,6 +65,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   list, kennel cards and the public pets page before installing anything.
   It shows to everyone once the preview is made public on WordPress.org.
   (#190)
+- **A short "What's new" note on the Pets screens after an update.** When an
+  update changes how people work, the Pets screens say so once, in a sentence
+  or two, until each person closes it. Each note goes only to the people it
+  concerns: Pet Staff hear about their own work, administrators about
+  settings. Most updates have no note and show nothing. A new install, and
+  anyone added after the update, sees none. This release's notes point out
+  the new Help tabs, the Site Health checks and Restore the shipped design.
+  (#191)
 
 ### Changed
 - **The Sync Log shows its trigger, outcome and counts in words.** It printed

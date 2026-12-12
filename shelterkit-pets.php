@@ -82,6 +82,9 @@ register_activation_hook(
 			// took a pet permission away from a role would get it back each time
 			// the plugin was deactivated and activated again.
 			\Petsync\Core\Capabilities::install();
+			// A new install is told nothing about what is new in the version it
+			// started with (#191).
+			Petsync_Whats_New::record_new_install();
 		}
 
 		// Flush rewrite rules so /pets/ and taxonomy archives work immediately.
@@ -292,6 +295,7 @@ function petsync_init(): void {
 		new Petsync_Getting_Started();
 		new Petsync_Help();
 		new Petsync_Site_Health();
+		new Petsync_Whats_New();
 	}
 	new Petsync_Sync();
 }
@@ -540,6 +544,7 @@ function petsync_run_migrations( bool $dry_run = false, ?callable $reporter = nu
 			// migration 13 would have added here. Activation does the same,
 			// but a site can load the plugin without activating it.
 			\Petsync\Core\Capabilities::install();
+			Petsync_Whats_New::record_new_install();
 		}
 		$result['completed'] = PETSYNC_DB_VERSION;
 		$result['new']       = true;

@@ -21,24 +21,31 @@ release gathers them under the version number. On a branch named
    tag in the Live Preview blueprint. Validator check 8 fails the build if
    any of them disagree.
 
-2. **Finish `CHANGELOG.md`.** Rename `[Unreleased]` to `[X.Y.Z] - date`,
+2. **Decide whether the release needs a "What's new" note.** Most do not.
+   Add one to `Petsync_Whats_New::notes()`, keyed by the version, only when
+   the release changes how someone works or adds something they would not
+   find by themselves: one or two sentences, for the capability it concerns.
+   A note can also land with its feature, keyed to the coming version; it
+   stays hidden until the version is bumped.
+
+3. **Finish `CHANGELOG.md`.** Rename `[Unreleased]` to `[X.Y.Z] - date`,
    check it is grouped as Security, Added, Changed, Deprecated and Fixed, and
    read it through once as a whole: entries written one pull request at a time
    can repeat or contradict each other.
 
-3. **Write `readme.txt`:** a `= X.Y.Z =` entry under `== Changelog ==`, and an
+4. **Write `readme.txt`:** a `= X.Y.Z =` entry under `== Changelog ==`, and an
    entry under `== Upgrade Notice ==` of **300 characters or fewer**, which is
    all WordPress.org displays. Put whatever a shelter must act on first.
 
-4. **Check `Tested up to`.** Validator check 12 requires it to match the
+5. **Check `Tested up to`.** Validator check 12 requires it to match the
    newest WordPress in the CI matrix, so claiming a new version means adding it
    to the matrix in `.github/workflows/ci.yml` and seeing the suite pass there.
 
-5. **Run every check against the build:** the commands in
+6. **Run every check against the build:** the commands in
    [CONTRIBUTING.md](CONTRIBUTING.md#quality-checks), then Plugin Check
    against `build/shelterkit-pets` with `--slug=shelterkit-pets`.
 
-6. **Do a clean-install pass** (below) when the release changes anything a
+7. **Do a clean-install pass** (below) when the release changes anything a
    fresh site meets differently: activation, uninstall, scripts, defaults.
 
 ### Choosing the number
@@ -145,8 +152,11 @@ the live preview fetches from it.
 
 To try a blueprint before it ships, open
 `https://playground.wordpress.net/?blueprint-url=` followed by the raw GitHub
-address of the file on a pushed branch. That installs the released plugin, so
-it tests the released pair, not the branch's code.
+address of the file on a pushed branch. Once the pull request is merged, use
+`main` instead: GitHub deletes a merged branch, and the old address returns
+404, which Playground reports as a blueprint it could not download. Either
+way it installs the released plugin, so it tests the released pair, not the
+branch's code.
 
 WordPress.org shows the button only to the plugin's committers until a
 committer sets the preview to public in the **Advanced** view of the plugin's
