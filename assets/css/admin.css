@@ -98,12 +98,6 @@
 	color: #721c24;
 }
 
-.ps-sync-log .counts code {
-	background: none;
-	padding: 0;
-	font-size: 13px;
-}
-
 .ps-sync-log .detail-row td {
 	background: #f6f7f7;
 	padding: 12px 16px;

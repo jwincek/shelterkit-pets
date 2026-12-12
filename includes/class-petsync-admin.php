@@ -369,6 +369,10 @@ class Petsync_Admin {
 			printf( '<option value="%s" %s>%s</option>', esc_attr( $value ), selected( $settings['sync_interval'], $value, false ), esc_html( $label ) );
 		}
 		echo '</select>';
+		printf(
+			'<p class="description">%s</p>',
+			esc_html__( 'Scheduled syncs run through WP-Cron, which starts them when someone visits the site, so on a quiet site a sync can start late. Sync Now runs one straight away.', 'shelterkit-pets' )
+		);
 	}
 
 	public function render_batch_size_field(): void {
@@ -378,7 +382,7 @@ class Petsync_Admin {
 			<p class="description">%s</p>',
 			esc_attr( self::OPTION_NAME ),
 			(int) $settings['batch_size'],
-			esc_html__( 'Number of pets to process per batch (1-50). Lower values for shared hosting.', 'shelterkit-pets' )
+			esc_html__( 'How many pets Sync Now handles in each request, from 1 to 50. If Sync Now stops partway through, try a lower number. Scheduled syncs are not affected.', 'shelterkit-pets' )
 		);
 	}
 
@@ -474,6 +478,28 @@ class Petsync_Admin {
 		<?php
 	}
 
+	/**
+	 * What the Sync Log calls a trigger or an outcome.
+	 *
+	 * The log stores these as fixed words (see Petsync_Sync_Log::build_entry()),
+	 * which the screen used to print as they were, in English on every site.
+	 *
+	 * @since 3.2.0
+	 *
+	 * @param string $value A stored trigger or outcome.
+	 */
+	private static function sync_log_label( string $value ): string {
+		$labels = array(
+			'manual'  => __( 'Sync Now', 'shelterkit-pets' ),
+			'cron'    => __( 'Scheduled', 'shelterkit-pets' ),
+			'success' => __( 'Complete', 'shelterkit-pets' ),
+			'partial' => __( 'Partial', 'shelterkit-pets' ),
+			'error'   => __( 'Failed', 'shelterkit-pets' ),
+		);
+
+		return $labels[ $value ] ?? $value;
+	}
+
 	public function render_sync_log_page(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
@@ -539,25 +565,29 @@ class Petsync_Admin {
 								</td>
 								<td class="col-trigger">
 									<span class="ps-badge ps-badge-trigger-<?php echo esc_attr( $trigger ); ?>">
-										<?php echo esc_html( $trigger ); ?>
+										<?php echo esc_html( self::sync_log_label( $trigger ) ); ?>
 									</span>
 								</td>
 								<td class="col-outcome">
 									<span class="ps-badge ps-badge-outcome-<?php echo esc_attr( $outcome ); ?>">
-										<?php echo esc_html( $outcome ); ?>
+										<?php echo esc_html( self::sync_log_label( $outcome ) ); ?>
 									</span>
 									<?php if ( $note ) : ?>
 										<span class="note"><?php echo esc_html( $note ); ?></span>
 									<?php endif; ?>
 								</td>
 								<td class="col-counts counts">
-									<code>
-										C: <?php echo (int) ( $stats['created'] ?? 0 ); ?> ·
-										U: <?php echo (int) ( $stats['updated'] ?? 0 ); ?> ·
-										N: <?php echo (int) ( $stats['unchanged'] ?? 0 ); ?> ·
-										R: <?php echo (int) ( $stats['removed'] ?? 0 ); ?> ·
-										E: <?php echo (int) ( $stats['errors'] ?? 0 ); ?>
-									</code>
+									<?php
+									printf(
+										/* translators: Pets a sync handled. 1: created, 2: updated, 3: unchanged, 4: removed (made drafts), 5: with errors. */
+										esc_html__( 'Created %1$d · Updated %2$d · Unchanged %3$d · Removed %4$d · Errors %5$d', 'shelterkit-pets' ),
+										(int) ( $stats['created'] ?? 0 ),
+										(int) ( $stats['updated'] ?? 0 ),
+										(int) ( $stats['unchanged'] ?? 0 ),
+										(int) ( $stats['removed'] ?? 0 ),
+										(int) ( $stats['errors'] ?? 0 )
+									);
+									?>
 								</td>
 								<td class="col-details">
 									<button type="button" class="button-link ps-detail-toggle" data-target="<?php echo esc_attr( $detail_id ); ?>">

@@ -52,6 +52,21 @@ class Petsync_Kennel_Cards {
 	private const CAPABILITY = \Petsync\Core\Capabilities::EDIT_OTHERS_PETS;
 
 	/**
+	 * Whether the current user can change the card design.
+	 *
+	 * The design is a template part, edited in the Site Editor, which WordPress
+	 * opens only to users with edit_theme_options. Printing needs less, so Pet
+	 * Staff print cards without being able to change them. They used to be
+	 * shown Edit card design anyway, which led to WordPress's "not allowed"
+	 * page, and the pet picker for the editor beside it.
+	 *
+	 * @since 3.2.0
+	 */
+	public static function can_edit_design(): bool {
+		return current_user_can( 'edit_theme_options' );
+	}
+
+	/**
 	 * Card sizes, as CSS class plus how many fit a Letter/A4 sheet.
 	 *
 	 * @return array<string, array{label: string, per_sheet: int}>
@@ -211,7 +226,9 @@ class Petsync_Kennel_Cards {
 	 * needs a nonce.
 	 */
 	private function maybe_save_preview_pet(): void {
-		if ( empty( $_POST['petsync_set_preview_pet'] ) ) {
+		// The pet stands in only in the Site Editor, so only someone who can
+		// open it may choose one.
+		if ( empty( $_POST['petsync_set_preview_pet'] ) || ! self::can_edit_design() ) {
 			return;
 		}
 
@@ -331,17 +348,29 @@ class Petsync_Kennel_Cards {
 		?>
 		<div class="wrap petsync-kennel">
 			<h1 class="wp-heading-inline"><?php esc_html_e( 'Kennel Cards', 'shelterkit-pets' ); ?></h1>
-			<a href="<?php echo esc_url( $this->get_design_edit_url() ); ?>" class="page-title-action">
-				<?php esc_html_e( 'Edit card design', 'shelterkit-pets' ); ?>
-			</a>
+			<?php if ( self::can_edit_design() ) : ?>
+				<a href="<?php echo esc_url( $this->get_design_edit_url() ); ?>" class="page-title-action">
+					<?php esc_html_e( 'Edit card design', 'shelterkit-pets' ); ?>
+				</a>
+			<?php endif; ?>
 
 			<p class="description">
-				<?php esc_html_e( 'Choose the pets to print. Every card uses the Kennel Card design — edit that once and all cards follow it.', 'shelterkit-pets' ); ?>
+				<?php
+				if ( self::can_edit_design() ) {
+					esc_html_e( 'Choose the pets to print. Every card uses the Kennel Card design — edit that once and all cards follow it.', 'shelterkit-pets' );
+				} else {
+					esc_html_e( 'Choose the pets to print. Every card uses the same design, which an administrator can change.', 'shelterkit-pets' );
+				}
+				?>
 			</p>
 
 			<?php $this->render_shelter_details_notice(); ?>
 
-			<?php $this->render_preview_picker( $pets ); ?>
+			<?php
+			if ( self::can_edit_design() ) {
+				$this->render_preview_picker( $pets );
+			}
+			?>
 
 			<?php if ( ! $this->get_card_template() ) : ?>
 				<div class="notice notice-error">

@@ -285,6 +285,7 @@ function petsync_init(): void {
 		new Petsync_Kennel_Cards();
 		new Petsync_Pet_List();
 		new Petsync_Getting_Started();
+		new Petsync_Help();
 	}
 	new Petsync_Sync();
 }

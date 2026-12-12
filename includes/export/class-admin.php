@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Admin {
 
-	private const PAGE_SLUG = 'shelterkit-pets-export';
+	public const PAGE_SLUG = 'shelterkit-pets-export';
 
 	/**
 	 * Core gates Tools → Export with this, and this is the same job.
@@ -126,7 +126,7 @@ class Admin {
 								<?php esc_html_e( 'Include drafts, pending and private pets', 'shelterkit-pets' ); ?>
 							</label>
 							<p class="description">
-								<?php esc_html_e( 'For a complete backup. Each row keeps its post_status, so importing the file into an empty site does not publish them.', 'shelterkit-pets' ); ?>
+								<?php esc_html_e( 'For a complete backup. The post_status column records whether each pet is published, so importing the file into an empty site does not publish drafts.', 'shelterkit-pets' ); ?>
 							</p>
 						</td>
 					</tr>
@@ -135,8 +135,8 @@ class Admin {
 						<td>
 							<select name="provider" id="skx-provider">
 								<option value=""><?php esc_html_e( 'All', 'shelterkit-pets' ); ?></option>
-								<option value="manual"><?php esc_html_e( 'Entered by hand', 'shelterkit-pets' ); ?></option>
-								<option value="<?php echo esc_attr( \Petsync_Sync::PROVIDER ); ?>"><?php esc_html_e( 'Synced from the provider', 'shelterkit-pets' ); ?></option>
+								<option value="manual"><?php esc_html_e( 'Added by hand or from a spreadsheet', 'shelterkit-pets' ); ?></option>
+								<option value="<?php echo esc_attr( \Petsync_Sync::PROVIDER ); ?>"><?php esc_html_e( 'Synced from Petstablished', 'shelterkit-pets' ); ?></option>
 							</select>
 						</td>
 					</tr>
