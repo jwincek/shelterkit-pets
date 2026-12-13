@@ -12,9 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   selected filters and highlights in every pet block. Shelter Details warns
   when white text on it falls below the 4.5:1 contrast guideline, since
   buttons print white text on it. It is stored with the shelter's other
-  details, which ShelterKit Donations and Events share, so they can use it
-  too once they carry the same version of the Shelter Details screen
-  (1.2.0). (#168)
+  details, which ShelterKit Donations shares. On a site with both plugins,
+  this plugin's newer copy of Shelter Details (1.4.0) runs the screen, so
+  the field is there now; Donations can use the color once it carries the
+  same copy. (#168)
+- **A Tax ID (EIN) field in Shelter Details,** which ShelterKit Donations
+  added for its receipts. With structured data switched on, it is described
+  as the shelter's `taxID`. (#111)
 - **An Accent color for each pet block,** on the block's Styles tab. It wins
   over the Brand color inside that block and the blocks in it, such as
   Pet Details' buttons. A color from the theme's palette is stored by name,
@@ -32,7 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Twenty-Three: hover and pressed states used WordPress's blue beside the
   theme's color. They now use a darker shade of the theme's own color, and
   so do the Pet Details adoption button, which was always blue, and the
-  slider's selected thumbnail. (#168)
+  slider's selected thumbnail. Twenty Twenty-Three's lime is light enough
+  that white button text on it is hard to read, before this change and
+  after; a darker Brand color fixes that. (#168)
 - **Greys, borders and panel backgrounds follow the theme.** They used to
   come from theme color names that mean something different in each theme,
   or from fixed light greys. Now they are worked out from each block's own
@@ -54,6 +60,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   filters look the same on Twenty Twenty-Four as elsewhere. (#170)
 
 ### Fixed
+- **Saving Shelter Details while ShelterKit Donations was deactivated
+  erased the Tax ID** that Donations had stored. Saving now keeps every
+  detail, including ones only a newer ShelterKit plugin knows about. (#111)
 - **Muted text that was hard to read.** Some labels used a pale blue-grey
   from WordPress's default palette, at about 2:1 against white. (#170)
 - **Buttons, fields and menus inside pet blocks take the page's text

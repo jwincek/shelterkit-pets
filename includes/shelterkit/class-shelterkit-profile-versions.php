@@ -2,7 +2,12 @@
 /**
  * Which copy of the shelter profile wins.
  *
- * SHARED FILE — byte-identical in every ShelterKit plugin. Edit it here, then
+ * SHARED FILE — identical in every ShelterKit plugin except for the text
+ * domain, which MUST be the host plugin's own slug. WordPress.org's Plugin
+ * Check treats a foreign domain as an error, not a warning, so a copy carrying
+ * a sibling's domain cannot pass review; and `wp i18n make-pot` extracts by
+ * domain, so a foreign one leaves these labels out of every POT and
+ * untranslatable everywhere. Change nothing else when copying. Edit it here, then
  * copy it across. Do not namespace it and do not rename it: the whole mechanism
  * is that several plugins can carry the same class and exactly one of them
  * defines it.

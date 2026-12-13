@@ -2,7 +2,12 @@
 /**
  * Who the shelter is.
  *
- * SHARED FILE — byte-identical in every ShelterKit plugin. Loaded by
+ * SHARED FILE — identical in every ShelterKit plugin except for the text
+ * domain, which MUST be the host plugin's own slug. WordPress.org's Plugin
+ * Check treats a foreign domain as an error, not a warning, so a copy carrying
+ * a sibling's domain cannot pass review; and `wp i18n make-pot` extracts by
+ * domain, so a foreign one leaves these labels out of every POT and
+ * untranslatable everywhere. Change nothing else when copying. Loaded by
  * ShelterKit_Profile_Versions, which picks the highest copy present. Edit here,
  * then copy across; do not namespace it and do not rename it.
  *
@@ -17,7 +22,7 @@
  * or Donations do the same if they are. Any one of them works installed alone.
  *
  * @package ShelterKit
- * @version 1.2.0
+ * @version 1.4.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -26,7 +31,7 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 
 	class ShelterKit_Profile {
 
-		public const VERSION = '1.2.0';
+		public const VERSION = '1.4.0';
 
 		/**
 		 * Deliberately not prefixed with any one plugin's name. The profile
@@ -42,6 +47,18 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 		/**
 		 * Field => sanitiser. The list IS the schema: everything else here
 		 * iterates it, so adding a field is one line.
+		 *
+		 * tax_id is the organisation's registration number (an EIN in the US).
+		 * It reads as a Donations concern because a receipt is where people
+		 * see it, but it identifies the shelter, not the donation: schema.org
+		 * carries it as Organization.taxID, which the AnimalShelter emitter in
+		 * Pets can use, and a theme footer is the other obvious consumer.
+		 * Storing it per-plugin is what produced two disagreeing copies in
+		 * Donations before this existed.
+		 *
+		 * brand_color is the shelter's own color, which blocks use for buttons,
+		 * links and highlights in place of the theme's. It is printed into
+		 * stylesheets, so its sanitiser keeps a hex color and nothing else.
 		 *
 		 * Deliberately omitted for now: opening hours and geo coordinates.
 		 * Both want a structured shape rather than a string — schema.org's
@@ -63,6 +80,7 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 				'phone'          => 'sanitize_text_field',
 				'email'          => 'sanitize_email',
 				'url'            => 'esc_url_raw',
+				'tax_id'         => 'sanitize_text_field',
 				'brand_color'    => array( self::class, 'sanitize_color' ),
 			);
 		}
@@ -84,6 +102,7 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 				'phone'          => __( 'Phone', 'shelterkit-pets' ),
 				'email'          => __( 'Email', 'shelterkit-pets' ),
 				'url'            => __( 'Website', 'shelterkit-pets' ),
+				'tax_id'         => __( 'Tax ID (EIN)', 'shelterkit-pets' ),
 				'brand_color'    => __( 'Brand color', 'shelterkit-pets' ),
 			);
 		}
@@ -94,7 +113,7 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 		 * The Brand color is printed into stylesheets, so nothing but a hex
 		 * color is kept. Arrays come back as '', not as "Array".
 		 *
-		 * @since 1.2.0
+		 * @since 1.4.0
 		 *
 		 * @param mixed $value Posted value.
 		 */
@@ -110,7 +129,7 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 		 * light color gets a warning on the screen. 4.5 is the guideline for
 		 * ordinary text.
 		 *
-		 * @since 1.2.0
+		 * @since 1.4.0
 		 *
 		 * @param string $hex A color sanitize_color() accepted.
 		 */
@@ -218,7 +237,15 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 				$clean[ $field ] = call_user_func( $sanitiser, $input[ $field ] );
 			}
 
-			update_option( self::OPTION, $clean );
+			// Merge rather than replace. A copy only knows the fields IT
+			// declares, so replacing drops anything a newer copy stored: with
+			// Donations deactivated, saving from an older Pets would silently
+			// lose tax_id. Merging makes the option forward-compatible in both
+			// directions and removes any need to keep copies in lockstep.
+			$stored = get_option( self::OPTION, array() );
+			$stored = is_array( $stored ) ? $stored : array();
+
+			update_option( self::OPTION, array_merge( $stored, $clean ) );
 		}
 
 		// ─── Admin screen ───────────────────────────────────────────────────
@@ -246,7 +273,7 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 		/**
 		 * The screen's color picker, WordPress's own.
 		 *
-		 * @since 1.2.0
+		 * @since 1.4.0
 		 */
 		public static function load_page(): void {
 			add_action(

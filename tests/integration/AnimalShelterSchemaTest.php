@@ -100,6 +100,18 @@ final class AnimalShelterSchemaTest extends PetTestCase {
 		$this->assertSame( 'Seneca', $data['address']['addressLocality'] );
 		$this->assertSame( '814-677-4040', $data['telephone'] );
 		$this->assertArrayNotHasKey( 'email', $data, 'an unset field must be omitted, not emitted empty' );
+		$this->assertArrayNotHasKey( 'taxID', $data, 'an unset Tax ID must be omitted, not emitted empty' );
+	}
+
+	/**
+	 * The Tax ID identifies the organisation, so it goes out as schema.org's
+	 * Organization.taxID (#111).
+	 */
+	public function test_the_tax_id_is_emitted_as_tax_id(): void {
+		$this->fill_profile();
+		\ShelterKit_Profile::save( array( 'tax_id' => '25-1234567' ) );
+
+		$this->assertSame( '25-1234567', Animal_Shelter::data()['taxID'] ?? null );
 	}
 
 	/**

@@ -43,9 +43,9 @@ final class ShelterProfileTest extends PetTestCase {
 	}
 
 	public function test_the_highest_registered_version_wins(): void {
-		// Far above any real copy, which the registry keeps by version: a fake
-		// 1.2.0 here replaced this plugin's own registration for the rest of
-		// the run.
+		// Far above any real copy. The registry keeps one path per version,
+		// so a fake that reused a real version would replace that copy's
+		// registration for the rest of the run.
 		\ShelterKit_Profile_Versions::register( '90.0.0', '/a/one.php' );
 		\ShelterKit_Profile_Versions::register( '90.10.0', '/a/ten.php' );
 		\ShelterKit_Profile_Versions::register( '90.2.0', '/a/two.php' );
@@ -122,6 +122,8 @@ final class ShelterProfileTest extends PetTestCase {
 		);
 		$this->assertSame( '286 South Main Street, Seneca, PA 16346', \ShelterKit_Profile::address_line() );
 
+		// Since 1.3.0 a save keeps whatever it was not given, so start over.
+		delete_option( \ShelterKit_Profile::OPTION );
 		\ShelterKit_Profile::save( array( 'locality' => 'Seneca' ) );
 		$this->assertSame( 'Seneca', \ShelterKit_Profile::address_line() );
 
@@ -140,6 +142,39 @@ final class ShelterProfileTest extends PetTestCase {
 		);
 
 		$this->assertArrayNotHasKey( 'evil', (array) get_option( \ShelterKit_Profile::OPTION ) );
+	}
+
+	/**
+	 * A copy saves only the fields it declares, and keeps the rest. Otherwise
+	 * an older copy, left running when the plugin with the newer one is
+	 * deactivated, would erase what the newer copy stored (the Tax ID, the
+	 * Brand color) the first time anyone saved Shelter Details.
+	 */
+	public function test_saving_keeps_fields_this_copy_does_not_declare(): void {
+		update_option(
+			\ShelterKit_Profile::OPTION,
+			array(
+				'phone'        => '814-677-4040',
+				'future_field' => 'kept',
+			)
+		);
+
+		\ShelterKit_Profile::save( array( 'phone' => '814-000-0000' ) );
+
+		$stored = (array) get_option( \ShelterKit_Profile::OPTION );
+		$this->assertSame( '814-000-0000', $stored['phone'] );
+		$this->assertSame( 'kept', $stored['future_field'] ?? null, 'a field from a newer copy must survive a save' );
+	}
+
+	/**
+	 * Clearing a field on the screen posts it empty, so it is cleared rather
+	 * than kept by the merge.
+	 */
+	public function test_a_field_posted_empty_is_cleared(): void {
+		\ShelterKit_Profile::save( array( 'phone' => '814-677-4040' ) );
+		\ShelterKit_Profile::save( array( 'phone' => '' ) );
+
+		$this->assertSame( '', \ShelterKit_Profile::get( 'phone' ) );
 	}
 
 	public function test_each_field_is_sanitised_by_its_own_rule(): void {
@@ -171,14 +206,18 @@ final class ShelterProfileTest extends PetTestCase {
 		$this->assertStringContainsString( 'shelterkit_organization', $uninstall, 'and the reason should be written down' );
 	}
 
-	// ─── The Brand color (1.2.0, #168) ─────────────────────────────────────
+	// ─── The Brand color (1.4.0, #168) ─────────────────────────────────────
 
 	/**
 	 * The newest copy wins, so a site with this plugin gets the Brand color
-	 * field even beside an older copy in another ShelterKit plugin.
+	 * field even beside an older copy in another ShelterKit plugin. That only
+	 * holds while this copy is the newest: ShelterKit Donations carries 1.3.0,
+	 * which added the Tax ID, so this copy must be above it and keep its field.
 	 */
 	public function test_this_plugin_carries_the_copy_with_the_brand_color(): void {
-		$this->assertSame( '1.2.0', \ShelterKit_Profile::VERSION );
+		$this->assertSame( '1.4.0', \ShelterKit_Profile::VERSION );
+		$this->assertTrue( version_compare( \ShelterKit_Profile::VERSION, '1.3.0', '>' ), 'must outrank the copy in ShelterKit Donations' );
+		$this->assertArrayHasKey( 'tax_id', \ShelterKit_Profile::fields(), "1.3.0's Tax ID must not be lost" );
 		$this->assertSame(
 			PETSYNC_DIR . 'includes/shelterkit/class-shelterkit-profile.php',
 			\ShelterKit_Profile_Versions::registered()[ \ShelterKit_Profile::VERSION ] ?? null,
