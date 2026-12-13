@@ -64,11 +64,11 @@
 }
 
 .pet-compat__link:hover {
-	color: var(--wp--preset--color--primary, #2271b1);
+	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 }
 
 .pet-compat__link:focus-visible {
-	outline: 2px solid var(--wp--preset--color--primary, #2271b1);
+	outline: 2px solid var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	outline-offset: 2px;
 	border-radius: 2px;
 }

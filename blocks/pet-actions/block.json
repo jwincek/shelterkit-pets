@@ -24,6 +24,12 @@
 			"type": "string",
 			"default": "inline",
 			"enum": ["inline", "overlay"]
+		},
+		"accentColor": {
+			"type": "string"
+		},
+		"customAccentColor": {
+			"type": "string"
 		}
 	},
 	"supports": {

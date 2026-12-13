@@ -40,7 +40,7 @@
 }
 
 .pet-favorite-btn:focus-visible {
-	outline: 2px solid var(--wp--preset--color--primary, currentColor);
+	outline: 2px solid var(--petsync-accent, var(--petsync-accent-theme, currentColor));
 	outline-offset: 2px;
 }
 
@@ -64,13 +64,13 @@
 }
 
 .pet-compare-btn[aria-pressed="true"] {
-	background: var(--wp--preset--color--primary, #007cba);
-	border-color: var(--wp--preset--color--primary, #007cba);
+	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	border-color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	color: #fff;
 }
 
 .pet-compare-btn:focus-visible {
-	outline: 2px solid var(--wp--preset--color--primary, currentColor);
+	outline: 2px solid var(--petsync-accent, var(--petsync-accent-theme, currentColor));
 	outline-offset: 2px;
 }
 

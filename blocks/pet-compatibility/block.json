@@ -25,6 +25,12 @@
 		},
 		"positiveHeadingText": {
 			"type": "string"
+		},
+		"accentColor": {
+			"type": "string"
+		},
+		"customAccentColor": {
+			"type": "string"
 		}
 	},
 	"supports": {

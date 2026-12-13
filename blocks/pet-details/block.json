@@ -9,6 +9,14 @@
 	"description": "A pet's full profile, for the single pet template. The blocks that go inside it, from photos to the adoption button, can be rearranged or removed.",
 	"keywords": ["pet", "details", "profile", "adoption", "single"],
 	"textdomain": "shelterkit-pets",
+	"attributes": {
+		"accentColor": {
+			"type": "string"
+		},
+		"customAccentColor": {
+			"type": "string"
+		}
+	},
 	"usesContext": ["postId", "postType"],
 	"providesContext": {
 		"petsync/petId": "petId"

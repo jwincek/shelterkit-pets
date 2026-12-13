@@ -2,7 +2,12 @@
 /**
  * Who the shelter is.
  *
- * SHARED FILE — byte-identical in every ShelterKit plugin. Loaded by
+ * SHARED FILE — identical in every ShelterKit plugin except for the text
+ * domain, which MUST be the host plugin's own slug. WordPress.org's Plugin
+ * Check treats a foreign domain as an error, not a warning, so a copy carrying
+ * a sibling's domain cannot pass review; and `wp i18n make-pot` extracts by
+ * domain, so a foreign one leaves these labels out of every POT and
+ * untranslatable everywhere. Change nothing else when copying. Loaded by
  * ShelterKit_Profile_Versions, which picks the highest copy present. Edit here,
  * then copy across; do not namespace it and do not rename it.
  *
@@ -17,7 +22,7 @@
  * or Donations do the same if they are. Any one of them works installed alone.
  *
  * @package ShelterKit
- * @version 1.1.0
+ * @version 1.4.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -26,7 +31,7 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 
 	class ShelterKit_Profile {
 
-		public const VERSION = '1.1.0';
+		public const VERSION = '1.4.0';
 
 		/**
 		 * Deliberately not prefixed with any one plugin's name. The profile
@@ -42,6 +47,18 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 		/**
 		 * Field => sanitiser. The list IS the schema: everything else here
 		 * iterates it, so adding a field is one line.
+		 *
+		 * tax_id is the organisation's registration number (an EIN in the US).
+		 * It reads as a Donations concern because a receipt is where people
+		 * see it, but it identifies the shelter, not the donation: schema.org
+		 * carries it as Organization.taxID, which the AnimalShelter emitter in
+		 * Pets can use, and a theme footer is the other obvious consumer.
+		 * Storing it per-plugin is what produced two disagreeing copies in
+		 * Donations before this existed.
+		 *
+		 * brand_color is the shelter's own color, which blocks use for buttons,
+		 * links and highlights in place of the theme's. It is printed into
+		 * stylesheets, so its sanitiser keeps a hex color and nothing else.
 		 *
 		 * Deliberately omitted for now: opening hours and geo coordinates.
 		 * Both want a structured shape rather than a string — schema.org's
@@ -63,6 +80,8 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 				'phone'          => 'sanitize_text_field',
 				'email'          => 'sanitize_email',
 				'url'            => 'esc_url_raw',
+				'tax_id'         => 'sanitize_text_field',
+				'brand_color'    => array( self::class, 'sanitize_color' ),
 			);
 		}
 
@@ -83,7 +102,48 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 				'phone'          => __( 'Phone', 'shelterkit-pets' ),
 				'email'          => __( 'Email', 'shelterkit-pets' ),
 				'url'            => __( 'Website', 'shelterkit-pets' ),
+				'tax_id'         => __( 'Tax ID (EIN)', 'shelterkit-pets' ),
+				'brand_color'    => __( 'Brand color', 'shelterkit-pets' ),
 			);
+		}
+
+		/**
+		 * A hex color, or '' for anything else.
+		 *
+		 * The Brand color is printed into stylesheets, so nothing but a hex
+		 * color is kept. Arrays come back as '', not as "Array".
+		 *
+		 * @since 1.4.0
+		 *
+		 * @param mixed $value Posted value.
+		 */
+		public static function sanitize_color( $value ): string {
+			$value = is_string( $value ) ? trim( $value ) : '';
+			return 1 === preg_match( '/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i', $value ) ? strtolower( $value ) : '';
+		}
+
+		/**
+		 * The contrast of white text on a hex color, as the WCAG ratio.
+		 *
+		 * Blocks print white text on the Brand color (buttons, badges), so a
+		 * light color gets a warning on the screen. 4.5 is the guideline for
+		 * ordinary text.
+		 *
+		 * @since 1.4.0
+		 *
+		 * @param string $hex A color sanitize_color() accepted.
+		 */
+		public static function white_text_contrast( string $hex ): float {
+			$hex = ltrim( $hex, '#' );
+			if ( 3 === strlen( $hex ) ) {
+				$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+			}
+			$luminance = 0.0;
+			foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $weight ) {
+				$c          = hexdec( substr( $hex, $i * 2, 2 ) ) / 255;
+				$luminance += $weight * ( $c <= 0.03928 ? $c / 12.92 : ( ( $c + 0.055 ) / 1.055 ) ** 2.4 );
+			}
+			return 1.05 / ( $luminance + 0.05 );
 		}
 
 		/**
@@ -177,7 +237,15 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 				$clean[ $field ] = call_user_func( $sanitiser, $input[ $field ] );
 			}
 
-			update_option( self::OPTION, $clean );
+			// Merge rather than replace. A copy only knows the fields IT
+			// declares, so replacing drops anything a newer copy stored: with
+			// Donations deactivated, saving from an older Pets would silently
+			// lose tax_id. Merging makes the option forward-compatible in both
+			// directions and removes any need to keep copies in lockstep.
+			$stored = get_option( self::OPTION, array() );
+			$stored = is_array( $stored ) ? $stored : array();
+
+			update_option( self::OPTION, array_merge( $stored, $clean ) );
 		}
 
 		// ─── Admin screen ───────────────────────────────────────────────────
@@ -188,13 +256,33 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 		 * @param string $parent_slug Parent menu slug.
 		 */
 		public static function add_settings_page( string $parent_slug ): void {
-			add_submenu_page(
+			$hook = add_submenu_page(
 				$parent_slug,
 				__( 'Shelter Details', 'shelterkit-pets' ),
 				__( 'Shelter Details', 'shelterkit-pets' ),
 				self::CAPABILITY,
 				'shelterkit-profile',
 				array( self::class, 'render_page' )
+			);
+
+			if ( is_string( $hook ) && '' !== $hook ) {
+				add_action( 'load-' . $hook, array( self::class, 'load_page' ) );
+			}
+		}
+
+		/**
+		 * The screen's color picker, WordPress's own.
+		 *
+		 * @since 1.4.0
+		 */
+		public static function load_page(): void {
+			add_action(
+				'admin_enqueue_scripts',
+				static function (): void {
+					wp_enqueue_style( 'wp-color-picker' );
+					wp_enqueue_script( 'wp-color-picker' );
+					wp_add_inline_script( 'wp-color-picker', 'jQuery( function ( $ ) { $( ".shelterkit-color-field" ).wpColorPicker(); } );' );
+				}
 			);
 		}
 
@@ -255,10 +343,28 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 										id="shelterkit_<?php echo esc_attr( $field ); ?>"
 										name="shelterkit_profile[<?php echo esc_attr( $field ); ?>]"
 										value="<?php echo esc_attr( $profile[ $field ] ); ?>"
-										class="regular-text"
+										class="<?php echo 'brand_color' === $field ? 'shelterkit-color-field' : 'regular-text'; ?>"
+										<?php if ( 'brand_color' === $field ) : ?>
+											aria-describedby="shelterkit_brand_color_help"
+										<?php endif; ?>
 									>
 									<?php if ( 'name' === $field ) : ?>
 										<p class="description"><?php esc_html_e( 'Leave blank to use the site title.', 'shelterkit-pets' ); ?></p>
+									<?php elseif ( 'brand_color' === $field ) : ?>
+										<p class="description" id="shelterkit_brand_color_help"><?php esc_html_e( 'Buttons, links and highlights in ShelterKit blocks. A block\'s own Accent color, under Styles, wins over it. Leave blank to keep the colors the blocks have now.', 'shelterkit-pets' ); ?></p>
+										<?php if ( '' !== $profile[ $field ] && self::white_text_contrast( $profile[ $field ] ) < 4.5 ) : ?>
+											<p class="description">
+												<strong>
+													<?php
+													printf(
+														/* translators: %s: contrast ratio, such as 3.2 */
+														esc_html__( 'White text on this color is %s:1, below the 4.5:1 guideline, so text on buttons may be hard to read. A darker shade is easier.', 'shelterkit-pets' ),
+														esc_html( number_format_i18n( self::white_text_contrast( $profile[ $field ] ), 1 ) )
+													);
+													?>
+												</strong>
+											</p>
+										<?php endif; ?>
 									<?php endif; ?>
 								</td>
 							</tr>

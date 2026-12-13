@@ -31,23 +31,28 @@ use WP_Block_Type_Registry;
 final class ThemeColorTokensTest extends PetTestCase {
 
 	/**
-	 * Color presets a stylesheet may still name.
+	 * Color presets a block stylesheet may still name.
 	 *
-	 * Only base and contrast exist in every theme. The rest are accent colors,
-	 * which #168 replaces with a color setting; that change should shrink
-	 * this list to base and contrast.
+	 * Only base and contrast exist in every theme. The vivid colors are in
+	 * core's default palette, which every site defines, so they are fixed
+	 * status colors in practice. The theme's primary color is read once, in
+	 * tokens.css, as the accent's last step before the blue (#168).
 	 */
 	private const ALLOWED_COLOR_PRESETS = array(
 		'base',
 		'contrast',
-		'primary',
-		'primary-dark',
 		'vivid-red',
 		'vivid-cyan-blue',
 		'vivid-green-cyan',
 		'vivid-amber',
 		'luminous-vivid-amber',
 	);
+
+	/**
+	 * Tokens the server sets rather than tokens.css: --petsync-accent, on a
+	 * block's wrapper from its Accent and on :root from the Brand color.
+	 */
+	private const SET_BY_SERVER = array( 'petsync-accent' );
 
 	/**
 	 * Stylesheets that load tokens.css, relative to the plugin directory.
@@ -191,7 +196,7 @@ final class ThemeColorTokensTest extends PetTestCase {
 	 * not happen to load a block stylesheet too.
 	 */
 	public function test_only_stylesheets_that_load_the_tokens_use_them(): void {
-		$tokens  = $this->variables_set( 'assets/css/tokens.css' );
+		$tokens  = array_merge( $this->variables_set( 'assets/css/tokens.css' ), self::SET_BY_SERVER );
 		$loaders = $this->stylesheets();
 		$css     = array_merge(
 			glob( PETSYNC_DIR . 'assets/css/*.css' ),
@@ -212,8 +217,8 @@ final class ThemeColorTokensTest extends PetTestCase {
 	 * back to the browser default. A file's own variables are allowed.
 	 */
 	public function test_every_token_used_is_defined(): void {
-		$tokens = $this->variables_set( 'assets/css/tokens.css' );
-		$this->assertCount( 5, $tokens );
+		$tokens = array_merge( $this->variables_set( 'assets/css/tokens.css' ), self::SET_BY_SERVER );
+		$this->assertCount( 9, $tokens );
 
 		$used = 0;
 		foreach ( $this->stylesheets() as $file ) {

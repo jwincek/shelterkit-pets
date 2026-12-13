@@ -235,6 +235,7 @@ class Animal_Shelter {
 			'url'       => '' !== $profile['url'] ? $profile['url'] : home_url( '/' ),
 			'telephone' => $profile['phone'],
 			'email'     => $profile['email'],
+			'taxID'     => $profile['tax_id'],
 		);
 
 		// Only include the address when it has more than its own @type.

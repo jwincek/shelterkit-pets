@@ -26,6 +26,12 @@
 		"showStatus": {
 			"type": "boolean",
 			"default": true
+		},
+		"accentColor": {
+			"type": "string"
+		},
+		"customAccentColor": {
+			"type": "string"
 		}
 	},
 	"usesContext": [

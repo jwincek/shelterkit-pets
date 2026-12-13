@@ -431,6 +431,20 @@ class Petsync_Blocks {
 		// the editor canvas and the kennel card sheet.
 		wp_register_style( self::TOKENS_STYLE, PETSYNC_URL . 'assets/css/tokens.css', array(), PETSYNC_VERSION );
 
+		// The shelter's Brand color, from Shelter Details, is the accent of
+		// every pet block that has no Accent of its own (#168).
+		$brand_css = self::brand_color_css();
+		if ( '' !== $brand_css ) {
+			wp_add_inline_style( self::TOKENS_STYLE, $brand_css );
+		}
+
+		// Each block's own Accent, written on its wrapper by
+		// get_block_wrapper_attributes(), as core writes a block's colors.
+		WP_Block_Supports::get_instance()->register(
+			'petsync-accent',
+			array( 'apply' => array( self::class, 'apply_accent_support' ) )
+		);
+
 		foreach ( self::BLOCKS as $block_name ) {
 			$block_path = $blocks_dir . $block_name;
 
@@ -457,6 +471,103 @@ class Petsync_Blocks {
 				}
 			}
 		}
+	}
+
+	// === Accent (#168) ===
+
+	/**
+	 * A color chosen in a block attribute, as a CSS value.
+	 *
+	 * A palette color is stored as its slug and written as the palette's
+	 * custom property, so the block follows the theme when the palette
+	 * changes. A custom color must be a hex color. The value goes into a
+	 * style attribute, and a `;` in it would add declarations of its own.
+	 *
+	 * @param mixed $slug   Palette slug, as withColors() stores it.
+	 * @param mixed $custom Custom color.
+	 * @return string A CSS color, or '' when neither is one.
+	 */
+	public static function block_color( $slug, $custom ): string {
+		if ( is_string( $slug ) && '' !== $slug ) {
+			$slug = _wp_to_kebab_case( $slug );
+			if ( 1 === preg_match( '/^[a-z0-9-]+$/', $slug ) ) {
+				return 'var(--wp--preset--color--' . $slug . ')';
+			}
+		}
+		return self::hex_color( $custom );
+	}
+
+	/**
+	 * A hex color, or '' for anything else.
+	 *
+	 * @param mixed $color Candidate.
+	 */
+	public static function hex_color( $color ): string {
+		return is_string( $color ) && 1 === preg_match( '/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $color ) ? $color : '';
+	}
+
+	/**
+	 * The style that gives a block the accent chosen under Styles → Accent.
+	 *
+	 * @param array<string, mixed> $attributes Block attributes.
+	 * @return string A declaration ending in `;`, since wrapper styles are
+	 *                joined with a bare space, or '' when none is chosen.
+	 */
+	public static function accent_style( array $attributes ): string {
+		$color = self::block_color( $attributes['accentColor'] ?? null, $attributes['customAccentColor'] ?? null );
+		return '' === $color ? '' : '--petsync-accent:' . $color . ';';
+	}
+
+	/**
+	 * The block support that writes a pet block's Accent on its wrapper.
+	 *
+	 * Core calls this for every block that builds its wrapper with
+	 * get_block_wrapper_attributes(), so it answers only for the plugin's
+	 * blocks that have the setting.
+	 *
+	 * @param WP_Block_Type        $block_type Block type.
+	 * @param array<string, mixed> $attributes Block attributes.
+	 * @return array<string, string>
+	 */
+	public static function apply_accent_support( $block_type, $attributes ): array {
+		if (
+			! $block_type instanceof WP_Block_Type
+			|| ! str_starts_with( (string) $block_type->name, self::NAMESPACE . '/' )
+			|| ! isset( $block_type->attributes['accentColor'] )
+			|| ! is_array( $attributes )
+		) {
+			return array();
+		}
+
+		$style = self::accent_style( $attributes );
+		return '' === $style ? array() : array( 'style' => $style );
+	}
+
+	/**
+	 * The shelter's Brand color from Shelter Details, or ''.
+	 *
+	 * Checked again here, not only when saved: it is printed into a
+	 * stylesheet, and the option is shared with other plugins.
+	 */
+	public static function brand_color(): string {
+		if ( ! class_exists( 'ShelterKit_Profile' ) ) {
+			return '';
+		}
+		return self::hex_color( \ShelterKit_Profile::get( 'brand_color' ) );
+	}
+
+	/**
+	 * The stylesheet that makes the Brand color the accent, or ''.
+	 *
+	 * Sets the darker shade too: on :root there is no wrapper style for
+	 * tokens.css to work it out from.
+	 */
+	public static function brand_color_css(): string {
+		$brand = self::brand_color();
+		if ( '' === $brand ) {
+			return '';
+		}
+		return ':root{--petsync-accent:' . $brand . ';--petsync-accent-dark:color-mix(in srgb,' . $brand . ' 85%,#000);}';
 	}
 
 	// === Interactivity API ===
@@ -625,10 +736,20 @@ class Petsync_Blocks {
 			true
 		);
 
+		// The Accent panel under Styles, for every pet block that has the
+		// setting (#168).
+		wp_enqueue_script(
+			self::NAMESPACE . '-accent-editor',
+			PETSYNC_URL . 'assets/js/accent-editor.js',
+			array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-i18n', 'wp-hooks', 'wp-compose' ),
+			PETSYNC_VERSION,
+			true
+		);
+
 		// A script's __() strings load from the WordPress.org language packs
 		// only once its handle is tied to the text domain. Without this the
 		// editor stays in English however much of it has been translated.
-		foreach ( array( '-blocks-editor', '-slider-editor', '-listing-grid-editor' ) as $suffix ) {
+		foreach ( array( '-blocks-editor', '-slider-editor', '-listing-grid-editor', '-accent-editor' ) as $suffix ) {
 			wp_set_script_translations( self::NAMESPACE . $suffix, 'shelterkit-pets' );
 		}
 

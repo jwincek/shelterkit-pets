@@ -88,7 +88,7 @@
 }
 
 .pet-gallery__trigger:focus-visible {
-	outline: 3px solid var(--wp--preset--color--primary, #007cba);
+	outline: 3px solid var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	outline-offset: 2px;
 }
 
@@ -285,7 +285,7 @@
 
 .pet-gallery__lightbox-nav:focus-visible,
 .pet-gallery__lightbox-close:focus-visible {
-	outline: 3px solid var(--wp--preset--color--primary, #007cba);
+	outline: 3px solid var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	outline-offset: 2px;
 }
 
@@ -356,7 +356,7 @@
 }
 
 .pet-gallery__featured-trigger:focus-visible {
-	outline: 3px solid var(--wp--preset--color--primary, #2271b1);
+	outline: 3px solid var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	outline-offset: 2px;
 	border-radius: var(--pet-gallery-radius, 12px);
 }

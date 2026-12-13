@@ -119,6 +119,12 @@
 		"excludePostId": {
 			"type": "number",
 			"default": 0
+		},
+		"accentColor": {
+			"type": "string"
+		},
+		"customAccentColor": {
+			"type": "string"
 		}
 	},
 	"supports": {

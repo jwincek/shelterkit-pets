@@ -352,5 +352,7 @@ Register the Shelter Details screen only when
 `class_exists( 'ShelterKit_Profile' )` instead is true in every plugin that
 carries a copy, and registers one screen per installed ShelterKit plugin.
 
-Pets currently carries version 1.1.0. ShelterKit Donations carries a newer one,
-which wins when both are installed; bringing Pets up to date is tracked in #111.
+Pets carries version 1.4.0: ShelterKit Donations' 1.3.0, which added the Tax ID
+and merge-on-save, plus the Brand color (#168). Pets' copy wins when both are
+installed. Donations taking up 1.4.0 is tracked in
+jwincek/shelterkit-donations#140.
