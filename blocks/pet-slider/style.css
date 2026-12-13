@@ -4,7 +4,8 @@
  *
  * Custom properties (can be set via block attributes):
  * --slider-gap: Space between cards
- * --slider-card-radius: Border radius for cards
+ * --slider-card-radius: Border radius for cards (one value, or one per corner)
+ * --slider-card-radius-top: The two top corners, set only when the corners differ
  * --slider-name-font-size: Font size for pet names
  * --slider-name-font-family: Font family for pet names
  * --slider-meta-font-size: Font size for pet meta (breed, age)
@@ -147,7 +148,7 @@
 	overflow: hidden;
 
 	/* Ensure image respects card border radius */
-	border-radius: var(--slider-card-radius) var(--slider-card-radius) 0 0;
+	border-radius: var(--slider-card-radius-top, var(--slider-card-radius) var(--slider-card-radius)) 0 0;
 }
 
 .pet-slider__image {

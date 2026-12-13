@@ -623,6 +623,153 @@ class Petsync_Blocks {
 		return array( 'class' => self::SIZED_CLASS );
 	}
 
+	// === Pet Slider card gap and corners (#171) ===
+
+	/**
+	 * What every slider wrote before the standard controls, when nothing
+	 * else sets these, so an untouched slider looks exactly as it did.
+	 */
+	private const SLIDER_DEFAULT_GAP    = '16px';
+	private const SLIDER_DEFAULT_RADIUS = '12px';
+
+	/**
+	 * Card gap and corner radius for a Pet Slider.
+	 *
+	 * Each comes from the first of these that sets it:
+	 *  1. the block's own Block spacing and Radius;
+	 *  2. cardGap / cardBorderRadius, which a slider saved before these were
+	 *     the standard controls still carries until it is next saved;
+	 *  3. Styles → Blocks → Pet Slider. Core prints neither value from there
+	 *     for this block — the gap needs layout support, and the radius
+	 *     would land on the wrapper, not the cards;
+	 *  4. the defaults.
+	 *
+	 * 'radius' is a full border-radius value. When the corners differ, the
+	 * image's top edge needs its own pair, 'radius_top'; otherwise that is ''.
+	 *
+	 * @param array<string, mixed> $attributes Block attributes.
+	 * @return array{gap: string, radius: string, radius_top: string, flush_cards: bool, flush_radius: bool}
+	 */
+	public static function slider_card_styling( array $attributes ): array {
+		$global      = null;
+		$from_global = static function ( array $path ) use ( &$global ) {
+			if ( null === $global ) {
+				$styles = function_exists( 'wp_get_global_styles' ) ? wp_get_global_styles() : array();
+				$node   = is_array( $styles ) ? ( $styles['blocks']['petsync/pet-slider'] ?? null ) : null;
+				$global = is_array( $node ) ? $node : array();
+			}
+
+			return _wp_array_get( $global, $path );
+		};
+
+		$gap = self::slider_css_value( $attributes['style']['spacing']['blockGap'] ?? null )
+			?? self::slider_legacy_px( $attributes['cardGap'] ?? null )
+			?? self::slider_css_value( self::slider_horizontal_gap( $from_global( array( 'spacing', 'blockGap' ) ) ) )
+			?? self::SLIDER_DEFAULT_GAP;
+
+		$fallback = self::slider_legacy_px( $attributes['cardBorderRadius'] ?? null );
+		$corners  = self::slider_corners( $attributes['style']['border']['radius'] ?? null, $fallback );
+
+		if ( null === $corners && null !== $fallback ) {
+			$corners = array_fill( 0, 4, $fallback );
+		}
+
+		$corners ??= self::slider_corners( $from_global( array( 'border', 'radius' ) ), null )
+			?? array_fill( 0, 4, self::SLIDER_DEFAULT_RADIUS );
+
+		$same = 1 === count( array_unique( $corners ) );
+
+		return array(
+			'gap'          => $gap,
+			'radius'       => $same ? $corners[0] : implode( ' ', $corners ),
+			'radius_top'   => $same ? '' : $corners[0] . ' ' . $corners[1],
+			'flush_cards'  => self::slider_is_zero( $gap ),
+			'flush_radius' => 4 === count( array_filter( $corners, static fn( string $corner ): bool => self::slider_is_zero( $corner ) ) ),
+		);
+	}
+
+	/**
+	 * A saved style value as CSS: a preset reference becomes its custom
+	 * property, anything that could end the declaration is refused.
+	 *
+	 * @param mixed $value Value from a block's or Global Styles' style object.
+	 */
+	private static function slider_css_value( mixed $value ): ?string {
+		if ( ! is_string( $value ) && ! is_int( $value ) && ! is_float( $value ) ) {
+			return null;
+		}
+
+		$value = trim( (string) $value );
+
+		if ( preg_match( '/^var:preset\|([a-z0-9-]+)\|([a-z0-9-]+)$/', $value, $preset ) ) {
+			return 'var(--wp--preset--' . $preset[1] . '--' . $preset[2] . ')';
+		}
+
+		// A unit-less number is how a control's raw value can arrive.
+		if ( is_numeric( $value ) ) {
+			return 0.0 === (float) $value ? '0' : $value . 'px';
+		}
+
+		return preg_match( '/^[a-z0-9.%\s,+*\/()-]+$/i', $value ) ? $value : null;
+	}
+
+	/**
+	 * A pre-3.3.0 cardGap / cardBorderRadius number, in pixels, as the
+	 * slider always read it (absint).
+	 *
+	 * @param mixed $value Saved attribute.
+	 */
+	private static function slider_legacy_px( mixed $value ): ?string {
+		return is_numeric( $value ) ? absint( $value ) . 'px' : null;
+	}
+
+	/**
+	 * A gap saved per axis ({ top, left }) applies its horizontal part: the
+	 * cards sit side by side.
+	 *
+	 * @param mixed $value Block spacing value.
+	 */
+	private static function slider_horizontal_gap( mixed $value ): mixed {
+		return is_array( $value ) ? ( $value['left'] ?? $value['top'] ?? null ) : $value;
+	}
+
+	/**
+	 * Four corners (top left, top right, bottom right, bottom left) from a
+	 * radius that is one value or one per corner. A corner left unset in the
+	 * per-corner form takes $missing, else the default.
+	 *
+	 * @param mixed       $radius  Radius from a style object.
+	 * @param string|null $missing Value for a corner the object leaves out.
+	 * @return list<string>|null Null when the radius sets nothing usable.
+	 */
+	private static function slider_corners( mixed $radius, ?string $missing ): ?array {
+		if ( ! is_array( $radius ) ) {
+			$value = self::slider_css_value( $radius );
+
+			return null === $value ? null : array_fill( 0, 4, $value );
+		}
+
+		$corners = array();
+		$set     = false;
+
+		foreach ( array( 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ) as $corner ) {
+			$value     = self::slider_css_value( $radius[ $corner ] ?? null );
+			$set       = $set || null !== $value;
+			$corners[] = $value ?? $missing ?? self::SLIDER_DEFAULT_RADIUS;
+		}
+
+		return $set ? $corners : null;
+	}
+
+	/**
+	 * Whether a CSS length is zero: 0, 0px, 0rem, 0.0em and the like.
+	 *
+	 * @param string $value CSS value.
+	 */
+	private static function slider_is_zero( string $value ): bool {
+		return 1 === preg_match( '/^0*\.?0+(?:[a-z]+|%)?$/i', $value );
+	}
+
 	// === Interactivity API ===
 
 	/**

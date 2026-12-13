@@ -53,13 +53,13 @@ $filter_animal     = $attributes['filterAnimal'] ?? '';
 $filter_age        = $attributes['filterAge'] ?? '';
 $exclude_post_id   = $attributes['excludePostId'] ?? 0;
 
-// Style attributes.
-$card_border_radius = absint( $attributes['cardBorderRadius'] ?? 12 );
-$card_gap           = absint( $attributes['cardGap'] ?? 16 );
-$name_font_size     = $attributes['nameFontSize'] ?? '';
-$name_font_family   = $attributes['nameFontFamily'] ?? '';
-$meta_font_size     = $attributes['metaFontSize'] ?? '';
-$meta_font_family   = $attributes['metaFontFamily'] ?? '';
+// Style attributes. The card gap and corners come from the standard Block
+// spacing and Radius settings, with older sliders' own values honoured (#171).
+$card_styling     = Petsync_Blocks::slider_card_styling( $attributes );
+$name_font_size   = $attributes['nameFontSize'] ?? '';
+$name_font_family = $attributes['nameFontFamily'] ?? '';
+$meta_font_size   = $attributes['metaFontSize'] ?? '';
+$meta_font_family = $attributes['metaFontFamily'] ?? '';
 
 // Handle similar pets mode — read filters from current pet's hydrated entity.
 if ( $similar_pets_mode ) {
@@ -217,9 +217,15 @@ $slider_id = 'pet-slider-' . wp_unique_id();
 // rather than in a <style> element. An inline style outranks the ID selector
 // the element used, so these still beat the stylesheet's per-breakpoint gaps.
 $slider_vars = array(
-	'--slider-gap'         => absint( $card_gap ) . 'px',
-	'--slider-card-radius' => absint( $card_border_radius ) . 'px',
+	'--slider-gap'         => $card_styling['gap'],
+	'--slider-card-radius' => $card_styling['radius'],
 );
+
+// Corners that differ need their own pair for the image's top edge, which
+// cannot reuse a four-value radius.
+if ( '' !== $card_styling['radius_top'] ) {
+	$slider_vars['--slider-card-radius-top'] = $card_styling['radius_top'];
+}
 
 // A typography override applies only when set, so each one also adds a class
 // for style.css to key on. Without it the override could not outrank the
@@ -257,10 +263,10 @@ $extra_attrs = array(
 );
 
 // Flush layout hints for CSS.
-if ( 0 === $card_gap ) {
+if ( $card_styling['flush_cards'] ) {
 	$extra_attrs['data-flush-cards'] = '';
 }
-if ( 0 === $card_border_radius ) {
+if ( $card_styling['flush_radius'] ) {
 	$extra_attrs['data-flush-radius'] = '';
 }
 

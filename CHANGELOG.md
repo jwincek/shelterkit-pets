@@ -67,6 +67,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Twenty-Four and does not exist in the other themes tested, where the
   plugin's own 4–8px applied. Those sizes are now written out, so cards and
   filters look the same on Twenty Twenty-Four as elsewhere. (#170)
+- **Pet Slider's card gap and corners use WordPress's standard settings.**
+  Its own Card Gap and Card Border Radius sliders are gone. In their place
+  are **Dimensions → Block spacing** and **Borders → Radius** on the Styles
+  tab, which offer the theme's spacing sizes, any unit, and a different
+  radius for each corner. A slider saved with the old settings looks the
+  same: the editor shows its values in the new controls and stores them
+  there at the next save, and the front end honours them until then.
+  Values set for Pet Slider under Styles → Blocks now apply too. With
+  nothing set, the cards keep their 16px gap and 12px corners, measured
+  identical on four themes at both screen widths. Every block theme tested
+  offers both controls; a classic theme such as Twenty Twenty-One offers
+  neither, so there a slider keeps its saved values or the defaults. (#171)
 
 ### Fixed
 - **Saving Shelter Details while ShelterKit Donations was deactivated
