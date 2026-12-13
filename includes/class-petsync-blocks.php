@@ -24,6 +24,11 @@ class Petsync_Blocks {
 
 	public const NAMESPACE = 'petsync';
 
+	/**
+	 * The shared greys, borders and surfaces every block stylesheet uses (#170).
+	 */
+	public const TOKENS_STYLE = 'petsync-tokens';
+
 	private const BLOCKS = array(
 		'pet-card',
 		'pet-listing-grid',
@@ -421,6 +426,11 @@ class Petsync_Blocks {
 	public function register_blocks(): void {
 		$blocks_dir = PETSYNC_DIR . 'blocks/';
 
+		// Registered before the blocks, and made a dependency of each block's
+		// stylesheet below, so it loads wherever a block's styles do: the page,
+		// the editor canvas and the kennel card sheet.
+		wp_register_style( self::TOKENS_STYLE, PETSYNC_URL . 'assets/css/tokens.css', array(), PETSYNC_VERSION );
+
 		foreach ( self::BLOCKS as $block_name ) {
 			$block_path = $blocks_dir . $block_name;
 
@@ -438,6 +448,12 @@ class Petsync_Blocks {
 			if ( $block_type ) {
 				foreach ( $block_type->editor_script_handles as $handle ) {
 					wp_set_script_translations( $handle, 'shelterkit-pets' );
+				}
+				foreach ( $block_type->style_handles as $handle ) {
+					$style = wp_styles()->query( $handle );
+					if ( $style && ! in_array( self::TOKENS_STYLE, $style->deps, true ) ) {
+						$style->deps[] = self::TOKENS_STYLE;
+					}
 				}
 			}
 		}
@@ -508,7 +524,7 @@ class Petsync_Blocks {
 		wp_enqueue_style(
 			self::NAMESPACE . '-frontend',
 			PETSYNC_URL . 'assets/css/frontend.css',
-			array(),
+			array( self::TOKENS_STYLE ),
 			PETSYNC_VERSION
 		);
 	}
@@ -651,7 +667,7 @@ class Petsync_Blocks {
 		wp_enqueue_style(
 			self::NAMESPACE . '-editor',
 			PETSYNC_URL . 'assets/css/editor.css',
-			array(),
+			array( self::TOKENS_STYLE ),
 			PETSYNC_VERSION
 		);
 	}

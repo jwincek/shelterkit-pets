@@ -178,7 +178,7 @@
 	margin: 0;
 	font-size: var(--slider-meta-font-size);
 	font-family: var(--slider-meta-font-family);
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 }
 
 /*
@@ -232,7 +232,7 @@
 	cursor: pointer;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 	transition: all 0.15s ease;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: #666;
 }
 
 .pet-slider__action:hover {
@@ -268,7 +268,7 @@
 	height: 44px;
 	padding: 0;
 	background: var(--wp--preset--color--base, #fff);
-	border: 1px solid var(--wp--preset--color--contrast-2, #e0e0e0);
+	border: 1px solid var(--petsync-border);
 	border-radius: 50%;
 	cursor: pointer;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -278,7 +278,7 @@
 }
 
 .pet-slider__nav:hover {
-	background: var(--wp--preset--color--base-2, #f5f5f5);
+	background: var(--petsync-surface);
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
@@ -302,7 +302,7 @@
 	width: 10px;
 	height: 10px;
 	padding: 0;
-	background: var(--wp--preset--color--contrast-3, #ddd);
+	background: var(--petsync-border);
 	border: none;
 	border-radius: 50%;
 	cursor: pointer;
@@ -310,7 +310,7 @@
 }
 
 .pet-slider__dot:hover {
-	background: var(--wp--preset--color--contrast-2, #999);
+	background: var(--petsync-border-strong);
 }
 
 .pet-slider__dot.is-active {
@@ -475,7 +475,7 @@
 }
 
 .pet-slider__badges--info .pet-slider__badge {
-	background: var(--wp--preset--color--contrast-3, #eee);
+	background: var(--petsync-surface-strong);
 	color: var(--wp--preset--color--contrast, #333);
 }
 
@@ -690,7 +690,7 @@
 .pet-slider__hero-cta {
 	margin: 0;
 	font-size: 1.125rem;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 }
 
 .pet-slider__hero-content {
@@ -710,7 +710,7 @@
 	position: relative;
 	border-radius: 16px;
 	overflow: hidden;
-	background: var(--wp--preset--color--base-2, #f5f5f5);
+	background: var(--petsync-surface);
 }
 
 .pet-slider__hero-image {
@@ -744,7 +744,9 @@
 	border: none;
 	border-radius: 50%;
 	cursor: pointer;
-	color: var(--wp--preset--color--contrast, #1e1e1e);
+
+	/* Fixed, not the theme's text color: the button is white on any theme (#170). */
+	color: #1e1e1e;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 	transition: all 0.15s ease;
 }
@@ -799,7 +801,7 @@
 .pet-slider__hero-meta {
 	margin: 0 0 1rem;
 	font-size: 1rem;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 }
 
 .pet-slider__hero-btn {
@@ -1239,7 +1241,7 @@
 .pet-slider--cards .pet-slider__meta {
 	margin: 0;
 	font-size: var(--slider-meta-font-size, 0.8125rem);
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 }
 
 .pet-slider--cards .pet-slider__actions {
@@ -1263,7 +1265,7 @@
 	border-radius: 50%;
 	cursor: pointer;
 	transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: #666;
 }
 
 .pet-slider--cards .pet-slider__action:hover {
@@ -1312,7 +1314,7 @@
 .pet-slider--similar {
 	margin-top: var(--wp--preset--spacing--50, 2rem);
 	padding-top: var(--wp--preset--spacing--40, 1.5rem);
-	border-top: 1px solid var(--wp--preset--color--contrast-3, #eee);
+	border-top: 1px solid var(--petsync-border);
 }
 
 /* A favorited pet's heart fills from its button's state; see

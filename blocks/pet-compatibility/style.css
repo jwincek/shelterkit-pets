@@ -21,11 +21,11 @@
 	align-items: center;
 	gap: 4px;
 	padding: 16px;
-	background: #f0f0f0;
-	border: 1px dashed #ccc;
+	background: var(--petsync-surface-strong);
+	border: 1px dashed var(--petsync-border);
 	border-radius: 4px;
 	text-align: center;
-	color: #666;
+	color: var(--petsync-text-muted);
 }
 
 .pet-compat__placeholder p {
@@ -35,7 +35,7 @@
 }
 
 .pet-compat__placeholder small {
-	color: #888;
+	color: var(--petsync-text-muted);
 	font-size: 0.75rem;
 }
 
@@ -44,7 +44,7 @@
 	margin: 0 0 0.5rem;
 	font-size: 0.6875rem;
 	font-weight: 500;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 	text-transform: uppercase;
 	letter-spacing: 0.03em;
 }
@@ -79,7 +79,7 @@
 	align-items: center;
 	justify-content: center;
 	flex-shrink: 0;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 }
 
 .pet-compat__icon svg {
@@ -119,9 +119,12 @@
 }
 
 .pet-compat__item--unknown .pet-compat__status-badge {
-	background: var(--wp--preset--color--base-2, #f0f0f0);
-	color: var(--wp--preset--color--contrast-2, #666);
-	border: 1px solid var(--wp--preset--color--border, #e0e0e0);
+	background: var(--petsync-surface-strong);
+
+	/* The item's own color, not muted: the badge sits on two surfaces, and
+	   muted text there falls below 4.5:1 on a dark theme (#170). */
+	color: inherit;
+	border: 1px solid var(--petsync-border);
 }
 
 
@@ -136,7 +139,7 @@
 
 .pet-compat--cards .pet-compat__item {
 	padding: 0.625rem 0.875rem;
-	background: var(--wp--preset--color--base-2, #f9f9f9);
+	background: var(--petsync-surface);
 	border-radius: var(--wp--custom--border-radius, 8px);
 }
 
@@ -175,7 +178,7 @@
 
 .pet-compat--stacked .pet-compat__item {
 	padding: 1rem 0.75rem;
-	background: var(--wp--preset--color--base-2, #f9f9f9);
+	background: var(--petsync-surface);
 	border-radius: var(--wp--custom--border-radius, 8px);
 	text-align: center;
 }
@@ -260,8 +263,14 @@
 
 .pet-compat--pills .pet-compat__item--unknown .pet-compat__link,
 .pet-compat--pills .pet-compat__item--unknown:not(:has(.pet-compat__link)) {
-	background: var(--wp--preset--color--base-2, #f0f0f0);
-	color: var(--wp--preset--color--contrast-2, #666);
+	background: var(--petsync-surface-strong);
+	color: var(--petsync-text-muted);
+}
+
+/* A pill's icon takes the pill's own color; muting it again inside an
+   already muted pill compounds (#170). */
+.pet-compat--pills .pet-compat__icon {
+	color: inherit;
 }
 
 .pet-compat--pills .pet-compat__icon svg {
@@ -300,7 +309,7 @@
 }
 
 .pet-compat--pills .pet-compat__item--unknown .pet-compat__status-badge {
-	color: var(--wp--preset--color--contrast-2, #999);
+	color: inherit;
 }
 
 /* Pill hover */

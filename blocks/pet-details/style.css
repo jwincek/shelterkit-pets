@@ -27,8 +27,8 @@
 	justify-content: center;
 	padding: 3rem 2rem;
 	text-align: center;
-	background: var(--wp--preset--color--contrast-3, #f5f5f5);
-	border: 1px dashed var(--wp--preset--color--contrast-2, #ccc);
+	background: var(--petsync-surface);
+	border: 1px dashed var(--petsync-border);
 	border-radius: var(--pet-details-radius);
 	color: var(--wp--preset--color--contrast, #1e1e1e);
 }
@@ -55,7 +55,7 @@
 }
 
 .pet-details__placeholder-hint code {
-	background: rgba(0, 0, 0, 0.06);
+	background: var(--petsync-surface-strong);
 	padding: 0.125em 0.375em;
 	border-radius: 3px;
 }
@@ -97,7 +97,7 @@
 }
 
 .pet-details__breadcrumb-item {
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 	text-decoration: none;
 }
 
@@ -111,7 +111,7 @@ a.pet-details__breadcrumb-item:hover {
 	opacity: 0.5;
 	font-size: 0.75rem;
 	user-select: none;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 }
 
 .pet-details__breadcrumb-current {
@@ -131,7 +131,7 @@ a.pet-details__breadcrumb-item:hover {
 .pet-details > .pet-details__tagline {
 	margin: 0 0 1.25rem !important;
 	font-size: 1rem;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 }
 
 .pet-details__tagline-link {
@@ -173,7 +173,7 @@ a.pet-details__breadcrumb-item:hover {
 	position: relative;
 	border-radius: var(--pet-single-radius);
 	overflow: hidden;
-	background: var(--wp--preset--color--base-2, #f5f5f5);
+	background: var(--petsync-surface);
 }
 
 .pet-details__main-image {
@@ -236,7 +236,9 @@ a.pet-details__breadcrumb-item:hover {
 	border: none;
 	border-radius: 50%;
 	cursor: pointer;
-	color: var(--wp--preset--color--contrast, #1e1e1e);
+
+	/* Fixed, not the theme's text color: the button is white on any theme (#170). */
+	color: #1e1e1e;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 	transition: all 0.15s ease;
 }
@@ -334,9 +336,9 @@ a.pet-details__breadcrumb-item:hover {
 	justify-content: center;
 	gap: 1rem;
 	padding: 3rem;
-	background: var(--wp--preset--color--base-2, #f5f5f5);
+	background: var(--petsync-surface);
 	border-radius: var(--pet-single-radius);
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 	aspect-ratio: 4 / 3;
 }
 
@@ -349,7 +351,7 @@ a.pet-details__breadcrumb-item:hover {
 
 .pet-details__header {
 	padding-bottom: 1rem;
-	border-bottom: 1px solid var(--wp--preset--color--border, #e0e0e0);
+	border-bottom: 1px solid var(--petsync-border);
 }
 
 .pet-details__name {
@@ -362,7 +364,7 @@ a.pet-details__breadcrumb-item:hover {
 .pet-details__tagline {
 	margin: 0;
 	font-size: 1rem;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 }
 
 .pet-details__section {
@@ -375,14 +377,14 @@ a.pet-details__breadcrumb-item:hover {
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 }
 
 /* Full Width: Story */
 .pet-details__story-section {
 	margin-top: var(--pet-single-gap);
 	padding: 2rem 0;
-	border-top: 1px solid var(--wp--preset--color--border, #e0e0e0);
+	border-top: 1px solid var(--petsync-border);
 }
 
 .pet-details__story-title {
@@ -520,7 +522,7 @@ a.pet-details__breadcrumb-item:hover {
 .pet-details__section {
 	margin-top: 1.5rem;
 	padding-top: 1.5rem;
-	border-top: 1px solid var(--wp--preset--color--border, #e0e0e0);
+	border-top: 1px solid var(--petsync-border);
 }
 
 .pet-details__section:first-child {
@@ -535,7 +537,7 @@ a.pet-details__breadcrumb-item:hover {
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 }
 
 /* === InnerBlocks Support ===
@@ -588,7 +590,7 @@ a.pet-details__breadcrumb-item:hover {
 .pet-details .wp-block-paragraph.pet-tagline {
 	margin: 0.5rem 0 0;
 	font-size: 1rem;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 }
 
 /* Bound paragraphs - description styling */
@@ -611,13 +613,13 @@ a.pet-details__breadcrumb-item:hover {
 	margin: 0;
 	padding: 0;
 	font-size: 0.9375rem;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 }
 
 .pet-details .pet-fact:not(:last-child)::after {
 	content: "·";
 	margin-left: 1rem;
-	color: var(--wp--preset--color--contrast-3, #ccc);
+	color: var(--petsync-border-strong);
 }
 
 /* Bound images */
@@ -666,7 +668,7 @@ a.pet-details__breadcrumb-item:hover {
 .pet-details .pet-card-content .wp-block-paragraph {
 	margin: 0 0 0.75rem;
 	font-size: 0.875rem;
-	color: var(--wp--preset--color--contrast-2, #666);
+	color: var(--petsync-text-muted);
 }
 
 /* === Status Badge in Header (legacy) === */

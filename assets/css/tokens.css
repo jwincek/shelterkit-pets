@@ -1,0 +1,47 @@
+/**
+ * The plugin's greys, borders and surfaces, by role (#170).
+ *
+ * Every block stylesheet depends on this one. Each value is a share of
+ * currentColor, the text color of the element that uses it, so it follows
+ * the theme's text color, its dark style variations and any section with
+ * its own colors. The themes do the same: Twenty Twenty-Five's border color
+ * is its text at 20%, and Ipsum's surface and border are its text at 3% and
+ * 20%. No theme color slug is shared by every theme with the same meaning,
+ * so none is named here.
+ *
+ * Keep these unregistered. currentColor in an unregistered custom property
+ * resolves on the element that uses the property. Registered with @property
+ * as a <color>, it would resolve once, on :root, to the page's text color.
+ *
+ * An opaque ground (popovers, fields, panels) uses the theme's base color,
+ * var(--wp--preset--color--base, #fff), directly in each rule: base is the
+ * one background slug every block theme defines.
+ */
+:root {
+
+	/*
+	 * Secondary text: labels, counts, captions. 90% is the least whole
+	 * percentage that keeps 4.5:1 on either surface below, not only on the
+	 * page, on Twenty Twenty-Four, Twenty Twenty-Five, Ipsum and every one of
+	 * their color variations but Twenty Twenty-Five's Afternoon, which sets
+	 * its own body text at 5.3:1. At 89%, Ipsum's After Hours and Twenty
+	 * Twenty-Four's Maelstrom fall just short on a surface-strong panel.
+	 */
+	--petsync-text-muted: color-mix(in srgb, currentcolor 90%, transparent);
+
+	/* Hairlines: card edges, separators, chips, outlined buttons. */
+	--petsync-border: color-mix(in srgb, currentcolor 20%, transparent);
+
+	/*
+	 * The edge of a text field or select, which is what shows it is a field,
+	 * and a border darkening on hover. Twenty Twenty-Five draws its own
+	 * fields' edges at about this strength.
+	 */
+	--petsync-border-strong: color-mix(in srgb, currentcolor 60%, transparent);
+
+	/* A panel or row set off from the page. */
+	--petsync-surface: color-mix(in srgb, currentcolor 4%, transparent);
+
+	/* Hover fills, count bubbles, editor placeholders. */
+	--petsync-surface-strong: color-mix(in srgb, currentcolor 8%, transparent);
+}

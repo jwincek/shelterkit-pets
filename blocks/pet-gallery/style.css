@@ -14,11 +14,11 @@
 	justify-content: center;
 	gap: 8px;
 	padding: 24px;
-	background: #f0f0f0;
-	border: 1px dashed #ccc;
+	background: var(--petsync-surface-strong);
+	border: 1px dashed var(--petsync-border);
 	border-radius: 4px;
 	text-align: center;
-	color: #666;
+	color: var(--petsync-text-muted);
 }
 
 .pet-gallery__placeholder p {
@@ -27,7 +27,7 @@
 }
 
 .pet-gallery__placeholder small {
-	color: #888;
+	color: var(--petsync-text-muted);
 }
 
 .pet-gallery__placeholder svg {
@@ -100,7 +100,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 6px;
-	margin-bottom: var(--wp--preset--spacing--10, 0.375rem);
+	margin-bottom: 0.375rem;
 }
 
 /* When a status bar is present, offset the sibling pet-actions overlay
@@ -311,7 +311,7 @@
 	bottom: var(--wp--preset--spacing--40, 1.5rem);
 	left: 50%;
 	transform: translateX(-50%);
-	padding: var(--wp--preset--spacing--10, 0.25rem) var(--wp--preset--spacing--20, 0.5rem);
+	padding: 0.25rem var(--wp--preset--spacing--20, 0.5rem);
 	background: rgba(0, 0, 0, 0.7);
 	color: #fff;
 	border-radius: var(--wp--custom--border-radius, 4px);
