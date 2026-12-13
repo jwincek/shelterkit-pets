@@ -13,7 +13,6 @@
 	const { InspectorControls } = wp.blockEditor;
 	const { 
 		PanelBody, 
-		RangeControl, 
 		SelectControl,
 		FontSizePicker,
 		ToggleControl,
@@ -32,8 +31,6 @@
 
 			const { attributes, setAttributes, clientId } = props;
 			const {
-				cardBorderRadius = 12,
-				cardGap = 16,
 				nameFontSize = '',
 				nameFontFamily = '',
 				metaFontSize = '',
@@ -86,12 +83,12 @@
 				
 				styleRef.current = styleEl;
 
-				// Build scoped CSS targeting this specific block in the editor.
-				// Uses !important to override the SSR-rendered <style> tag which
-				// uses the block's ID selector and reflects the last-saved values.
+				// Build scoped CSS targeting this specific block in the editor, so
+				// a font change shows at once rather than when the server preview
+				// next refreshes. The card gap and corners need none of this: the
+				// preview reads them from the standard settings (#171).
 				const selector = '[data-block="' + clientId + '"] .pet-slider';
 				let css = '';
-				css += selector + ' { --slider-gap: ' + cardGap + 'px !important; --slider-card-radius: ' + cardBorderRadius + 'px !important; }';
 				
 				if ( nameFontSize ) {
 					css += selector + ' .pet-slider__name { font-size: ' + nameFontSize + ' !important; }';
@@ -114,7 +111,7 @@
 						styleRef.current.parentNode.removeChild( styleRef.current );
 					}
 				};
-			}, [ clientId, cardBorderRadius, cardGap, nameFontSize, nameFontFamily, metaFontSize, metaFontFamily ] );
+			}, [ clientId, nameFontSize, nameFontFamily, metaFontSize, metaFontFamily ] );
 
 			return el(
 				Fragment,
@@ -164,36 +161,6 @@
 								},
 							} )
 						)
-					),
-					// Card Styling Panel
-					el(
-						PanelBody,
-						{
-							title: __( 'Card Styling', 'shelterkit-pets' ),
-							initialOpen: ! similarPetsMode,
-						},
-						el( RangeControl, {
-							label: __( 'Card Border Radius', 'shelterkit-pets' ),
-							value: cardBorderRadius,
-							onChange: function( value ) {
-								setAttributes( { cardBorderRadius: value } );
-							},
-							min: 0,
-							max: 32,
-							step: 1,
-							help: __( 'Rounded corners for pet cards (in pixels)', 'shelterkit-pets' ),
-						} ),
-						el( RangeControl, {
-							label: __( 'Card Gap / Spacing', 'shelterkit-pets' ),
-							value: cardGap,
-							onChange: function( value ) {
-								setAttributes( { cardGap: value } );
-							},
-							min: 0,
-							max: 48,
-							step: 4,
-							help: __( 'Space between cards (in pixels)', 'shelterkit-pets' ),
-						} )
 					),
 					// Typography Panel
 					el(
@@ -258,6 +225,61 @@
 		'editor.BlockEdit',
 		'petsync/pet-slider/inspector-controls',
 		withInspectorControls
+	);
+
+	/**
+	 * A slider saved before 3.3.0 stores its card gap and corner radius as
+	 * cardGap and cardBorderRadius, in pixels. Those are no longer block
+	 * attributes, so the editor would drop them and the next save would lose
+	 * them. Move each into the standard setting that replaced it (#171) as
+	 * the block is read, so the controls show the slider's real values.
+	 * Reading a block this way does not mark the post as changed; the front
+	 * end honours the old values until it is saved (render.php).
+	 *
+	 * @param {Object} attributes Attributes as parsed for the current block type.
+	 * @param {Object} blockType  Block type being parsed.
+	 * @param {string} innerHTML  Saved markup.
+	 * @param {Object} saved      Attributes from the block comment, as stored.
+	 * @return {Object} Attributes.
+	 */
+	function adoptLegacyCardStyling( attributes, blockType, innerHTML, saved ) {
+		if ( ! blockType || 'petsync/pet-slider' !== blockType.name || ! saved ) {
+			return attributes;
+		}
+
+		// A number or numeric string, read with absint() as the slider
+		// always read them (render.php still does, for unsaved sliders).
+		const px = function( value ) {
+			const numeric = 'number' === typeof value ||
+				( 'string' === typeof value && '' !== value.trim() );
+			const number = numeric ? Number( value ) : NaN;
+			return Number.isFinite( number )
+				? Math.abs( Math.trunc( number ) ) + 'px'
+				: null;
+		};
+		const gap = px( saved.cardGap );
+		const radius = px( saved.cardBorderRadius );
+
+		if ( null === gap && null === radius ) {
+			return attributes;
+		}
+
+		const style = Object.assign( {}, attributes.style );
+
+		if ( null !== gap && undefined === ( style.spacing || {} ).blockGap ) {
+			style.spacing = Object.assign( {}, style.spacing, { blockGap: gap } );
+		}
+		if ( null !== radius && undefined === ( style.border || {} ).radius ) {
+			style.border = Object.assign( {}, style.border, { radius: radius } );
+		}
+
+		return Object.assign( {}, attributes, { style: style } );
+	}
+
+	addFilter(
+		'blocks.getBlockAttributes',
+		'petsync/pet-slider/legacy-card-styling',
+		adoptLegacyCardStyling
 	);
 
 } )( window.wp );

@@ -80,14 +80,6 @@
 		"archiveLinkText": {
 			"type": "string"
 		},
-		"cardBorderRadius": {
-			"type": "number",
-			"default": 12
-		},
-		"cardGap": {
-			"type": "number",
-			"default": 16
-		},
 		"nameFontSize": {
 			"type": "string",
 			"default": ""
@@ -138,7 +130,19 @@
 		"align": ["wide", "full"],
 		"spacing": {
 			"margin": true,
-			"padding": true
+			"padding": true,
+			"blockGap": true,
+			"__experimentalSkipSerialization": [ "blockGap" ],
+			"__experimentalDefaultControls": {
+				"blockGap": true
+			}
+		},
+		"__experimentalBorder": {
+			"radius": true,
+			"__experimentalSkipSerialization": true,
+			"__experimentalDefaultControls": {
+				"radius": true
+			}
 		},
 		"color": {
 			"background": true,
