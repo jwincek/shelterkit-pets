@@ -22,7 +22,7 @@
 
 .pet-comparison__title {
 	margin: 0;
-	font-size: 1.5rem;
+	font-size: calc(1.5 * var(--petsync-base-size));
 	font-weight: 600;
 }
 
@@ -41,7 +41,7 @@
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.5rem 0.875rem;
-	font-size: 0.875rem;
+	font-size: calc(0.875 * var(--petsync-base-size));
 	font-weight: 500;
 	border-radius: 6px;
 	cursor: pointer;
@@ -141,7 +141,7 @@
 
 .pet-comparison__card-name {
 	margin: 0;
-	font-size: 1.125rem;
+	font-size: calc(1.125 * var(--petsync-base-size));
 	font-weight: 600;
 }
 
@@ -171,7 +171,7 @@
 }
 
 .pet-comparison__card-attr dt {
-	font-size: 0.75rem;
+	font-size: calc(0.75 * var(--petsync-base-size));
 	font-weight: 600;
 	text-transform: uppercase;
 	letter-spacing: 0.025em;
@@ -180,7 +180,7 @@
 
 .pet-comparison__card-attr dd {
 	margin: 0;
-	font-size: 0.9375rem;
+	font-size: calc(0.9375 * var(--petsync-base-size));
 }
 
 .pet-comparison__card-actions {
@@ -195,7 +195,7 @@
 	justify-content: center;
 	gap: 0.375rem;
 	padding: 0.625rem 1rem;
-	font-size: 0.875rem;
+	font-size: calc(0.875 * var(--petsync-base-size));
 	font-weight: 500;
 	border-radius: 8px;
 	cursor: pointer;
@@ -247,7 +247,7 @@
 .pet-comparison__table {
 	width: 100%;
 	border-collapse: collapse;
-	font-size: 0.9375rem;
+	font-size: calc(0.9375 * var(--petsync-base-size));
 }
 
 /* Table header with pet info */
@@ -289,7 +289,7 @@
 
 .pet-comparison__th-name {
 	display: block;
-	font-size: 1rem;
+	font-size: var(--petsync-base-size);
 	font-weight: 600;
 }
 
@@ -300,7 +300,7 @@
 	padding: 2px 8px;
 	border-radius: 4px;
 	background: color-mix(in srgb, currentcolor 10%, transparent);
-	font-size: 0.75rem;
+	font-size: calc(0.75 * var(--petsync-base-size));
 	font-weight: 600;
 }
 
@@ -387,7 +387,7 @@
 	display: inline-block;
 	padding: 0.5rem 1rem;
 	margin-right: 0.5rem;
-	font-size: 0.8125rem;
+	font-size: calc(0.8125 * var(--petsync-base-size));
 	font-weight: 500;
 	color: #fff;
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
@@ -482,7 +482,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
-	font-size: 0.9375rem;
+	font-size: calc(0.9375 * var(--petsync-base-size));
 	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	text-decoration: none;
 }
@@ -517,7 +517,7 @@
 
 .pet-comparison__empty h3 {
 	margin: 0 0 0.5rem;
-	font-size: 1.25rem;
+	font-size: calc(1.25 * var(--petsync-base-size));
 }
 
 .pet-comparison__empty p {

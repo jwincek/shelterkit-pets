@@ -78,7 +78,7 @@
 	gap: 0.5rem;
 	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	text-decoration: none;
-	font-size: 0.9375rem;
+	font-size: calc(0.9375 * var(--petsync-base-size));
 	font-weight: 500;
 }
 
@@ -92,7 +92,7 @@
 	align-items: center;
 	gap: 0.375rem;
 	margin-bottom: 0.5rem !important;
-	font-size: 0.8125rem;
+	font-size: calc(0.8125 * var(--petsync-base-size));
 	line-height: 1.4;
 }
 
@@ -109,7 +109,7 @@ a.pet-details__breadcrumb-item:hover {
 
 .pet-details__breadcrumb-sep {
 	opacity: 0.5;
-	font-size: 0.75rem;
+	font-size: calc(0.75 * var(--petsync-base-size));
 	user-select: none;
 	color: var(--petsync-text-muted);
 }
@@ -122,7 +122,7 @@ a.pet-details__breadcrumb-item:hover {
 /* Full-width pet name — above the columns */
 .pet-details > .wp-block-heading.pet-details__name {
 	margin: 0 0 0.125rem !important;
-	font-size: clamp(1.5rem, 4vw, 2.25rem);
+	font-size: clamp(calc(1.5 * var(--petsync-base-size)), 4vw, calc(2.25 * var(--petsync-base-size)));
 	font-weight: 700;
 	line-height: 1.2;
 }
@@ -130,7 +130,7 @@ a.pet-details__breadcrumb-item:hover {
 /* Full-width tagline — below name, above columns */
 .pet-details > .pet-details__tagline {
 	margin: 0 0 1.25rem !important;
-	font-size: 1rem;
+	font-size: var(--petsync-base-size);
 	color: var(--petsync-text-muted);
 }
 
@@ -194,7 +194,7 @@ a.pet-details__breadcrumb-item:hover {
 	top: 1rem;
 	left: 1rem;
 	padding: 0.375rem 0.875rem;
-	font-size: 0.75rem;
+	font-size: calc(0.75 * var(--petsync-base-size));
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
@@ -263,7 +263,7 @@ a.pet-details__breadcrumb-item:hover {
 	bottom: 1rem;
 	left: 1rem;
 	padding: 0.375rem 0.75rem;
-	font-size: 0.8125rem;
+	font-size: calc(0.8125 * var(--petsync-base-size));
 	font-weight: 600;
 	background: rgba(0, 0, 0, 0.6);
 	color: #fff;
@@ -356,14 +356,14 @@ a.pet-details__breadcrumb-item:hover {
 
 .pet-details__name {
 	margin: 0 0 0.25rem;
-	font-size: 1.75rem;
+	font-size: calc(1.75 * var(--petsync-base-size));
 	font-weight: 700;
 	line-height: 1.2;
 }
 
 .pet-details__tagline {
 	margin: 0;
-	font-size: 1rem;
+	font-size: var(--petsync-base-size);
 	color: var(--petsync-text-muted);
 }
 
@@ -373,7 +373,7 @@ a.pet-details__breadcrumb-item:hover {
 
 .pet-details__section-title {
 	margin: 0 0 0.875rem;
-	font-size: 0.75rem;
+	font-size: calc(0.75 * var(--petsync-base-size));
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
@@ -389,12 +389,12 @@ a.pet-details__breadcrumb-item:hover {
 
 .pet-details__story-title {
 	margin: 0 0 1.25rem;
-	font-size: 1.375rem;
+	font-size: calc(1.375 * var(--petsync-base-size));
 	font-weight: 700;
 }
 
 .pet-details__story {
-	font-size: 1rem;
+	font-size: var(--petsync-base-size);
 	line-height: 1.8;
 	max-width: 75ch;
 }
@@ -423,7 +423,7 @@ a.pet-details__breadcrumb-item:hover {
 	}
 
 	.pet-details__name {
-		font-size: 2rem;
+		font-size: calc(2 * var(--petsync-base-size));
 	}
 
 	.pet-details__thumb {
@@ -533,7 +533,7 @@ a.pet-details__breadcrumb-item:hover {
 
 .pet-details__section-title {
 	margin: 0 0 1rem;
-	font-size: 0.75rem;
+	font-size: calc(0.75 * var(--petsync-base-size));
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
@@ -567,7 +567,7 @@ a.pet-details__breadcrumb-item:hover {
 	display: inline-block;
 	padding: 0.375rem 0.875rem;
 	margin: 0;
-	font-size: 0.75rem;
+	font-size: calc(0.75 * var(--petsync-base-size));
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
@@ -580,7 +580,7 @@ a.pet-details__breadcrumb-item:hover {
 .pet-details .pet-name,
 .pet-details .wp-block-heading.pet-name {
 	margin: 0;
-	font-size: clamp(1.5rem, 4vw, 2.25rem);
+	font-size: clamp(calc(1.5 * var(--petsync-base-size)), 4vw, calc(2.25 * var(--petsync-base-size)));
 	font-weight: 700;
 	line-height: 1.2;
 }
@@ -589,14 +589,14 @@ a.pet-details__breadcrumb-item:hover {
 .pet-details .pet-tagline,
 .pet-details .wp-block-paragraph.pet-tagline {
 	margin: 0.5rem 0 0;
-	font-size: 1rem;
+	font-size: var(--petsync-base-size);
 	color: var(--petsync-text-muted);
 }
 
 /* Bound paragraphs - description styling */
 .pet-details .pet-description,
 .pet-details .wp-block-paragraph.pet-description {
-	font-size: 1rem;
+	font-size: var(--petsync-base-size);
 	line-height: 1.8;
 	max-width: 75ch;
 }
@@ -612,7 +612,7 @@ a.pet-details__breadcrumb-item:hover {
 .pet-details .pet-fact {
 	margin: 0;
 	padding: 0;
-	font-size: 0.9375rem;
+	font-size: calc(0.9375 * var(--petsync-base-size));
 	color: var(--petsync-text-muted);
 }
 
@@ -662,12 +662,12 @@ a.pet-details__breadcrumb-item:hover {
 
 .pet-details .pet-card-content .wp-block-heading {
 	margin: 0 0 0.25rem;
-	font-size: 1.125rem;
+	font-size: calc(1.125 * var(--petsync-base-size));
 }
 
 .pet-details .pet-card-content .wp-block-paragraph {
 	margin: 0 0 0.75rem;
-	font-size: 0.875rem;
+	font-size: calc(0.875 * var(--petsync-base-size));
 	color: var(--petsync-text-muted);
 }
 
@@ -680,7 +680,7 @@ a.pet-details__breadcrumb-item:hover {
 	display: inline-block;
 	padding: 0.375rem 0.875rem;
 	margin-bottom: 0.75rem;
-	font-size: 0.75rem;
+	font-size: calc(0.75 * var(--petsync-base-size));
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
@@ -709,12 +709,12 @@ a.pet-details__breadcrumb-item:hover {
 
 .pet-details__story-title {
 	margin: 0 0 1.25rem;
-	font-size: 1.375rem;
+	font-size: calc(1.375 * var(--petsync-base-size));
 	font-weight: 700;
 }
 
 .pet-details__story-content {
-	font-size: 1rem;
+	font-size: var(--petsync-base-size);
 	line-height: 1.8;
 	max-width: 75ch;
 }

@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Font size for the main pet blocks.** Pet Listing Grid, Pet Slider,
+  Pet Details, Pet Comparison and Pet Card have **Typography → Font size**
+  on their Styles tab, and all the text inside the block follows it in
+  proportion. The blocks inside Pet Details follow Pet Details' size. With
+  no size chosen every text size is exactly as before: measured on about
+  36,000 elements over four themes and both screen widths, and on the
+  kennel card sheet. A size given to one of these blocks in Global Styles
+  still changes only the block's own text, not the text inside it. Pet
+  Slider's own name and meta size settings work as before. (#169)
 - **Brand color, in Shelter Details.** One color for buttons, links,
   selected filters and highlights in every pet block. Shelter Details warns
   when white text on it falls below the 4.5:1 contrast guideline, since

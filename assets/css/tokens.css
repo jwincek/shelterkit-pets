@@ -77,3 +77,53 @@
 [style*="--petsync-accent"] {
 	--petsync-accent-dark: color-mix(in srgb, var(--petsync-accent) 85%, #000);
 }
+
+/*
+ * Text size (#169). Every font size in the pet blocks is a multiple of
+ * --petsync-base-size, which is 1rem, so with no Size chosen each one is
+ * exactly what it was in rem or px.
+ *
+ * When a block offering Typography → Size has one, its wrapper gets the
+ * class petsync-sized (a block support in Petsync_Blocks, and the editor
+ * script) and the base becomes 1em: the size chosen. Registered as a
+ * <length>, that 1em is worked out once, on the wrapper, so sizes nested
+ * inside it do not compound. The class is the plugin's own because the
+ * markup core leaves (has-*-font-size, an inline font-size) cannot be told
+ * apart from Pet Slider's own name and meta size settings.
+ *
+ * Text the theme sizes with its "small" or "medium" preset keeps the
+ * theme's size until a Size is chosen, then follows it at 0.875 and 1.
+ *
+ * Not covered: a size given to a block type in Global Styles adds no class,
+ * so it changes only the wrapper's own text, as before.
+ */
+@property --petsync-base-size {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 16px;
+}
+
+:root {
+	--petsync-base-size: 1rem;
+}
+
+/* Each block offering Size starts from the default, even inside another. */
+.wp-block-petsync-pet-listing-grid,
+.wp-block-petsync-pet-slider,
+.wp-block-petsync-pet-details,
+.wp-block-petsync-pet-comparison,
+.wp-block-petsync-pet-card {
+	--petsync-base-size: 1rem;
+	--petsync-size-small: initial;
+	--petsync-size-medium: initial;
+}
+
+.wp-block-petsync-pet-listing-grid.petsync-sized,
+.wp-block-petsync-pet-slider.petsync-sized,
+.wp-block-petsync-pet-details.petsync-sized,
+.wp-block-petsync-pet-comparison.petsync-sized,
+.wp-block-petsync-pet-card.petsync-sized {
+	--petsync-base-size: 1em;
+	--petsync-size-small: calc(0.875 * var(--petsync-base-size));
+	--petsync-size-medium: var(--petsync-base-size);
+}

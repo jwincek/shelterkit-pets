@@ -23,12 +23,12 @@
 .pet-attributes__placeholder p {
 	margin: 0;
 	font-weight: 600;
-	font-size: 0.875rem;
+	font-size: calc(0.875 * var(--petsync-base-size));
 }
 
 .pet-attributes__placeholder small {
 	color: var(--petsync-text-muted);
-	font-size: 0.75rem;
+	font-size: calc(0.75 * var(--petsync-base-size));
 }
 
 /* Definition list grid — fluid columns, min 140px each */
@@ -50,7 +50,7 @@
 	display: flex;
 	align-items: center;
 	gap: 0.25rem;
-	font-size: 0.6875rem;
+	font-size: calc(0.6875 * var(--petsync-base-size));
 	font-weight: 500;
 	color: var(--petsync-text-muted);
 	margin-bottom: 0.125rem;
@@ -67,7 +67,7 @@
 /* Value */
 .pet-attributes__value {
 	margin: 0;
-	font-size: 0.9375rem;
+	font-size: calc(0.9375 * var(--petsync-base-size));
 	font-weight: 600;
 }
 

@@ -114,7 +114,7 @@
 	display: inline-block;
 	padding: 4px 12px;
 	border-radius: 999px;
-	font-size: var(--wp--preset--font-size--small, 0.8125rem);
+	font-size: var(--petsync-size-small, var(--wp--preset--font-size--small, 0.8125rem));
 	font-weight: 600;
 	line-height: 1.4;
 	white-space: nowrap;
@@ -171,7 +171,7 @@
 
 .pet-gallery__videos-heading {
 	margin: 0 0 var(--wp--preset--spacing--20, 0.5rem);
-	font-size: var(--wp--preset--font-size--medium, 1rem);
+	font-size: var(--petsync-size-medium, var(--wp--preset--font-size--medium, 1rem));
 	font-weight: 600;
 }
 
@@ -274,7 +274,7 @@
 	border-radius: 50%;
 	background: rgba(255, 255, 255, 0.9);
 	color: #000;
-	font-size: 24px;
+	font-size: calc(1.5 * var(--petsync-base-size));
 	cursor: pointer;
 }
 
@@ -315,7 +315,7 @@
 	background: rgba(0, 0, 0, 0.7);
 	color: #fff;
 	border-radius: var(--wp--custom--border-radius, 4px);
-	font-size: var(--wp--preset--font-size--small, 0.875rem);
+	font-size: var(--petsync-size-small, var(--wp--preset--font-size--small, 0.875rem));
 }
 
 @media (max-width: 600px) {

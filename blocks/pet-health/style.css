@@ -26,12 +26,12 @@
 .pet-health__placeholder p {
 	margin: 0;
 	font-weight: 600;
-	font-size: 0.875rem;
+	font-size: calc(0.875 * var(--petsync-base-size));
 }
 
 .pet-health__placeholder small {
 	color: var(--petsync-text-muted);
-	font-size: 0.75rem;
+	font-size: calc(0.75 * var(--petsync-base-size));
 }
 
 /* Tag list */
@@ -51,7 +51,7 @@
 	padding: 0.5rem 0.875rem;
 	background: var(--petsync-surface);
 	border-radius: calc(var(--wp--custom--border-radius, 8px) - 2px);
-	font-size: 0.875rem;
+	font-size: calc(0.875 * var(--petsync-base-size));
 }
 
 /* Icon */
@@ -83,7 +83,7 @@
 
 /* Status text (visible alongside icon for clarity) */
 .pet-health__status {
-	font-size: 0.75rem;
+	font-size: calc(0.75 * var(--petsync-base-size));
 	font-weight: 600;
 	text-transform: uppercase;
 	letter-spacing: 0.025em;
