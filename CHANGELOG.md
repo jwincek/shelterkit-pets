@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Greys, borders and panel backgrounds follow the theme.** They used to
+  come from theme color names that mean something different in each theme,
+  or from fixed light greys. Now they are worked out from each block's own
+  text color, so they suit light themes, dark style variations and dark
+  sections alike. On Ipsum's After Hours style and Twenty Twenty-Five's
+  Evening, panels that showed up as white boxes with pale text are now dark.
+  On a test page holding every block, the text below the 4.5:1 contrast
+  guideline fell from 98 to 46 elements on the first and from 100 to 48 on
+  the second. Muted text is now 90% of the text color: the lightest whole
+  percentage that passes that guideline, on a panel, in 23 of the 24 theme
+  palettes measured. The 24th, Twenty Twenty-Five's Afternoon, has body text
+  at only 5.3:1, so no lighter shade of it can pass there. Form fields get
+  a darker edge than other borders, matching Twenty Twenty-Five's own
+  fields. (#170)
+- **Twenty Twenty-Four: tighter buttons, filter pills and gaps.** The plugin
+  asked for the theme's smallest spacing step, which is 16px in Twenty
+  Twenty-Four and does not exist in the other themes tested, where the
+  plugin's own 4–8px applied. Those sizes are now written out, so cards and
+  filters look the same on Twenty Twenty-Four as elsewhere. (#170)
+
+### Fixed
+- **Muted text that was hard to read.** Some labels used a pale blue-grey
+  from WordPress's default palette, at about 2:1 against white. (#170)
+- **Buttons, fields and menus inside pet blocks take the page's text
+  color.** Browsers give them black text by default, which disappeared on
+  dark themes. (#170)
+- **The current page number below the pet grid stays readable under the
+  pointer.** Hovering it swapped its accent background for a grey that hid
+  its white number. Only the page links react to the pointer now, not the
+  current page, the ellipsis or a disabled Previous or Next. (#170)
+
 ## [3.2.0] - 2026-12-12
 
 ### Added

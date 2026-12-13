@@ -16,11 +16,11 @@
 	align-items: center;
 	gap: 4px;
 	padding: 24px;
-	background: linear-gradient(135deg, #e8edf2 0%, #d4dce6 100%);
-	border: 1px dashed #9ab;
+	background: var(--petsync-surface-strong);
+	border: 1px dashed var(--petsync-border);
 	border-radius: 8px;
 	text-align: center;
-	color: #4a5568;
+	color: var(--petsync-text-muted);
 }
 
 .pet-adoption-cta__placeholder-inner p {
@@ -30,7 +30,7 @@
 }
 
 .pet-adoption-cta__placeholder-inner small {
-	color: #718096;
+	color: var(--petsync-text-muted);
 	font-size: 0.75rem;
 }
 

@@ -7,8 +7,8 @@
 
 /* Editor Placeholder for blocks without SSR preview */
 .petstablished-editor-placeholder {
-	background: #f0f0f0;
-	border: 2px dashed #ccc;
+	background: var(--petsync-surface-strong);
+	border: 2px dashed var(--petsync-border);
 	border-radius: 4px;
 	padding: 20px;
 	text-align: center;
@@ -20,7 +20,7 @@
 }
 
 .petstablished-editor-placeholder small {
-	color: #666;
+	color: var(--petsync-text-muted);
 }
 
 /* === Child Block Editor Previews === */
@@ -46,8 +46,8 @@
 	justify-content: center;
 	gap: 8px;
 	padding: 24px;
-	background: #f5f5f5;
-	border: 1px dashed #ccc;
+	background: var(--petsync-surface);
+	border: 1px dashed var(--petsync-border);
 	border-radius: 8px;
 	text-align: center;
 }
@@ -59,7 +59,7 @@
 }
 
 .pet-gallery-editor .pet-gallery__placeholder small {
-	color: #666;
+	color: var(--petsync-text-muted);
 	font-size: 12px;
 }
 
@@ -107,8 +107,8 @@
 /* PDF empty state — shown when PDF mode is active but no file selected */
 .pet-adoption-cta-preview__empty-state {
 	padding: 0.75rem 1rem;
-	background: rgba(0, 0, 0, 0.06);
-	border: 1px dashed #aaa;
+	background: var(--petsync-surface-strong);
+	border: 1px dashed var(--petsync-border);
 	border-radius: 6px;
 	text-align: center;
 }
@@ -116,7 +116,7 @@
 .pet-adoption-cta-preview__empty-state p {
 	margin: 0;
 	font-size: 0.8125rem;
-	color: #555;
+	color: var(--petsync-text-muted);
 }
 
 /* === Pet Details InnerBlocks Editor === */

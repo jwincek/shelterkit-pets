@@ -26,7 +26,7 @@
 	background: transparent;
 	border: none;
 	cursor: pointer;
-	padding: var(--wp--preset--spacing--10, 0.25rem);
+	padding: 0.25rem;
 	color: inherit;
 	transition: transform 0.15s ease;
 }
@@ -47,9 +47,13 @@
 /* === Compare Button (pet-card block) === */
 .pet-compare-btn {
 	background: var(--wp--preset--color--base, #fff);
+
+	/* Fields and buttons do not inherit the text color: without this they
+	   keep the browser's black, which a dark theme's ground hides (#170). */
+	color: inherit;
 	border: 1px solid var(--wp--preset--color--contrast, currentColor);
 	border-radius: var(--wp--custom--border-radius, 4px);
-	padding: var(--wp--preset--spacing--10, 0.25rem) var(--wp--preset--spacing--20, 0.5rem);
+	padding: 0.25rem var(--wp--preset--spacing--20, 0.5rem);
 	font-size: var(--wp--preset--font-size--small, 0.875rem);
 	cursor: pointer;
 }

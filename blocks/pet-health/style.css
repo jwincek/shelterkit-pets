@@ -16,11 +16,11 @@
 	align-items: center;
 	gap: 4px;
 	padding: 16px;
-	background: #f0f0f0;
-	border: 1px dashed #ccc;
+	background: var(--petsync-surface-strong);
+	border: 1px dashed var(--petsync-border);
 	border-radius: 4px;
 	text-align: center;
-	color: #666;
+	color: var(--petsync-text-muted);
 }
 
 .pet-health__placeholder p {
@@ -30,7 +30,7 @@
 }
 
 .pet-health__placeholder small {
-	color: #888;
+	color: var(--petsync-text-muted);
 	font-size: 0.75rem;
 }
 
@@ -49,7 +49,7 @@
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.5rem 0.875rem;
-	background: var(--wp--preset--color--base-2, #f9f9f9);
+	background: var(--petsync-surface);
 	border-radius: calc(var(--wp--custom--border-radius, 8px) - 2px);
 	font-size: 0.875rem;
 }
