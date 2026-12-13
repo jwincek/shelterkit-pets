@@ -4,7 +4,7 @@
  * Shows the button after scrolling past a configurable threshold.
  * Uses a passive scroll listener for performance.
  *
- * @package
+ * @package ShelterKit_Pets
  * @since 1.0.0
  */
 

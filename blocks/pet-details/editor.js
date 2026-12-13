@@ -7,11 +7,11 @@
  * Since 3.0.0: showGallery/showActions attributes removed — InnerBlocks
  * composition controls which sections appear. Breadcrumb added to templates.
  *
- * @package
+ * @package ShelterKit_Pets
  * @since 1.0.0
  */
 
-( function () {
+( function() {
 	'use strict';
 
 	const { InnerBlocks, useBlockProps, useInnerBlocksProps } = wp.blockEditor;
@@ -24,220 +24,93 @@
 	 */
 	const TEMPLATE = [
 		// Breadcrumb
-		[
-			'core/group',
-			{
-				metadata: { name: 'Breadcrumb' },
-				className: 'pet-details__breadcrumb',
-				layout: { type: 'flex', flexWrap: 'nowrap' },
-			},
-			[
-				[
-					'core/paragraph',
-					{
-						className: 'pet-details__back-link',
-						content:
-							'<a href="#pet-archive">← ' +
-							__( 'Back to All Pets', 'shelterkit-pets' ) +
-							'</a>',
-					},
-				],
-			],
-		],
+		[ 'core/group', {
+			metadata: { name: 'Breadcrumb' },
+			className: 'pet-details__breadcrumb',
+			layout: { type: 'flex', flexWrap: 'nowrap' },
+		}, [
+			[ 'core/paragraph', {
+				className: 'pet-details__back-link',
+				content: '<a href="#pet-archive">← ' + __( 'Back to All Pets', 'shelterkit-pets' ) + '</a>',
+			} ],
+		] ],
 
 		// Two-column layout
-		[
-			'core/columns',
-			{ className: 'pet-details__columns' },
-			[
-				// Left column — Gallery + Actions
-				[
-					'core/column',
-					{ width: '50%', className: 'pet-details__gallery-col' },
-					[
-						[ 'petsync/pet-gallery', {} ],
-						[ 'petsync/pet-actions', {} ],
-					],
-				],
+		[ 'core/columns', { className: 'pet-details__columns' }, [
+			// Left column — Gallery + Actions
+			[ 'core/column', { width: '50%', className: 'pet-details__gallery-col' }, [
+				[ 'petsync/pet-gallery', {} ],
+				[ 'petsync/pet-actions', {} ],
+			] ],
 
-				// Right column — Info
-				[
-					'core/column',
-					{ width: '50%', className: 'pet-details__info-col' },
-					[
-						// Header
-						[
-							'core/group',
-							{
-								metadata: { name: 'Pet Header' },
-								className: 'pet-details__header',
-								layout: {
-									type: 'flex',
-									flexWrap: 'wrap',
-									justifyContent: 'space-between',
-									verticalAlignment: 'center',
-								},
-							},
-							[
-								[
-									'core/heading',
-									{
-										level: 1,
-										className: 'pet-details__name',
-										metadata: {
-											bindings: {
-												content: {
-													source: 'petsync/pet-data',
-													args: { key: 'name' },
-												},
-											},
-										},
-									},
-								],
-								[
-									'core/paragraph',
-									{
-										className: 'pet-details__status',
-										metadata: {
-											bindings: {
-												content: {
-													source: 'petsync/pet-data',
-													args: { key: 'status' },
-												},
-											},
-										},
-									},
-								],
-							],
-						],
+			// Right column — Info
+			[ 'core/column', { width: '50%', className: 'pet-details__info-col' }, [
+				// Header
+				[ 'core/group', {
+					metadata: { name: 'Pet Header' },
+					className: 'pet-details__header',
+					layout: { type: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', verticalAlignment: 'center' },
+				}, [
+					[ 'core/heading', {
+						level: 1,
+						className: 'pet-details__name',
+						metadata: { bindings: { content: { source: 'petsync/pet-data', args: { key: 'name' } } } },
+					} ],
+					[ 'core/paragraph', {
+						className: 'pet-details__status',
+						metadata: { bindings: { content: { source: 'petsync/pet-data', args: { key: 'status' } } } },
+					} ],
+				] ],
 
-						// Tagline
-						[
-							'core/paragraph',
-							{
-								className: 'pet-details__tagline',
-								metadata: {
-									bindings: {
-										content: {
-											source: 'petsync/pet-data',
-											args: { key: 'tagline' },
-										},
-									},
-								},
-							},
-						],
+				// Tagline
+				[ 'core/paragraph', {
+					className: 'pet-details__tagline',
+					metadata: { bindings: { content: { source: 'petsync/pet-data', args: { key: 'tagline' } } } },
+				} ],
 
-						// About section
-						[
-							'core/group',
-							{
-								metadata: { name: 'About Section' },
-								className:
-									'pet-details__section pet-details__about',
-							},
-							[
-								[
-									'core/heading',
-									{
-										level: 2,
-										content: __(
-											'About',
-											'shelterkit-pets'
-										),
-									},
-								],
-								[ 'petsync/pet-attributes', {} ],
-							],
-						],
+				// About section
+				[ 'core/group', {
+					metadata: { name: 'About Section' },
+					className: 'pet-details__section pet-details__about',
+				}, [
+					[ 'core/heading', { level: 2, content: __( 'About', 'shelterkit-pets' ) } ],
+					[ 'petsync/pet-attributes', {} ],
+				] ],
 
-						// Compatibility section
-						[
-							'core/group',
-							{
-								metadata: { name: 'Compatibility Section' },
-								className:
-									'pet-details__section pet-details__compat',
-							},
-							[
-								[
-									'core/heading',
-									{
-										level: 2,
-										content: __(
-											'Good With',
-											'shelterkit-pets'
-										),
-									},
-								],
-								[ 'petsync/pet-compatibility', {} ],
-							],
-						],
+				// Compatibility section
+				[ 'core/group', {
+					metadata: { name: 'Compatibility Section' },
+					className: 'pet-details__section pet-details__compat',
+				}, [
+					[ 'core/heading', { level: 2, content: __( 'Good With', 'shelterkit-pets' ) } ],
+					[ 'petsync/pet-compatibility', {} ],
+				] ],
 
-						// Health section
-						[
-							'core/group',
-							{
-								metadata: { name: 'Health Section' },
-								className:
-									'pet-details__section pet-details__health-section',
-							},
-							[
-								[
-									'core/heading',
-									{
-										level: 2,
-										content: __(
-											'Health',
-											'shelterkit-pets'
-										),
-									},
-								],
-								[ 'petsync/pet-health', {} ],
-							],
-						],
-					],
-				],
-			],
-		],
+				// Health section
+				[ 'core/group', {
+					metadata: { name: 'Health Section' },
+					className: 'pet-details__section pet-details__health-section',
+				}, [
+					[ 'core/heading', { level: 2, content: __( 'Health', 'shelterkit-pets' ) } ],
+					[ 'petsync/pet-health', {} ],
+				] ],
+			] ],
+		] ],
 
 		// Story section
-		[
-			'core/group',
-			{
-				metadata: { name: 'Story Section' },
-				className: 'pet-details__section pet-details__story',
-			},
-			[
-				[
-					'core/heading',
-					{
-						level: 2,
-						metadata: {
-							bindings: {
-								content: {
-									source: 'petsync/pet-data',
-									args: { key: 'story_title' },
-								},
-							},
-						},
-					},
-				],
-				[
-					'core/paragraph',
-					{
-						className: 'pet-details__description',
-						metadata: {
-							bindings: {
-								content: {
-									source: 'petsync/pet-data',
-									args: { key: 'description' },
-								},
-							},
-						},
-					},
-				],
-			],
-		],
+		[ 'core/group', {
+			metadata: { name: 'Story Section' },
+			className: 'pet-details__section pet-details__story',
+		}, [
+			[ 'core/heading', {
+				level: 2,
+				metadata: { bindings: { content: { source: 'petsync/pet-data', args: { key: 'story_title' } } } },
+			} ],
+			[ 'core/paragraph', {
+				className: 'pet-details__description',
+				metadata: { bindings: { content: { source: 'petsync/pet-data', args: { key: 'description' } } } },
+			} ],
+		] ],
 
 		// Adoption CTA
 		[ 'petsync/pet-adoption-cta', {} ],
