@@ -119,6 +119,10 @@ Yes. Set a **Brand color** under **Pets → Shelter Details**, and every pet blo
 
 Buttons print white text on this color, so pick a shade dark enough to read: Shelter Details warns you when white text on your color falls below the usual contrast guideline, and the block's Accent panel does the same.
 
+= Can I make the text in a block bigger or smaller? =
+
+Yes, in the five main blocks: Pet Listing Grid, Pet Slider, Pet Details, Pet Comparison and Pet Card. Select the block, open its **Styles** tab and choose a **Font size**; all the text in the block follows it, in proportion. The blocks inside Pet Details, such as its gallery and buttons, follow Pet Details' size.
+
 = I have a spreadsheet of animals. Can I upload it? =
 
 Yes. Save it as CSV ("CSV UTF-8" in Excel is best, but Excel's older CSV format and semicolon-separated files work too) and go to **Pets → Import**. Photos come in too: put each pet's photo address in an `image` column, and more in a `gallery` column separated by `|`; they download after the import, in the background. Column headings are matched loosely, so "Good with dogs?" finds the right field and you do not have to rename anything; only a name column is required. You get a preview showing how each column will be read, which you can change, and exactly what will be added, changed or skipped. Nothing is written until you confirm, and what you confirm is the file you previewed.

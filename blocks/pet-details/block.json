@@ -22,6 +22,12 @@
 		"petsync/petId": "petId"
 	},
 	"supports": {
+		"typography": {
+			"fontSize": true,
+			"__experimentalDefaultControls": {
+				"fontSize": true
+			}
+		},
 		"html": false,
 		"align": ["wide", "full"],
 		"spacing": {

@@ -445,6 +445,12 @@ class Petsync_Blocks {
 			array( 'apply' => array( self::class, 'apply_accent_support' ) )
 		);
 
+		// The class that lets a block's chosen Size reach its inner text.
+		WP_Block_Supports::get_instance()->register(
+			'petsync-size',
+			array( 'apply' => array( self::class, 'apply_size_support' ) )
+		);
+
 		foreach ( self::BLOCKS as $block_name ) {
 			$block_path = $blocks_dir . $block_name;
 
@@ -568,6 +574,53 @@ class Petsync_Blocks {
 			return '';
 		}
 		return ':root{--petsync-accent:' . $brand . ';--petsync-accent-dark:color-mix(in srgb,' . $brand . ' 85%,#000);}';
+	}
+
+	// === Text size (#169) ===
+
+	/**
+	 * Class name a block's wrapper gets when it has a Size chosen.
+	 *
+	 * tokens.css keys the switch to the chosen size on it. Core's own marks
+	 * (a has-*-font-size class, an inline font-size) are not enough: Pet
+	 * Slider's name and meta size settings add both a class and a style
+	 * containing "font-size".
+	 */
+	public const SIZED_CLASS = 'petsync-sized';
+
+	/**
+	 * Whether the block has a Size chosen: a theme size or a custom one.
+	 *
+	 * @param array<string, mixed> $attributes Block attributes.
+	 */
+	public static function has_chosen_size( array $attributes ): bool {
+		$custom = $attributes['style']['typography']['fontSize'] ?? '';
+
+		return ( is_string( $attributes['fontSize'] ?? null ) && '' !== $attributes['fontSize'] )
+			|| ( is_scalar( $custom ) && '' !== (string) $custom );
+	}
+
+	/**
+	 * Block support: the SIZED_CLASS on a pet block with a Size chosen.
+	 *
+	 * Only this plugin's blocks that offer Typography → Size get it.
+	 *
+	 * @param WP_Block_Type|mixed $block_type Block type being rendered.
+	 * @param array|mixed         $attributes Its attributes.
+	 * @return array<string, string>
+	 */
+	public static function apply_size_support( $block_type, $attributes ): array {
+		if (
+			! $block_type instanceof WP_Block_Type
+			|| ! str_starts_with( (string) $block_type->name, self::NAMESPACE . '/' )
+			|| ! block_has_support( $block_type, array( 'typography', 'fontSize' ) )
+			|| ! is_array( $attributes )
+			|| ! self::has_chosen_size( $attributes )
+		) {
+			return array();
+		}
+
+		return array( 'class' => self::SIZED_CLASS );
 	}
 
 	// === Interactivity API ===
@@ -742,6 +795,16 @@ class Petsync_Blocks {
 			self::NAMESPACE . '-accent-editor',
 			PETSYNC_URL . 'assets/js/accent-editor.js',
 			array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-i18n', 'wp-hooks', 'wp-compose' ),
+			PETSYNC_VERSION,
+			true
+		);
+
+		// The class that lets a chosen Size reach the text inside a pet block
+		// while editing (#169). No strings, so no translations.
+		wp_enqueue_script(
+			self::NAMESPACE . '-size-editor',
+			PETSYNC_URL . 'assets/js/size-editor.js',
+			array( 'wp-blocks', 'wp-element', 'wp-hooks', 'wp-compose' ),
 			PETSYNC_VERSION,
 			true
 		);

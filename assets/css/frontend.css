@@ -54,7 +54,7 @@
 	border: 1px solid var(--wp--preset--color--contrast, currentColor);
 	border-radius: var(--wp--custom--border-radius, 4px);
 	padding: 0.25rem var(--wp--preset--spacing--20, 0.5rem);
-	font-size: var(--wp--preset--font-size--small, 0.875rem);
+	font-size: var(--petsync-size-small, var(--wp--preset--font-size--small, 0.875rem));
 	cursor: pointer;
 }
 

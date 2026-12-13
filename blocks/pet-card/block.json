@@ -39,6 +39,12 @@
 		"postType"
 	],
 	"supports": {
+		"typography": {
+			"fontSize": true,
+			"__experimentalDefaultControls": {
+				"fontSize": true
+			}
+		},
 		"html": false,
 		"align": [
 			"wide",
