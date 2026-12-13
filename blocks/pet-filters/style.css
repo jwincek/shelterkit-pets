@@ -56,7 +56,7 @@
 }
 
 .pet-filters__select:focus {
-	outline: 2px solid var(--wp--preset--color--primary, #007cba);
+	outline: 2px solid var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	outline-offset: -2px;
 }
 
@@ -86,11 +86,11 @@
 }
 
 .pet-filters__compat-toggle:hover {
-	color: var(--wp--preset--color--primary, #007cba);
+	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 }
 
 .pet-filters__compat-toggle:focus-visible {
-	outline: 2px solid var(--wp--preset--color--primary, #007cba);
+	outline: 2px solid var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	outline-offset: 2px;
 }
 
@@ -107,7 +107,7 @@
 	min-width: 20px;
 	height: 20px;
 	padding: 0 6px;
-	background: var(--wp--preset--color--primary, #007cba);
+	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	color: #fff;
 	font-size: 0.75rem;
 	font-weight: 600;
@@ -167,7 +167,7 @@
 }
 
 .pet-filters__checkbox-label:hover {
-	color: var(--wp--preset--color--primary, #007cba);
+	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 }
 
 .pet-filters__checkbox {
@@ -175,11 +175,11 @@
 	height: 18px;
 	margin: 0;
 	cursor: pointer;
-	accent-color: var(--wp--preset--color--primary, #007cba);
+	accent-color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 }
 
 .pet-filters__checkbox:focus-visible {
-	outline: 2px solid var(--wp--preset--color--primary, #007cba);
+	outline: 2px solid var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	outline-offset: 2px;
 }
 
@@ -219,25 +219,25 @@
 
 .pet-filters__chip:hover {
 	background: var(--wp--preset--color--base, #fff);
-	border-color: var(--wp--preset--color--primary, #007cba);
-	color: var(--wp--preset--color--primary, #007cba);
+	border-color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 }
 
 .pet-filters__chip:focus-within {
-	outline: 2px solid var(--wp--preset--color--primary, #007cba);
+	outline: 2px solid var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	outline-offset: 2px;
 }
 
 /* By :has(), not the server's --active class, so a chip lights up and goes
    out when tapped, not only after Apply Filters. */
 .pet-filters__chip:has(.pet-filters__chip-input:checked) {
-	background: var(--wp--preset--color--primary, #007cba);
-	border-color: var(--wp--preset--color--primary, #007cba);
+	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	border-color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	color: #fff;
 }
 
 .pet-filters__chip:has(.pet-filters__chip-input:checked):hover {
-	background: var(--wp--preset--color--primary, #007cba);
+	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	color: #fff;
 	opacity: 0.9;
 }
@@ -281,7 +281,7 @@
 
 .pet-filters__submit {
 	padding: var(--wp--preset--spacing--20, 0.5rem) var(--wp--preset--spacing--40, 1.5rem);
-	background: var(--wp--preset--color--primary, #007cba);
+	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	color: #fff;
 	border: none;
 	border-radius: var(--wp--custom--border-radius, 4px);
@@ -297,7 +297,7 @@
 }
 
 .pet-filters__submit:focus-visible {
-	outline: 2px solid var(--wp--preset--color--primary, currentColor);
+	outline: 2px solid var(--petsync-accent, var(--petsync-accent-theme, currentColor));
 	outline-offset: 2px;
 }
 
@@ -348,7 +348,7 @@
 }
 
 .pet-filters__favorites-toggle:focus-visible {
-	outline: 2px solid var(--wp--preset--color--primary, #007cba);
+	outline: 2px solid var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	outline-offset: 2px;
 }
 

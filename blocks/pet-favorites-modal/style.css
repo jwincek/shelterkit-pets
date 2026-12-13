@@ -268,14 +268,14 @@
 	font-size: 0.875rem;
 	font-weight: 600;
 	color: #fff;
-	background: var(--wp--preset--color--primary, #2271b1);
+	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-radius: var(--wp--custom--border-radius, 8px);
 	text-decoration: none;
 	transition: background-color 0.15s ease;
 }
 
 .pet-favorites-modal__empty-cta:hover {
-	background: var(--wp--preset--color--primary, #135e96);
+	background: var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96));
 }
 
 

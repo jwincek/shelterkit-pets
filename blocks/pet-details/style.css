@@ -76,7 +76,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
-	color: var(--wp--preset--color--primary, #2271b1);
+	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	text-decoration: none;
 	font-size: 0.9375rem;
 	font-weight: 500;
@@ -102,7 +102,7 @@
 }
 
 a.pet-details__breadcrumb-item:hover {
-	color: var(--wp--preset--color--primary, #2271b1);
+	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
@@ -141,7 +141,7 @@ a.pet-details__breadcrumb-item:hover {
 }
 
 .pet-details__tagline-link:hover {
-	color: var(--wp--preset--color--primary, #2271b1);
+	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
@@ -254,7 +254,7 @@ a.pet-details__breadcrumb-item:hover {
 }
 
 .pet-details__action-btn--compare.is-active {
-	color: var(--wp--preset--color--primary, #2271b1);
+	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	background: #eff6ff;
 }
 
@@ -326,7 +326,7 @@ a.pet-details__breadcrumb-item:hover {
 }
 
 .pet-details__thumb.is-active {
-	border-color: var(--wp--preset--color--primary, #2271b1);
+	border-color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 }
 
 .pet-details__no-image {
@@ -501,7 +501,7 @@ a.pet-details__breadcrumb-item:hover {
 	left: 0;
 	right: 0;
 	height: 3px;
-	background: linear-gradient(90deg, var(--wp--preset--color--primary, #2271b1) 0%, #60a5fa 50%, var(--wp--preset--color--primary, #2271b1) 100%);
+	background: linear-gradient(90deg, var(--petsync-accent, var(--petsync-accent-theme, #2271b1)) 0%, #60a5fa 50%, var(--petsync-accent, var(--petsync-accent-theme, #2271b1)) 100%);
 	background-size: 200% 100%;
 	animation: loading-bar 1.5s ease-in-out infinite;
 	z-index: 10001;
@@ -639,7 +639,7 @@ a.pet-details__breadcrumb-item:hover {
 /* Bound buttons */
 .pet-details .pet-adopt-button .wp-block-button__link,
 .pet-details .wp-block-button.pet-adopt-button .wp-block-button__link {
-	background: linear-gradient(135deg, #2271b1 0%, #135e96 100%);
+	background: linear-gradient(135deg, var(--petsync-accent, var(--petsync-accent-theme, #2271b1)) 0%, var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96)) 100%);
 	color: #fff;
 	padding: 0.875rem 1.5rem;
 	font-weight: 600;
@@ -649,7 +649,7 @@ a.pet-details__breadcrumb-item:hover {
 .pet-details .pet-details-button .wp-block-button__link,
 .pet-details .wp-block-button.pet-details-button .wp-block-button__link {
 	background: transparent;
-	color: var(--wp--preset--color--primary, #2271b1);
+	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border: 2px solid currentcolor;
 	padding: 0.75rem 1.25rem;
 	font-weight: 500;

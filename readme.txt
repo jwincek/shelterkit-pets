@@ -113,6 +113,12 @@ With any block theme, such as Twenty Twenty-Five: each pet gets a page of its ow
 
 On a classic theme, some things still work: pet blocks placed on a page, including the **Adoptable pets page** pattern, and printing kennel cards. But a pet's own page shows only its description, the pets page is the theme's plain list of posts, and **Compare** leads to that list instead of a comparison. **Tools → Site Health** tells you which kind of theme you have.
 
+= Can the blocks use my shelter's colors? =
+
+Yes. Set a **Brand color** under **Pets → Shelter Details**, and every pet block uses it for buttons, links, selected filters and highlights. To give one block a different color, select it and choose **Accent** on the block's **Styles** tab; a color from your theme's palette follows the theme if the palette changes later. With neither set, the blocks use your theme's "primary" color if it has one, and otherwise a blue.
+
+Buttons print white text on this color, so pick a shade dark enough to read: Shelter Details warns you when white text on your color falls below the usual contrast guideline, and the block's Accent panel does the same.
+
 = I have a spreadsheet of animals. Can I upload it? =
 
 Yes. Save it as CSV ("CSV UTF-8" in Excel is best, but Excel's older CSV format and semicolon-separated files work too) and go to **Pets → Import**. Photos come in too: put each pet's photo address in an `image` column, and more in a `gallery` column separated by `|`; they download after the import, in the background. Column headings are matched loosely, so "Good with dogs?" finds the right field and you do not have to rename anything; only a name column is required. You get a preview showing how each column will be read, which you can change, and exactly what will be added, changed or skipped. Nothing is written until you confirm, and what you confirm is the file you previewed.

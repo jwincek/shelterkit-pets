@@ -18,7 +18,9 @@
 		"showColor": { "type": "boolean", "default": true },
 		"showCoat": { "type": "boolean", "default": true },
 		"showCoatPattern": { "type": "boolean", "default": true },
-		"showWeight": { "type": "boolean", "default": true }
+		"showWeight": { "type": "boolean", "default": true },
+		"accentColor": { "type": "string" },
+		"customAccentColor": { "type": "string" }
 	},
 	"supports": {
 		"html": false,

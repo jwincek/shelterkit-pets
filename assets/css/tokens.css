@@ -44,4 +44,36 @@
 
 	/* Hover fills, count bubbles, editor placeholders. */
 	--petsync-surface-strong: color-mix(in srgb, currentcolor 8%, transparent);
+
+	/*
+	 * The accent (#168): buttons, links, selected filters and highlights.
+	 * Rules read it as
+	 *
+	 *     var(--petsync-accent, var(--petsync-accent-theme, #2271b1))
+	 *
+	 * --petsync-accent is set only when someone chose a color: on :root from
+	 * the shelter's Brand color (Shelter Details), or on a block's wrapper
+	 * from that block's Styles → Accent, which wins inside it. With neither,
+	 * a theme that defines a "primary" color keeps the blocks on it, as
+	 * before; other themes get the blue.
+	 *
+	 * The two below have no fallback on purpose. When the theme has no
+	 * primary color they are invalid, so a rule's own fallback applies:
+	 * the blue, or currentColor for focus outlines.
+	 */
+	--petsync-accent-theme: var(--wp--preset--color--primary);
+
+	/* The darker shade for hover and pressed states: the theme's own
+	   primary-dark, else its primary darkened as a chosen accent is. */
+	--petsync-accent-theme-dark: var(--wp--preset--color--primary-dark, color-mix(in srgb, var(--wp--preset--color--primary) 85%, #000));
+}
+
+/*
+ * A chosen accent's darker shade, worked out where the accent is set: a
+ * block's wrapper carries it in its style attribute. On :root the Brand
+ * color's inline style sets both. Rules read it as
+ * var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96)).
+ */
+[style*="--petsync-accent"] {
+	--petsync-accent-dark: color-mix(in srgb, var(--petsync-accent) 85%, #000);
 }

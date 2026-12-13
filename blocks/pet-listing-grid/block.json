@@ -87,6 +87,12 @@
 			"type": "string",
 			"default": "chips",
 			"enum": ["checkboxes", "chips"]
+		},
+		"accentColor": {
+			"type": "string"
+		},
+		"customAccentColor": {
+			"type": "string"
 		}
 	},
 	"supports": {

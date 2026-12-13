@@ -90,6 +90,12 @@
 				"horizontal",
 				"vertical"
 			]
+		},
+		"accentColor": {
+			"type": "string"
+		},
+		"customAccentColor": {
+			"type": "string"
 		}
 	},
 	"supports": {

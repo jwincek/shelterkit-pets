@@ -7,7 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Brand color, in Shelter Details.** One color for buttons, links,
+  selected filters and highlights in every pet block. Shelter Details warns
+  when white text on it falls below the 4.5:1 contrast guideline, since
+  buttons print white text on it. It is stored with the shelter's other
+  details, which ShelterKit Donations and Events share, so they can use it
+  too once they carry the same version of the Shelter Details screen
+  (1.2.0). (#168)
+- **An Accent color for each pet block,** on the block's Styles tab. It wins
+  over the Brand color inside that block and the blocks in it, such as
+  Pet Details' buttons. A color from the theme's palette is stored by name,
+  so the block follows the theme if the palette changes. The panel warns
+  when white text on the color is hard to read. 13 blocks have it: every
+  block that uses an accent. (#168)
+
 ### Changed
+- **One default blue.** With no Brand color or Accent chosen, and a theme
+  without a "primary" color (Twenty Twenty-Five, Twenty Twenty-Four, Ipsum
+  and Twenty Twenty-One among them), the blocks used two blues, `#007cba`
+  and `#2271b1`, and two darker shades. They now use `#2271b1`, which gives
+  white text 5.2:1 rather than 4.6:1, and `#135e96` for hover. (#168)
+- **Themes with a "primary" color but no "primary-dark",** such as Twenty
+  Twenty-Three: hover and pressed states used WordPress's blue beside the
+  theme's color. They now use a darker shade of the theme's own color, and
+  so do the Pet Details adoption button, which was always blue, and the
+  slider's selected thumbnail. (#168)
 - **Greys, borders and panel backgrounds follow the theme.** They used to
   come from theme color names that mean something different in each theme,
   or from fixed light greys. Now they are worked out from each block's own

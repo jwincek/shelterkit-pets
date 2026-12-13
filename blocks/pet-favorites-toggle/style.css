@@ -30,7 +30,7 @@
 }
 
 .pet-favorites-toggle__btn:focus-visible {
-	outline: 2px solid var(--wp--preset--color--primary, currentColor);
+	outline: 2px solid var(--petsync-accent, var(--petsync-accent-theme, currentColor));
 	outline-offset: 2px;
 }
 

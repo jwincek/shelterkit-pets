@@ -50,12 +50,12 @@
 }
 
 .pet-comparison__action-btn--share {
-	background: var(--wp--preset--color--primary, #2271b1);
+	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	color: #fff;
 }
 
 .pet-comparison__action-btn--share:hover {
-	background: var(--wp--preset--color--primary-dark, #135e96);
+	background: var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96));
 }
 
 .pet-comparison__action-btn--clear {
@@ -151,7 +151,7 @@
 }
 
 .pet-comparison__card-name a:hover {
-	color: var(--wp--preset--color--primary, #2271b1);
+	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 }
 
 .pet-comparison__card-attrs {
@@ -206,12 +206,12 @@
 
 .pet-comparison__card-btn--primary {
 	flex: 1;
-	background: var(--wp--preset--color--primary, #2271b1);
+	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	color: #fff;
 }
 
 .pet-comparison__card-btn--primary:hover {
-	background: var(--wp--preset--color--primary-dark, #135e96);
+	background: var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96));
 	color: #fff;
 }
 
@@ -390,14 +390,14 @@
 	font-size: 0.8125rem;
 	font-weight: 500;
 	color: #fff;
-	background: var(--wp--preset--color--primary, #2271b1);
+	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-radius: 6px;
 	text-decoration: none;
 	transition: background 0.15s ease;
 }
 
 .pet-comparison__btn-view:hover {
-	background: var(--wp--preset--color--primary-dark, #135e96);
+	background: var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96));
 	color: #fff;
 }
 
@@ -440,7 +440,7 @@
 	width: 6px;
 	height: 6px;
 	margin-left: 6px;
-	background: var(--wp--preset--color--primary, #2271b1);
+	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-radius: 50%;
 	vertical-align: middle;
 }
@@ -453,7 +453,7 @@
 /* Mobile cards: attrs that differ across pets */
 .pet-comparison__card-attr--differs dd {
 	font-weight: 600;
-	color: var(--wp--preset--color--primary, #2271b1);
+	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 }
 
 .pet-comparison__card-attr--differs dt::after {
@@ -462,7 +462,7 @@
 	width: 5px;
 	height: 5px;
 	margin-left: 4px;
-	background: var(--wp--preset--color--primary, #2271b1);
+	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-radius: 50%;
 	vertical-align: middle;
 }
@@ -483,7 +483,7 @@
 	align-items: center;
 	gap: 0.5rem;
 	font-size: 0.9375rem;
-	color: var(--wp--preset--color--primary, #2271b1);
+	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	text-decoration: none;
 }
 
@@ -531,14 +531,14 @@
 	padding: 0.75rem 1.5rem;
 	font-weight: 500;
 	color: #fff;
-	background: var(--wp--preset--color--primary, #2271b1);
+	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-radius: 8px;
 	text-decoration: none;
 	transition: background 0.15s ease;
 }
 
 .pet-comparison__browse-btn:hover {
-	background: var(--wp--preset--color--primary-dark, #135e96);
+	background: var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96));
 	color: #fff;
 }
 
