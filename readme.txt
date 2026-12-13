@@ -4,7 +4,7 @@ Tags: pets, adoption, animal shelter, rescue, animals
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.1.0
+Stable tag: 3.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -202,6 +202,22 @@ Pet photos are kept either way. They are ordinary Media Library items and may be
 
 == Changelog ==
 
+= 3.2.0 =
+* New: a Help tab on every Pets screen, explaining what the screen is for and what on it is easy to miss. Pet Staff see only what they can do.
+* New: block patterns: an "Adoptable pets page" with the grid, filters, compare bar and favorites button, and "Meet our pets" for a home page.
+* New: the getting-started checklist can create the pets page and print a test card, and stays as a "Next steps" box after the first pet until the shelter's details and pets page are done.
+* New: Site Health checks for missing shelter details, a failing or stalled Petstablished sync and a classic theme, and a ShelterKit Pets section under Site Health → Info for support requests.
+* New: Kennel Cards says when an edited card design is missing changes from an update, and can restore the shipped design in one click.
+* New: a Live Preview of the demo shelter on this page, and a short "What's new" note on the Pets screens after an update like this one.
+* Changed: ShelterKit Pets says it needs a block theme. On a classic theme a pet's own page, the pets page and the comparison never worked.
+* Changed: the Sync Log shows its trigger, outcome and counts in words, and several setting descriptions are clearer.
+* Fixed: on a site with a page cache, visitors' favorites and comparisons were mixed up between visitors or lost, and Favorite and Compare failed on day-old cached pages.
+* Fixed: the Pet Filters block filtered nothing, and its counts included adopted pets.
+* Fixed: Favorite and Compare did nothing in a post, on a classic theme's page or in a footer.
+* Fixed: favorites and comparisons kept counting pets that were removed, and two quick clicks kept only the second pet. Adopted pets stay on both lists, labeled.
+* Fixed: the Pets menu, the pet editor's fields, the templates and the text the front-end scripts write stayed in English on a translated site.
+* Fixed: Pet Staff were offered the card design they cannot change.
+
 = 3.1.0 =
 * New: a Pet Staff role, for volunteers who add pets, upload photos and print kennel cards without access to the rest of the site. Pets now have permissions of their own, and every existing role keeps the pet access it had.
 * New: Mark adopted and Print kennel card on each row of the Pets list.
@@ -323,6 +339,9 @@ Pet photos are kept either way. They are ordinary Media Library items and may be
 * Built on the WordPress Abilities API and Block Bindings.
 
 == Upgrade Notice ==
+
+= 3.2.0 =
+Purge your page cache after updating: cached pages mixed up visitors' favorites and comparisons, and the fix needs fresh pages. Also new: Help tabs on every Pets screen, block patterns, Site Health checks, and a Pet Filters block that now filters. Needs a block theme.
 
 = 3.1.0 =
 New Pet Staff role: volunteers who add pets and print kennel cards no longer need to be Editors, and existing roles keep their access. Index-size kennel cards now always print the shelter's contact details; reprint any that came out cut off. Sync Settings is now Pets → Settings.

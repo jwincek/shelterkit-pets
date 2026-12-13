@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-12
+
 ### Added
 - **A Help tab for each Pets screen.** The Pets list, Statuses, Kennel Cards,
   Import, Export, Settings and Sync Log each get a short tab, before Getting
@@ -40,12 +42,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Site Health checks and a ShelterKit Pets section in Site Health Info.**
   Tools → Site Health now recommends filling in the shelter's contact
   details when pets exist and they are missing, since kennel cards then
-  print without a way to reach the shelter. On a site that syncs from Petstablished it
-  reports a sync whose newest Sync Log entry is an error, and a scheduled
-  sync that has not run for three days. None of these is ever marked
-  critical. The Info tab gets a ShelterKit Pets section to copy into a
-  support request: version and schema, pets by status and how many are
-  synced, whether Petstablished is set up (never the key itself), the
+  print without a way to reach the shelter. On a site that syncs from
+  Petstablished it reports a sync whose newest Sync Log entry is an error,
+  and a scheduled sync that has not run for three days. None of these is
+  ever marked critical. The Info tab gets a ShelterKit Pets section to copy
+  into a support request: version and schema, pets by status and how many
+  are synced, whether Petstablished is set up (never the key itself), the
   schedule, the last sync and its log entry, the card design and whether the
   theme is a block theme. (#189)
 - **Kennel Cards says when an edited card design is missing changes, and
@@ -117,16 +119,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as `animal=cat` and `good_with_dogs=yes`, and the pets page's grid reads
   `filter_animal` and `compat_goodWithDogs`, so a visitor always landed on
   every pet. The form now sends the grid's names, and reads them back, so
-  the choices stay selected on the filtered page. Its counts were the plain term counts, which
-  include adopted pets the grid leaves out, so "Cat (8)" found seven; they
-  are now the grid's own counts for the same choices. A choice that nothing
-  matches any more stays listed, at 0, where the select used to disappear.
-  The block's script read a context the block never printed, so every
-  change threw and nothing was announced to screen readers; it now only
-  announces each change and opens and closes More Filters, which also
-  makes **Start collapsed** work, where More Filters opened as soon as the
-  page loaded. A chip lights up when tapped, not only after Apply
-  Filters. (#209)
+  the choices stay selected on the filtered page. Its counts were the plain
+  term counts, which include adopted pets the grid leaves out, so "Cat (8)"
+  found seven; they are now the grid's own counts for the same choices. A
+  choice that nothing matches any more stays listed, at 0, where the select
+  used to disappear. The block's script read a context the block never
+  printed, so every change threw and nothing was announced to screen
+  readers; it now only announces each change and opens and closes More
+  Filters, which also makes **Start collapsed** work, where More Filters
+  opened as soon as the page loaded. A chip lights up when tapped, not only
+  after Apply Filters. (#209)
+- **Favorite and Compare did nothing in a post, on a classic theme's page,
+  and in a template part outside pages.** The global store and its state
+  loaded only where the plugin expected a pet block, and its check for one
+  in the post, `has_block( 'petsync/' )`, never matched. Without the state,
+  every favorite and compare button threw a script error. The check now
+  works, and any pet block that renders where the check could not see it,
+  such as a synced pattern, a widget or a footer on an archive, loads the
+  store itself. (#187)
+- **Favorites and comparisons kept counting pets that were gone, and never
+  said a saved pet was adopted.** A pet trashed, deleted or set to draft
+  stayed in a visitor's lists: the heart badge, the grid's favorites count
+  and the compare bar counted it, the bar showed a broken slot for it, and it
+  took up one of the four comparison places. The comparison never cleaned
+  itself up, because each change replied with the list from before the
+  removed pets were dropped, and the browser saved that reply. Both lists
+  are now checked whenever they are read, for visitors and signed-in users
+  alike, and every reply sends the list as saved. An adopted pet stays on
+  both lists, labeled with the shelter's name for the status, in the
+  favorites window, the compare bar and the comparison. A list read from a
+  cookie also ignores anything that is not a pet ID; a negative number used
+  to count as the pet with that number. (#203)
+- **Two quick Compare or Favorite clicks kept only the second pet.** A
+  visitor's lists are kept in cookies, and the second click's request left
+  before the first reply had updated them, so each reply dropped the
+  change before it. Changes to a list now go one at a time, and only the
+  newest reply is applied. Clicking several pets in a row keeps them all,
+  and favoriting a pet, another, then the first again leaves only the
+  second, as it should. (#195)
+- **Pet Staff were offered the card design they cannot change.** Kennel
+  Cards showed them Edit card design, which led to WordPress's "not allowed"
+  page, and the picker for the pet the Site Editor shows, which changed a
+  setting for the whole site. Both are now for users who can edit the design;
+  Pet Staff are told an administrator can change it. (#186)
 - **The Pets menu, the category screens and the pet editor's fields can be
   translated.** Their names came from the plugin's JSON config, which the
   translation tools never read, so a site in another language showed "All
@@ -173,39 +208,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     "Good with " from it. They now have their own translations.
   - The favorites window's server-rendered "Bonded Pair" badge was not
     translatable. (#207)
-- **Favorites and comparisons kept counting pets that were gone, and never
-  said a saved pet was adopted.** A pet trashed, deleted or set to draft
-  stayed in a visitor's lists: the heart badge, the grid's "saved" count and
-  the compare bar counted it, the bar showed a broken slot for it, and it
-  took up one of the four comparison places. The comparison never cleaned
-  itself up, because each change replied with the list from before the
-  removed pets were dropped, and the browser saved that reply. Both lists
-  are now checked whenever they are read, for visitors and signed-in users
-  alike, and every reply sends the list as saved. An adopted pet stays on
-  both lists, labeled with the shelter's name for the status, in the
-  favorites window, the compare bar and the comparison. A list read from a
-  cookie also ignores anything that is not a pet ID; a negative number used
-  to count as the pet with that number. (#203)
-- **Two quick Compare or Favorite clicks kept only the second pet.** A
-  visitor's lists are kept in cookies, and the second click's request left
-  before the first reply had updated them, so each reply dropped the
-  change before it. Changes to a list now go one at a time, and only the
-  newest reply is applied. Clicking several pets in a row keeps them all,
-  and favoriting a pet, another, then the first again leaves only the
-  second, as it should. (#195)
-- **Favorite and Compare did nothing in a post, on a classic theme's page,
-  and in a template part outside pages.** The global store and its state
-  loaded only where the plugin expected a pet block, and its check for one
-  in the post, `has_block( 'petsync/' )`, never matched. Without the state,
-  every favorite and compare button threw a script error. The check now
-  works, and any pet block that renders where the check could not see it,
-  such as a synced pattern, a widget or a footer on an archive, loads the
-  store itself. (#187)
-- **Pet Staff were offered the card design they cannot change.** Kennel
-  Cards showed them Edit card design, which led to WordPress's "not allowed"
-  page, and the picker for the pet the Site Editor shows, which changed a
-  setting for the whole site. Both are now for users who can edit the design;
-  Pet Staff are told an administrator can change it. (#186)
 - **The readme said to reset an edited card design with Reset.** WordPress
   offers Reset only for template parts that come from a theme; for the
   Kennel Card it offers Delete. The FAQ and the Card design Help tab now
@@ -1072,7 +1074,8 @@ record is affected.
 - Built on the WordPress Abilities API and Block Bindings; server-rendered blocks with no build step.
 - Uninstall handler with an opt-in "Delete all data when this plugin is deleted" setting (default off, so delete + reinstall loses nothing). Ephemeral state (cron event, transients) is always cleaned up; pets, `pet_*` taxonomy terms, Site Editor template customizations, options, and per-user favorites/comparison meta are removed only when opted in (multisite-aware).
 
-[Unreleased]: https://github.com/jwincek/shelterkit-pets/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/jwincek/shelterkit-pets/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/jwincek/shelterkit-pets/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/jwincek/shelterkit-pets/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/jwincek/shelterkit-pets/compare/v2.2.0...v3.0.0
 [2.2.0]: https://github.com/jwincek/shelterkit-pets/compare/v2.1.0...v2.2.0
