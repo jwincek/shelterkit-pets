@@ -341,18 +341,27 @@ installed. The classes are neither namespaced nor prefixed with this plugin's
 name, because every copy must declare the same class; `phpcs.xml.dist` allows
 the `ShelterKit` prefix for that directory alone.
 
-**Copy these files unchanged, with one exception:** the text domain must be
-this plugin's slug. Plugin Check rejects a foreign text domain as an error, and
-translation tools extract by domain, so a copy carrying a sibling's domain
-would leave every label untranslatable. If you change the logic, change it in
-one plugin, copy it to the others, and bump `VERSION` so the newer copy wins.
+**Never edit these files here.** Their source is
+[shelterkit-profile](https://github.com/jwincek/shelterkit-profile), and
+`bin/sync-shelter-profile.sh` makes the copy from a tagged release:
+
+```sh
+bin/sync-shelter-profile.sh v1.4.0   # take a release, then regenerate the POT
+bin/sync-shelter-profile.sh --check  # what CI runs
+```
+
+The copy differs from the source only in the text domain, which the sync sets
+to this plugin's slug. Plugin Check rejects a foreign text domain as an error,
+and translation tools extract by domain, so a copy carrying a sibling's domain
+would leave every label untranslatable. The sync also sets the version passed
+to `register()` in `shelterkit-pets.php`. The "Shared profile matches its
+release" CI job re-makes the copy from the release it claims to be and fails on
+any difference. To change the profile, change shelterkit-profile, tag a
+release, and sync it into each plugin.
 
 Register the Shelter Details screen only when
 `ShelterKit_Profile_Versions::winner()` is this plugin's own copy. Testing
 `class_exists( 'ShelterKit_Profile' )` instead is true in every plugin that
 carries a copy, and registers one screen per installed ShelterKit plugin.
 
-Pets carries version 1.4.0: ShelterKit Donations' 1.3.0, which added the Tax ID
-and merge-on-save, plus the Brand color (#168). Pets' copy wins when both are
-installed. Donations taking up 1.4.0 is tracked in
-jwincek/shelterkit-donations#140.
+Pets carries release v1.4.0, which added the Brand color (#168).

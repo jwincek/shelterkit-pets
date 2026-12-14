@@ -36,6 +36,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   block that uses an accent. (#168)
 
 ### Changed
+- **The shared Shelter Details code is now synced from its own repository.**
+  `includes/shelterkit/` is release v1.4.0 of
+  [shelterkit-profile](https://github.com/jwincek/shelterkit-profile), made by
+  `bin/sync-shelter-profile.sh`, and a CI job fails if the copy differs from
+  that release. The code is the same 1.4.0 as before; only its comments
+  changed.
 - **One default blue.** With no Brand color or Accent chosen, and a theme
   without a "primary" color (Twenty Twenty-Five, Twenty Twenty-Four, Ipsum
   and Twenty Twenty-One among them), the blocks used two blues, `#007cba`
