@@ -10,6 +10,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # includes/shelterkit is a copy of a shelterkit-profile release, made by
+  # bin/sync-shelter-profile.sh. Re-make it from the release it claims to be
+  # and fail on any difference: a hand edit, a wrong text domain, or a
+  # register() version that differs from the copy.
+  shared-profile:
+    name: Shared profile matches its release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bin/sync-shelter-profile.sh --check
+
   php-lint:
     name: PHP Coding Standards
     runs-on: ubuntu-latest

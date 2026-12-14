@@ -299,8 +299,9 @@ function petsync_init(): void {
 	}
 	new Petsync_Sync();
 }
-// The shelter profile is a SHARED class, carried byte-identically by every
-// ShelterKit plugin — the Action Scheduler pattern. Registering at file scope
+// The shelter profile is a SHARED class, carried by every ShelterKit plugin as
+// a copy that bin/sync-shelter-profile.sh makes from a shelterkit-profile
+// release, which also sets the version below — the Action Scheduler pattern. Registering at file scope
 // (not on a hook) is what lets the registry see every plugin's copy before it
 // picks the highest on plugins_loaded. Nothing here depends on a sibling plugin
 // being installed: alone, this copy simply wins.

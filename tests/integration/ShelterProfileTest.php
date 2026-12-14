@@ -28,7 +28,7 @@ final class ShelterProfileTest extends PetTestCase {
 	// ─── The shared-file contract ───────────────────────────────────────────
 
 	/**
-	 * Both files are copied byte-identically into sibling plugins. A namespace
+	 * Every ShelterKit plugin carries a copy of both files. A namespace
 	 * would make each copy a different class, and the class_exists() guard that
 	 * the whole mechanism rests on would never fire.
 	 */

@@ -2,15 +2,18 @@
 /**
  * Which copy of the shelter profile wins.
  *
- * SHARED FILE — identical in every ShelterKit plugin except for the text
- * domain, which MUST be the host plugin's own slug. WordPress.org's Plugin
- * Check treats a foreign domain as an error, not a warning, so a copy carrying
- * a sibling's domain cannot pass review; and `wp i18n make-pot` extracts by
- * domain, so a foreign one leaves these labels out of every POT and
- * untranslatable everywhere. Change nothing else when copying. Edit it here, then
- * copy it across. Do not namespace it and do not rename it: the whole mechanism
- * is that several plugins can carry the same class and exactly one of them
- * defines it.
+ * SHARED FILE. The source is https://github.com/jwincek/shelterkit-profile,
+ * and every ShelterKit plugin carries a copy that its
+ * bin/sync-shelter-profile.sh makes from a tagged release. Never edit a copy:
+ * change the source, tag a release, and sync. Each plugin's CI re-makes its
+ * copy from the release it claims to carry and fails on any difference. Do not
+ * namespace it and do not rename it: the whole mechanism is that several
+ * plugins can carry the same class and exactly one of them defines it.
+ *
+ * Whichever plugin loads first defines this class, and that is not
+ * necessarily the one with the highest profile version. Its public methods
+ * are therefore frozen: an older copy of this file may be the one answering
+ * a newer plugin's register() call.
  *
  * The pattern is Action Scheduler's. Each plugin registers its version and the
  * path to its copy; on plugins_loaded the highest version present is the one
@@ -26,11 +29,23 @@ defined( 'ABSPATH' ) || exit;
 
 if ( ! class_exists( 'ShelterKit_Profile_Versions' ) ) {
 
+	/**
+	 * Every plugin's copy of the profile, and the choice of which one loads.
+	 */
 	class ShelterKit_Profile_Versions {
 
-		/** @var array<string, string> version => absolute path to that copy. */
+		/**
+		 * Every registered copy.
+		 *
+		 * @var array<string, string> version => absolute path to that copy.
+		 */
 		private static array $versions = array();
 
+		/**
+		 * Whether a copy has been loaded.
+		 *
+		 * @var bool
+		 */
 		private static bool $loaded = false;
 
 		/**
