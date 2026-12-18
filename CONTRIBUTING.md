@@ -169,8 +169,9 @@ that hands pet data to the public must go through an ability.
 
 To change the shape of stored data, bump `PETSYNC_DB_VERSION` and add an
 entry to `petsync_get_migrations()`, with a line for it in the `migrate`
-command's `DESCRIPTIONS`. The list is empty since 3.0.0, which removed
-migrations 1 to 12 once every known site had passed them; the next one is 13.
+command's `DESCRIPTIONS`. 3.0.0 removed migrations 1 to 12 once every known
+site had passed them, so the list starts at 13; take the number after the
+last one there.
 A migration must be idempotent. A new install runs none of them:
 `petsync_is_new_install()` records the current version instead. So a migration
 must never be the only place something a new install needs gets created. It

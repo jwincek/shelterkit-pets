@@ -147,6 +147,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its white number. Only the page links react to the pointer now, not the
   current page, the ellipsis or a disabled Previous or Next. (#170)
 
+### Security
+- **Petstablished records stored before 1.0.0 are cut down when you
+  update.** Until 1.0.0 the sync kept each pet's whole Petstablished record,
+  more than 250 fields, among them internal notes, euthanasia records and,
+  for an adopted pet, the adopter's name, email address and phone number.
+  Since then it has kept only the 28 fields the plugin reads, but it trims a
+  stored record only when it rewrites the pet, which a pet that has left the
+  feed does not get. The 1.0.0 upgrade guide's script that cleared the
+  old records was removed in 3.0.0. Updating now trims every stored record,
+  drafts and trashed pets included (migration 14). What pets show does not
+  change, and the next sync does not rewrite any pet because of it.
+  Hand-entered and imported pets have no record and are not touched.
+
 ## [3.2.0] - 2026-12-12
 
 ### Added

@@ -36,6 +36,7 @@ class Migrate {
 	 */
 	private const DESCRIPTIONS = array(
 		13 => 'Give each role the pet permissions matching its post permissions, so no one\'s access changes, and add the Pet Staff role.',
+		14 => 'Cut each stored Petstablished record down to the fields pets display, deleting the internal notes, euthanasia records and adopters\' contact details kept from before 1.0.0. What pets show does not change.',
 	);
 
 	/**

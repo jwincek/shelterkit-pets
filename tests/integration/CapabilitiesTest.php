@@ -98,8 +98,8 @@ final class CapabilitiesTest extends PetTestCase {
 
 			$result = petsync_run_migrations();
 
-			$this->assertSame( array( 13 ), $result['ran'] );
-			$this->assertSame( 13, (int) get_option( 'petsync_db_version' ) );
+			$this->assertContains( 13, $result['ran'] );
+			$this->assertSame( PETSYNC_DB_VERSION, (int) get_option( 'petsync_db_version' ) );
 			$this->assertSame( Capabilities::all(), $this->pet_caps( 'editor' ) );
 			$this->assertSame( array( 'edit_vcps_pets' ), $this->pet_caps( 'shelter_volunteer' ) );
 			$this->assertNotNull( get_role( Capabilities::ROLE ), 'the Pet Staff role is added on update too' );

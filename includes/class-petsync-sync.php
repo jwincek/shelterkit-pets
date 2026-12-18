@@ -31,6 +31,11 @@ class Petsync_Sync {
 
 	private const SESSION_TRANSIENT = 'petsync_sync_session';
 
+	/**
+	 * How a snapshot is encoded, by the sync and by trim_stored_snapshots().
+	 */
+	private const SNAPSHOT_JSON_FLAGS = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
+
 	private array $stats = array(
 		'created'   => 0,
 		'updated'   => 0,
@@ -831,8 +836,86 @@ class Petsync_Sync {
 	 */
 	private function store_api_snapshot( int $post_id, array $data, string $hash ): void {
 		$snapshot = self::normalize_api_response( $data );
-		update_post_meta( $post_id, '_pet_api_response', wp_json_encode( $snapshot, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
+		update_post_meta( $post_id, '_pet_api_response', wp_json_encode( $snapshot, self::SNAPSHOT_JSON_FLAGS ) );
 		update_post_meta( $post_id, '_pet_api_hash', $hash );
+	}
+
+	/**
+	 * Cut every snapshot already stored down to normalize_api_response().
+	 *
+	 * Migration 14. Snapshots written before 1.0.0, the release from which the
+	 * sync stores only get_retained_api_keys(), hold Petstablished's whole
+	 * record: internal notes, euthanasia data, and once a pet is adopted, the
+	 * adopter's name, email address and phone number. The sync trims a snapshot only when it
+	 * rewrites the pet, which a pet no longer in the feed does not get, and the
+	 * 1.0.0 upgrade guide's script that purged them was removed in 3.0.0.
+	 *
+	 * What a pet displays does not change, because the retained keys are every
+	 * key the plugin reads. `_pet_api_hash` is left as it is, so the next sync
+	 * still knows an unchanged pet and does not rewrite it.
+	 *
+	 * Only this provider's snapshots are trimmed, since the retained keys are
+	 * its spellings. That includes a pet with no provider recorded: only this
+	 * sync ever wrote a snapshot, and builds before 1.1.0 recorded none. A
+	 * hand-entered pet has no snapshot, so nothing here reaches it.
+	 *
+	 * Idempotent. A snapshot already trimmed is not written again, and one that
+	 * does not decode to a record is left as it is: the hydrator reads nothing
+	 * from it, and the next rewrite replaces it.
+	 *
+	 * @since 3.3.0
+	 *
+	 * @return bool False if a snapshot could not be saved, so the migration
+	 *              rail runs this again.
+	 */
+	public static function trim_stored_snapshots(): bool {
+		// Trashed pets keep their snapshot too, so they are included.
+		$post_ids = get_posts(
+			array(
+				'post_type'     => 'vcps_pet',
+				'post_status'   => array( 'any', 'trash', 'auto-draft' ),
+				'numberposts'   => -1,
+				'fields'        => 'ids',
+				'orderby'       => 'ID',
+				'order'         => 'ASC',
+				'no_found_rows' => true,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- a one-time migration, not a request-path query.
+				'meta_key'      => '_pet_api_response',
+			)
+		);
+
+		$saved = true;
+
+		foreach ( $post_ids as $post_id ) {
+			$post_id  = (int) $post_id;
+			$provider = (string) get_post_meta( $post_id, '_pet_provider', true );
+			if ( '' !== $provider && self::PROVIDER !== $provider ) {
+				continue;
+			}
+
+			$stored = json_decode( (string) get_post_meta( $post_id, '_pet_api_response', true ), true );
+			if ( ! is_array( $stored ) || array() === $stored || array_is_list( $stored ) ) {
+				continue;
+			}
+
+			$trimmed = self::normalize_api_response( $stored );
+			if ( count( $trimmed ) === count( $stored ) ) {
+				continue;
+			}
+
+			$json = wp_json_encode( $trimmed, self::SNAPSHOT_JSON_FLAGS );
+			if ( false === $json ) {
+				continue;
+			}
+
+			// update_post_meta() unslashes what it is given, which would take
+			// the backslash out of every escaped quote and newline in the JSON.
+			if ( ! update_post_meta( $post_id, '_pet_api_response', wp_slash( $json ) ) ) {
+				$saved = false;
+			}
+		}
+
+		return $saved;
 	}
 
 	/**
