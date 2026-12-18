@@ -158,7 +158,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   old records was removed in 3.0.0. Updating now trims every stored record,
   drafts and trashed pets included (migration 14). What pets show does not
   change, and the next sync does not rewrite any pet because of it.
-  Hand-entered and imported pets have no record and are not touched.
+  Hand-entered and imported pets have no record and are not touched. (#226)
 
 ## [3.2.0] - 2026-12-12
 
