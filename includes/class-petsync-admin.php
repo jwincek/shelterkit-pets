@@ -587,6 +587,14 @@ class Petsync_Admin {
 										(int) ( $stats['removed'] ?? 0 ),
 										(int) ( $stats['errors'] ?? 0 )
 									);
+									if ( ! empty( $stats['adopted'] ) ) {
+										echo ' · ';
+										printf(
+											/* translators: %d: how many pets that had left the feed a sync found adopted on Petstablished. */
+											esc_html__( 'Marked adopted %d', 'shelterkit-pets' ),
+											(int) $stats['adopted']
+										);
+									}
 									?>
 								</td>
 								<td class="col-details">
@@ -617,6 +625,8 @@ class Petsync_Admin {
 										<dd><?php echo (int) ( $stats['unchanged'] ?? 0 ); ?></dd>
 										<dt><?php esc_html_e( 'Removed', 'shelterkit-pets' ); ?></dt>
 										<dd><?php echo (int) ( $stats['removed'] ?? 0 ); ?></dd>
+										<dt><?php esc_html_e( 'Marked adopted', 'shelterkit-pets' ); ?></dt>
+										<dd><?php echo (int) ( $stats['adopted'] ?? 0 ); ?></dd>
 										<dt><?php esc_html_e( 'Errors', 'shelterkit-pets' ); ?></dt>
 										<dd>
 											<?php echo (int) ( $stats['errors'] ?? 0 ); ?>
@@ -682,6 +692,7 @@ class Petsync_Admin {
 					'updated'        => __( 'Updated:', 'shelterkit-pets' ),
 					'unchanged'      => __( 'Unchanged:', 'shelterkit-pets' ),
 					'removed'        => __( 'Removed:', 'shelterkit-pets' ),
+					'adopted'        => __( 'Marked adopted:', 'shelterkit-pets' ),
 					'lastSync'       => __( 'Last sync:', 'shelterkit-pets' ),
 					'justNow'        => __( 'Just now', 'shelterkit-pets' ),
 					'showDetails'    => __( 'Show details', 'shelterkit-pets' ),

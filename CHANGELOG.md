@@ -25,9 +25,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one and one in the trash still get the ordinary "page not found", so an
   address cannot reveal a pet the site never showed. Edit the pages in the
   Site Editor as the **Adopted Pet** and **Unlisted Pet** templates. A pet
-  counts as adopted only if its status says so: Petstablished may simply
-  stop listing an adopted pet without reporting it adopted, and such a pet
-  gets the neutral page. (#223)
+  counts as adopted only if its status says so. (#223)
+- **A synced pet that was adopted gets its found-a-home page.**
+  Petstablished's feed has sent only Available pets since February 2026, so
+  an adopted pet just dropped out of it, as a returned, transferred or
+  euthanized pet does. Every one of those drafts still said Available, and
+  every one showed the neutral page. Now, after a sync that fetched the whole
+  feed, the sync asks Petstablished for its pets marked Adopted. A draft gets
+  that status only when its own record is on that list with that status.
+  Leaving the feed is never taken to mean adopted, and nothing is recorded
+  about why a pet that wasn't adopted left. Those records carry the
+  adopters' names, email addresses and phone numbers. Each is cut down to
+  the pet's ID, status and adoption date as soon as it is read, and only
+  the status and date are stored. Nothing else reaches the database or the
+  sync log. The list is sorted by ID, so the sync reads only the pages where
+  its drafts' IDs would be, not the whole list (38 pages for VCHS), at most
+  20 a sync, and requests nothing when no draft needs looking for. Only pets the site published are
+  looked for: once, then on every sync for 60 days after leaving the feed.
+  Staff see "Adopted on December 3, 2026, according to Petstablished"
+  beside the draft, and the Sync Log counts the pets marked adopted. If the
+  feed lists the pet again, the feed's status wins. A shelter that shares no
+  adoptions (the `petsync_adopted_statuses` filter returning nothing) is
+  never sent the records. (#224)
 - **Font size for the main pet blocks.** Pet Listing Grid, Pet Slider,
   Pet Details, Pet Comparison and Pet Card have **Typography → Font size**
   on their Styles tab, and all the text inside the block follows it in

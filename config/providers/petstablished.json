@@ -1,5 +1,5 @@
 {
-  "_comment": "How Petstablished names things. The canonical vocabulary lives in entities.json; this file is the only place that knows a provider's spelling. Adding a provider means adding a file here, not editing the entity — which is the point: the entity is ours, the mapping is theirs. Fields absent here are ones Petstablished does not carry — yard_required, fence_required and apartment_ok were added for hand entry and come from RescueGroups' vocabulary. Unmapped means the field hydrates to '' and the renderers omit its row, which is the honest outcome; it must never be defaulted to 'unknown', which the compatibility and health blocks display as \"Ask us\". bonded_names reads siblings_names only to NAME members of the bonded group (group_id, grouped_pet_ids): siblings are littermates and include animals outside the group, so Pet_Hydrator keeps only the entries whose PS<id> is a group member (#137).",
+  "_comment": "How Petstablished names things. The canonical vocabulary lives in entities.json; this file is the only place that knows a provider's spelling. Adding a provider means adding a file here, not editing the entity — which is the point: the entity is ours, the mapping is theirs. Fields absent here are ones Petstablished does not carry — yard_required, fence_required and apartment_ok were added for hand entry and come from RescueGroups' vocabulary. Unmapped means the field hydrates to '' and the renderers omit its row, which is the honest outcome; it must never be defaulted to 'unknown', which the compatibility and health blocks display as \"Ask us\". bonded_names reads siblings_names only to NAME members of the bonded group (group_id, grouped_pet_ids): siblings are littermates and include animals outside the group, so Pet_Hydrator keeps only the entries whose PS<id> is a group member (#137). adoptions names the status Petstablished gives an adopted pet and the key holding its adoption date. The feed sends only Available pets, so an adopted pet simply leaves it; the sync then asks for pets with that status to learn which of the pets that left were adopted, and keeps only each record's identity, status and this date.",
   "slug": "petstablished",
   "label": "Petstablished",
   "fields": {
@@ -113,5 +113,9 @@
     "secondary_breed": "vcps_pet_breed",
     "secondary_color": "vcps_pet_color"
   },
-  "identity": "id"
+  "identity": "id",
+  "adoptions": {
+    "status": "Adopted",
+    "date": "app_adoption_date"
+  }
 }
