@@ -1578,8 +1578,13 @@ class Petsync_Sync {
 	}
 
 	/**
-	 * The calendar date at the start of a provider's adoption date, as Y-m-d,
-	 * or '' when it has none.
+	 * A provider's adoption date as Y-m-d, or '' when it has none or one in a
+	 * form not recognised.
+	 *
+	 * Petstablished writes it out in English, "February 16, 2023", as a
+	 * request on December 18, 2026 showed; the date was first assumed to be
+	 * ISO, which would have stored none at all. A date that starts with
+	 * Y-m-d is read too.
 	 *
 	 * Read from the text, not converted to a time: the date is the shelter's,
 	 * and "2026-12-03T20:00:00-05:00" read through UTC would become the 4th.
@@ -1587,11 +1592,29 @@ class Petsync_Sync {
 	 * @param mixed $value The provider's value.
 	 */
 	private static function adoption_date( mixed $value ): string {
-		if ( ! is_string( $value ) || ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})/', trim( $value ), $m ) ) {
+		if ( ! is_string( $value ) ) {
 			return '';
 		}
 
-		return checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? "{$m[1]}-{$m[2]}-{$m[3]}" : '';
+		$value = trim( $value );
+
+		if ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})/', $value, $m ) ) {
+			return checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? "{$m[1]}-{$m[2]}-{$m[3]}" : '';
+		}
+
+		// "February 16, 2023", or "April 04, 2022" with a leading zero.
+		if ( ! preg_match( '/^([A-Za-z]+) (\d{1,2}), (\d{4})$/', $value, $m ) ) {
+			return '';
+		}
+
+		$months = array( 'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december' );
+		$index  = array_search( strtolower( $m[1] ), $months, true );
+
+		if ( false === $index || ! checkdate( $index + 1, (int) $m[2], (int) $m[3] ) ) {
+			return '';
+		}
+
+		return sprintf( '%04d-%02d-%02d', (int) $m[3], $index + 1, (int) $m[2] );
 	}
 
 	/**

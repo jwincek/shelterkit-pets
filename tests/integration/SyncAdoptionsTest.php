@@ -234,8 +234,8 @@ final class SyncAdoptionsTest extends PetTestCase {
 	}
 
 	/**
-	 * A pet as the adopted list has it: the adopters' details included, as
-	 * Petstablished sends them.
+	 * A pet as the adopted list has it: the adopters' details included, and
+	 * the date written out, as Petstablished sends them.
 	 *
 	 * @param int                  $id      Record ID.
 	 * @param array<string, mixed> $changes Fields to change.
@@ -247,7 +247,7 @@ final class SyncAdoptionsTest extends PetTestCase {
 				'name'              => "Pet {$id}",
 				'animal'            => 'Dog',
 				'status'            => 'Adopted',
-				'app_adoption_date' => '2026-12-03',
+				'app_adoption_date' => 'December 03, 2026',
 				'petlover_name'     => "Adopter Person {$id}",
 				'petlover_email'    => "adopter{$id}@example.test",
 				'petlover_phone'    => '814-555-0100',
@@ -613,7 +613,7 @@ final class SyncAdoptionsTest extends PetTestCase {
 				array(
 					'id'                => 1201,
 					'status'            => 'Adopted',
-					'app_adoption_date' => '2026-12-03',
+					'app_adoption_date' => 'December 03, 2026',
 				),
 			),
 			$page['collection']
@@ -884,6 +884,41 @@ final class SyncAdoptionsTest extends PetTestCase {
 		// Only while it has the adopted status.
 		wp_set_object_terms( $pet, 'Available', Pet_Visibility::taxonomy() );
 		$this->assertStringNotContainsString( 'Adopted on', $this->post_state( $pet ) );
+	}
+
+	/**
+	 * The date as Petstablished writes it, "February 16, 2023", seen in a
+	 * request on December 18, 2026. It was first assumed to be ISO, and not
+	 * one date would have been stored.
+	 *
+	 * @dataProvider adoption_dates
+	 *
+	 * @param mixed  $sent   What Petstablished sends.
+	 * @param string $stored What is stored.
+	 */
+	public function test_the_adoption_date_is_read_as_petstablished_writes_it( $sent, string $stored ): void {
+		$this->assertSame( $stored, $this->sync_step( 'adoption_date', $sent ) );
+	}
+
+	/**
+	 * @return array<string, array{0: mixed, 1: string}>
+	 */
+	public function adoption_dates(): array {
+		return array(
+			'written out'              => array( 'February 16, 2023', '2023-02-16' ),
+			'with a leading zero'      => array( 'April 04, 2022', '2022-04-04' ),
+			'without one'              => array( 'May 4, 2022', '2022-05-04' ),
+			'any case'                 => array( 'DECEMBER 31, 2026', '2026-12-31' ),
+			'ISO'                      => array( '2026-12-03', '2026-12-03' ),
+			'ISO with a time and zone' => array( '2026-12-03T23:30:00.000-08:00', '2026-12-03' ),
+			'no such day'              => array( 'February 30, 2023', '' ),
+			'no such month'            => array( 'Febtober 3, 2023', '' ),
+			'no such ISO day'          => array( '2023-02-30', '' ),
+			'words'                    => array( 'last Tuesday', '' ),
+			'trailing text'            => array( 'February 16, 2023 maybe', '' ),
+			'none'                     => array( null, '' ),
+			'a number'                 => array( 20230216, '' ),
+		);
 	}
 
 	/**
