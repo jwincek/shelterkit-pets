@@ -36,6 +36,7 @@ class Petsync_Sync {
 		'updated'   => 0,
 		'unchanged' => 0,
 		'removed'   => 0,
+		'adopted'   => 0,
 		'errors'    => array(),
 	);
 
@@ -173,14 +174,20 @@ class Petsync_Sync {
 			wp_send_json_error( 'Unauthorized' );
 		}
 
-		$pets       = get_transient( 'petsync_sync_pets' );
-		$incomplete = (bool) get_transient( 'petsync_sync_incomplete' );
-		$removed    = 0;
+		$pets            = get_transient( 'petsync_sync_pets' );
+		$incomplete      = (bool) get_transient( 'petsync_sync_incomplete' );
+		$removed         = 0;
+		$adopted         = 0;
+		$adoption_errors = array();
 
 		// Only prune stale pets when the fetch was complete — otherwise pets on
-		// the unfetched pages would be wrongly drafted.
+		// the unfetched pages would be wrongly drafted. The adoption check
+		// needs the complete feed too, to leave alone every pet it lists.
 		if ( $pets && ! $incomplete ) {
-			$removed = $this->remove_stale_pets( $pets );
+			$removed         = $this->remove_stale_pets( $pets );
+			$adoptions       = $this->record_adoptions( (string) ( Petsync_Admin::get_settings()['public_key'] ?? '' ), $pets );
+			$adopted         = $adoptions['adopted'];
+			$adoption_errors = $adoptions['errors'];
 		}
 
 		// Time-based, so it runs whether or not THIS fetch completed. That is
@@ -197,13 +204,14 @@ class Petsync_Sync {
 		$session = get_transient( self::SESSION_TRANSIENT );
 		if ( is_array( $session ) ) {
 			$running = $session['running_stats'] ?? array();
-			$errors  = $session['errors'] ?? array();
+			$errors  = array_merge( $session['errors'] ?? array(), $adoption_errors );
 			$stats   = array(
 				'created'   => (int) ( $running['created'] ?? 0 ),
 				'updated'   => (int) ( $running['updated'] ?? 0 ),
 				'unchanged' => (int) ( $running['unchanged'] ?? 0 ),
 				'removed'   => $removed,
-				'errors'    => (int) ( $running['errors'] ?? 0 ),
+				'adopted'   => $adopted,
+				'errors'    => (int) ( $running['errors'] ?? 0 ) + count( $adoption_errors ),
 			);
 			$outcome = ( $stats['errors'] > 0 || $incomplete || ! empty( $errors ) ) ? 'partial' : 'success';
 			$started = (int) ( $session['started'] ?? time() );
@@ -228,6 +236,7 @@ class Petsync_Sync {
 					'updated'   => $stats['updated'],
 					'unchanged' => $stats['unchanged'],
 					'removed'   => $stats['removed'],
+					'adopted'   => $stats['adopted'],
 					'errors'    => $errors,
 				)
 			);
@@ -244,6 +253,7 @@ class Petsync_Sync {
 		wp_send_json_success(
 			array(
 				'removed' => $removed,
+				'adopted' => $adopted,
 			)
 		);
 	}
@@ -333,9 +343,15 @@ class Petsync_Sync {
 			}
 
 			// Only prune stale pets when the fetch was complete — otherwise pets
-			// on the unfetched pages would be wrongly drafted.
+			// on the unfetched pages would be wrongly drafted. The adoption
+			// check needs the complete feed too, to leave alone every pet it
+			// lists.
 			if ( $result['complete'] ) {
 				$this->stats['removed'] = $this->remove_stale_pets( $pets );
+
+				$adoptions              = $this->record_adoptions( (string) $settings['public_key'], $pets );
+				$this->stats['adopted'] = $adoptions['adopted'];
+				$this->stats['errors']  = array_merge( $this->stats['errors'], $adoptions['errors'] );
 			}
 
 			// Time-based, so it runs whether or not THIS fetch completed. That is
@@ -365,6 +381,7 @@ class Petsync_Sync {
 						'updated'   => $this->stats['updated'],
 						'unchanged' => $this->stats['unchanged'],
 						'removed'   => $this->stats['removed'],
+						'adopted'   => $this->stats['adopted'],
 						'errors'    => count( $this->stats['errors'] ),
 					),
 					$this->stats['errors']
@@ -403,8 +420,8 @@ class Petsync_Sync {
 	 * already collected and reports itself INCOMPLETE rather than discarding
 	 * everything. Callers MUST skip stale-pet pruning on an incomplete run —
 	 * otherwise pets that merely live on an unfetched page would be wrongly
-	 * drafted. Each record is reduced to the consumed-key subset so the batch
-	 * transient stays small and free of upstream PII.
+	 * drafted. fetch_page() reduces each record to the consumed-key subset, so
+	 * the batch transient stays small and free of upstream PII.
 	 *
 	 * @param string $public_key Petstablished public API key.
 	 * @return array|WP_Error { pets: array[], complete: bool, errors: string[] }
@@ -413,7 +430,6 @@ class Petsync_Sync {
 	private function fetch_pets( string $public_key ): array|WP_Error {
 		$all_pets     = array();
 		$page_errors  = array();
-		$consumed     = array_flip( self::get_consumed_api_keys() );
 		$current_page = 1;
 		$total_pages  = 1; // Updated after the first successful response.
 		$complete     = true;
@@ -439,9 +455,7 @@ class Petsync_Sync {
 				break;
 			}
 
-			foreach ( $page['collection'] as $pet ) {
-				$all_pets[] = array_intersect_key( $pet, $consumed );
-			}
+			array_push( $all_pets, ...$page['collection'] );
 
 			$total_pages = max( 1, $page['total_pages'] );
 			++$current_page;
@@ -461,16 +475,28 @@ class Petsync_Sync {
 	 * fails fast on 4xx client errors (e.g. a bad public key) where retrying
 	 * cannot help.
 	 *
-	 * @param string $public_key Petstablished public API key.
-	 * @param int    $page       1-based page number.
+	 * Each record is cut down to $keep here, before it leaves this method. A
+	 * record carries the shelter's whole file on the pet: owner and adopter
+	 * contact details, internal notes, euthanasia data. None of that may reach
+	 * a transient, the database or a log.
+	 *
+	 * @param string        $public_key Petstablished public API key.
+	 * @param int           $page       1-based page number.
+	 * @param array         $search     Further search filters, by name: `status` asks for `search[status]`.
+	 * @param string[]|null $keep       The record keys to keep. Null keeps those the sync consumes.
 	 * @return array|WP_Error { collection: array[], total_pages: int } or error.
 	 */
-	private function fetch_page( string $public_key, int $page ): array|WP_Error {
+	private function fetch_page( string $public_key, int $page, array $search = array(), ?array $keep = null ): array|WP_Error {
+		$keep  = array_flip( $keep ?? self::get_consumed_api_keys() );
 		$query = array(
 			'public_key'        => $public_key,
 			'pagination[limit]' => 100,
 			'pagination[page]'  => $page,
 		);
+
+		foreach ( $search as $name => $value ) {
+			$query[ 'search[' . $name . ']' ] = (string) $value;
+		}
 
 		// Every species unless the shelter chose some. This was hard-coded to
 		// cats and dogs, so a shelter's rabbits and birds never arrived.
@@ -495,7 +521,10 @@ class Petsync_Sync {
 					$data = json_decode( wp_remote_retrieve_body( $response ), true );
 					if ( isset( $data['collection'] ) && is_array( $data['collection'] ) ) {
 						return array(
-							'collection'  => $data['collection'],
+							'collection'  => array_map(
+								static fn( $pet ): array => is_array( $pet ) ? array_intersect_key( $pet, $keep ) : array(),
+								array_values( $data['collection'] )
+							),
 							'total_pages' => (int) ( $data['pagination']['total_pages'] ?? 1 ),
 						);
 					}
@@ -603,9 +632,12 @@ class Petsync_Sync {
 				return 'unchanged';
 			}
 
-			// Something changed — full update.
+			// Something changed — full update. A pet the feed lists has the
+			// feed's status, so an adoption learned while it was gone no longer
+			// applies.
 			$post_data['ID'] = $post_id;
 			wp_update_post( $post_data );
+			delete_post_meta( $post_id, \Petsync\Core\Pet_Visibility::ADOPTED_ON_META );
 			$this->update_pet_meta( $post_id, $data );
 			$this->update_pet_taxonomies( $post_id, $data );
 			$this->maybe_set_featured_image( $post_id, $data );
@@ -636,13 +668,9 @@ class Petsync_Sync {
 	 * @param array $data Raw API response for a single pet.
 	 */
 	private function status_of( array $data ): string {
-		$key = array_search(
-			\Petsync\Core\Pet_Visibility::taxonomy(),
-			\Petsync\Core\Provider_Map::taxonomies( self::PROVIDER ),
-			true
-		);
+		$key = self::status_key();
 
-		if ( false === $key || empty( $data[ $key ] ) ) {
+		if ( '' === $key || empty( $data[ $key ] ) ) {
 			return '';
 		}
 
@@ -652,6 +680,19 @@ class Petsync_Sync {
 				$data[ $key ]
 			)
 		);
+	}
+
+	/**
+	 * The provider's key for a pet's status, or '' if it maps none.
+	 */
+	private static function status_key(): string {
+		$key = array_search(
+			\Petsync\Core\Pet_Visibility::taxonomy(),
+			\Petsync\Core\Provider_Map::taxonomies( self::PROVIDER ),
+			true
+		);
+
+		return false === $key ? '' : (string) $key;
 	}
 
 	/**
@@ -1161,6 +1202,396 @@ class Petsync_Sync {
 		}
 
 		return $drafted;
+	}
+
+	// === Adoptions ===
+
+	/**
+	 * Most pages of adopted pets one sync reads.
+	 *
+	 * Petstablished lists every pet a shelter has ever placed, 100 to a page:
+	 * 3,739 for VCHS in December 2026. A sync reads a handful of them, and
+	 * this caps the rest. A sync that stops here has still settled every pet
+	 * on the pages it read, so the next sync picks up where it left off.
+	 */
+	private const ADOPTION_PAGES = 20;
+
+	/**
+	 * How long after a pet leaves the feed the sync keeps asking whether it
+	 * was adopted, in days.
+	 *
+	 * A pet leaves the feed as soon as its status stops being Available,
+	 * which for an adoption is usually Adoption Pending, days or weeks before
+	 * Petstablished records it Adopted. Past this, a pet that was never
+	 * reported adopted went somewhere else, and asking again on every sync
+	 * would only cost requests.
+	 */
+	private const ADOPTION_CHECK_DAYS = 60;
+
+	/**
+	 * When the sync last looked for a pet among the adopted and did not find
+	 * it, as a Unix time. A pet that has one and left the feed longer ago than
+	 * ADOPTION_CHECK_DAYS is not looked for again.
+	 *
+	 * @since 3.3.0
+	 */
+	public const ADOPTION_CHECKED_META = '_pet_adoption_checked';
+
+	/**
+	 * Mark adopted the drafts that Petstablished reports adopted.
+	 *
+	 * The feed sends only Available pets, so a pet that is adopted simply
+	 * drops out of it, exactly as one that is returned, transferred, put on
+	 * hold or euthanized does. Leaving the feed therefore says nothing about
+	 * why, and is never taken to mean adopted: that would celebrate animals
+	 * that died. Instead the sync asks Petstablished for its pets with the
+	 * adopted status, and a draft gets that status only if its own record is
+	 * on that list with that status. Every other pet that left keeps the
+	 * neutral page, and nothing here records why it left.
+	 *
+	 * Those records hold the adopters' names, email addresses and phone
+	 * numbers. Each is cut down to the pet's ID, status and adoption date
+	 * inside fetch_page(), and only the status and date are stored. Nothing
+	 * from them reaches a log: errors name a page number and an HTTP status.
+	 *
+	 * The list is sorted by record ID, so a pet can only be on the page whose
+	 * IDs span its own, and search_adopted() reads just those pages rather
+	 * than all of them. Only pets the site showed, whose address can show a
+	 * found-a-home page, are looked for, and only for a while after they left
+	 * (ADOPTION_CHECK_DAYS). With none to look for, nothing is requested.
+	 *
+	 * A shelter that shares no adoptions (petsync_adopted_statuses returning
+	 * an empty list) has no use for the answer, so the records are not fetched.
+	 *
+	 * @param string                           $public_key Petstablished public API key.
+	 * @param array<int, array<string, mixed>> $feed       Every pet this sync fetched. Must be complete.
+	 * @return array{adopted: int, errors: string[]}
+	 */
+	private function record_adoptions( string $public_key, array $feed ): array {
+		$none = array(
+			'adopted' => 0,
+			'errors'  => array(),
+		);
+
+		$spec   = \Petsync\Core\Provider_Map::adoptions( self::PROVIDER );
+		$status = self::status_key();
+		if ( ! $spec || '' === $status || '' === $public_key || ! \Petsync\Core\Pet_Visibility::adopted_statuses() ) {
+			return $none;
+		}
+
+		$identity = \Petsync\Core\Provider_Map::identity_key( self::PROVIDER );
+		$wanted   = self::adoption_candidates( $spec['status'], array_column( $feed, $identity ) );
+		if ( ! $wanted ) {
+			return $none;
+		}
+
+		$adopted = 0;
+		$errors  = $this->search_adopted(
+			$public_key,
+			$spec['status'],
+			array_values( array_filter( array_unique( array( $identity, $status, $spec['date'] ) ), 'strlen' ) ),
+			array_keys( $wanted ),
+			function ( array $found, array $absent ) use ( $wanted, $spec, &$adopted ): void {
+				foreach ( $found as $record_id => $record ) {
+					foreach ( $wanted[ $record_id ] as $post_id ) {
+						$this->mark_adopted( $post_id, $this->status_of( $record ), self::adoption_date( '' === $spec['date'] ? null : ( $record[ $spec['date'] ] ?? null ) ) );
+						++$adopted;
+					}
+				}
+
+				foreach ( $absent as $record_id ) {
+					foreach ( $wanted[ $record_id ] as $post_id ) {
+						update_post_meta( $post_id, self::ADOPTION_CHECKED_META, (string) time() );
+					}
+				}
+			}
+		);
+
+		return array(
+			'adopted' => $adopted,
+			'errors'  => $errors,
+		);
+	}
+
+	/**
+	 * The synced drafts worth looking for among the adopted.
+	 *
+	 * A draft the site showed at some point, as the found-a-home page and
+	 * check-adoptions require, that the feed no longer lists and that is not
+	 * adopted already. Each is looked for once, and then on every sync for
+	 * ADOPTION_CHECK_DAYS after it was last in the feed. When species are
+	 * chosen, only those, as the adopted list is asked for those alone.
+	 *
+	 * @param string $adopted_status The adopted status, as the provider spells it.
+	 * @param array  $listed         Record IDs the feed lists now.
+	 * @return array<int, int[]> Record ID => pet post IDs, ascending by record ID.
+	 */
+	private static function adoption_candidates( string $adopted_status, array $listed ): array {
+		$adopted = array_values(
+			array_unique(
+				array_merge(
+					\Petsync\Core\Pet_Visibility::adopted_statuses(),
+					array( \Petsync\Core\Pet_Visibility::slug_for( $adopted_status ) )
+				)
+			)
+		);
+
+		$drafts = get_posts(
+			array(
+				'post_type'     => 'vcps_pet',
+				'post_status'   => 'draft',
+				'numberposts'   => -1,
+				'fields'        => 'ids',
+				'no_found_rows' => true,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- once per sync, over this provider's drafts.
+				'meta_query'    => array(
+					'relation' => 'AND',
+					array(
+						'key'   => '_pet_provider',
+						'value' => self::PROVIDER,
+					),
+					array(
+						'key'     => \Petsync\Core\Pet_Visibility::LISTED_META,
+						'compare' => 'EXISTS',
+					),
+					array(
+						'relation' => 'OR',
+						array(
+							'key'     => self::ADOPTION_CHECKED_META,
+							'compare' => 'NOT EXISTS',
+						),
+						array(
+							'key'     => '_pet_last_seen',
+							'value'   => (string) ( time() - self::ADOPTION_CHECK_DAYS * DAY_IN_SECONDS ),
+							'compare' => '>=',
+							'type'    => 'NUMERIC',
+						),
+					),
+				),
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- once per sync, over this provider's drafts.
+				'tax_query'     => array(
+					array(
+						'taxonomy' => \Petsync\Core\Pet_Visibility::taxonomy(),
+						'field'    => 'slug',
+						'terms'    => $adopted,
+						'operator' => 'NOT IN',
+					),
+				),
+			)
+		);
+
+		$listed = array_flip( array_map( 'intval', $listed ) );
+		$out    = array();
+
+		foreach ( $drafts as $post_id ) {
+			$record_id = intval( get_post_meta( (int) $post_id, '_pet_ps_id', true ) );
+			if ( $record_id <= 0 || isset( $listed[ $record_id ] ) || ! self::is_synced_species( (int) $post_id ) ) {
+				continue;
+			}
+
+			$out[ $record_id ][] = (int) $post_id;
+		}
+
+		ksort( $out );
+
+		return $out;
+	}
+
+	/**
+	 * Find the wanted records among the pets Petstablished reports adopted,
+	 * reading as few of its pages as it can.
+	 *
+	 * The adopted list comes sorted by record ID, ascending, 100 to a page,
+	 * so each page covers one run of IDs and a pet can be on only one page.
+	 * Page 1 says how many pages there are. The last page holds the newest
+	 * records, where pets that just left the feed would be, so it is read
+	 * next. From then on the next page read is the one a wanted ID should be
+	 * on, estimated from the IDs of the pages either side of it. Each page
+	 * settles every wanted ID within its range: found, or not on the list. An
+	 * ID between two pages already read is not on it either. No page is read
+	 * twice.
+	 *
+	 * Only a record with the adopted status counts, whatever was asked for: a
+	 * Petstablished that ignored the filter would otherwise mark Available
+	 * pets adopted. A list out of ID order stops the search before anything
+	 * is concluded from what was missing.
+	 *
+	 * Petstablished can change the list during the search. That can make a
+	 * pet look absent when it is not, never present when it is not, and a pet
+	 * still within ADOPTION_CHECK_DAYS is asked about again next time.
+	 *
+	 * @param string   $public_key Petstablished public API key.
+	 * @param string   $status     The adopted status, as the provider spells it.
+	 * @param string[] $keep       Record keys to keep: identity, status, date.
+	 * @param int[]    $wanted     Record IDs, ascending.
+	 * @param callable $settle     Called after each page with the wanted records it
+	 *                             found adopted (record ID => record) and the wanted
+	 *                             IDs it showed are not on the list.
+	 * @return string[] Errors, for the sync log.
+	 */
+	private function search_adopted( string $public_key, string $status, array $keep, array $wanted, callable $settle ): array {
+		$identity = \Petsync\Core\Provider_Map::identity_key( self::PROVIDER );
+		$ranges   = array(); // Page => [ first ID, last ID ].
+		$total    = 0;       // Pages, once page 1 says.
+		$read     = 0;
+		$segments = array( array( 1, 1, $wanted ) ); // [ first page, last page, wanted IDs that can only be there ].
+
+		while ( $segments ) {
+			[ $lo, $hi, $ids ] = array_pop( $segments );
+
+			if ( $lo > $hi ) {
+				// Past the last page, or between two pages already read.
+				$settle( array(), $ids );
+				continue;
+			}
+
+			if ( $read >= self::ADOPTION_PAGES ) {
+				return array( sprintf( 'Adoptions: stopped after reading %d pages; the next sync goes on.', self::ADOPTION_PAGES ) );
+			}
+
+			$page     = 0 === $total ? 1 : self::adoption_probe( $lo, $hi, $ids, $ranges );
+			$response = $this->fetch_page( $public_key, $page, array( 'status' => $status ), $keep );
+			++$read;
+
+			if ( is_wp_error( $response ) ) {
+				return array( 'Adoptions: ' . $response->get_error_message() );
+			}
+
+			if ( 0 === $total ) {
+				$total = max( 1, (int) $response['total_pages'] );
+				$hi    = $total;
+			}
+
+			$on_page = array();
+			foreach ( $response['collection'] as $record ) {
+				$id = intval( $record[ $identity ] ?? 0 );
+				if ( $id <= 0 ) {
+					continue;
+				}
+				if ( $on_page && $id <= array_key_last( $on_page ) ) {
+					return array( sprintf( 'Adoptions: page %d is not in ID order, so the search stopped.', $page ) );
+				}
+				$on_page[ $id ] = $record;
+			}
+
+			if ( ! $on_page ) {
+				if ( 1 === $page ) {
+					// No adopted pets at all.
+					$settle( array(), $ids );
+					continue;
+				}
+				return array( sprintf( 'Adoptions: page %d was empty, so the list changed during the search.', $page ) );
+			}
+
+			$first = (int) array_key_first( $on_page );
+			$last  = (int) array_key_last( $on_page );
+			if ( ( isset( $ranges[ $page - 1 ] ) && $ranges[ $page - 1 ][1] >= $first )
+				|| ( isset( $ranges[ $page + 1 ] ) && $ranges[ $page + 1 ][0] <= $last )
+			) {
+				return array( sprintf( 'Adoptions: page %d is not in ID order with the pages beside it, so the search stopped.', $page ) );
+			}
+			$ranges[ $page ] = array( $first, $last );
+
+			$below  = array();
+			$above  = array();
+			$found  = array();
+			$absent = array();
+			foreach ( $ids as $id ) {
+				if ( $id < $first ) {
+					$below[] = $id;
+				} elseif ( $id > $last ) {
+					$above[] = $id;
+				} elseif ( isset( $on_page[ $id ] ) && 0 === strcasecmp( $this->status_of( $on_page[ $id ] ), $status ) ) {
+					$found[ $id ] = $on_page[ $id ];
+				} else {
+					$absent[] = $id;
+				}
+			}
+
+			$settle( $found, $absent );
+
+			if ( $below ) {
+				$segments[] = array( $lo, $page - 1, $below );
+			}
+			if ( $above ) {
+				$segments[] = array( $page + 1, $hi, $above );
+			}
+		}
+
+		return array();
+	}
+
+	/**
+	 * The page to read next for a run of wanted IDs that can only be on pages
+	 * $lo to $hi.
+	 *
+	 * With no page read after them, the last page. Otherwise the page the
+	 * middle ID would be on if IDs were spread evenly between the pages read
+	 * either side.
+	 *
+	 * @param int                     $lo     First page.
+	 * @param int                     $hi     Last page.
+	 * @param int[]                   $ids    Wanted IDs, ascending.
+	 * @param array<int, array{int, int}> $ranges First and last ID of each page read.
+	 */
+	private static function adoption_probe( int $lo, int $hi, array $ids, array $ranges ): int {
+		$before = $ranges[ $lo - 1 ][1] ?? null;
+		$after  = $ranges[ $hi + 1 ][0] ?? null;
+
+		if ( null === $before || null === $after || $after <= $before ) {
+			return $hi;
+		}
+
+		$target = $ids[ intdiv( count( $ids ), 2 ) ];
+		$page   = $lo + (int) floor( ( $target - $before ) / ( $after - $before ) * ( $hi - $lo + 1 ) );
+
+		return max( $lo, min( $hi, $page ) );
+	}
+
+	/**
+	 * Give a draft the adopted status Petstablished reported, as the feed
+	 * would have: the status term, and the reason staff see for the draft.
+	 *
+	 * The pet stays a draft. The date goes with it, for staff, when
+	 * Petstablished sent one. Its stored hash goes, so that if the feed lists
+	 * the pet again, the next sync rewrites it, status included, instead of
+	 * skipping it as unchanged.
+	 *
+	 * @param int    $post_id Pet.
+	 * @param string $status  The adopted status, after the provider's value map.
+	 * @param string $date    Adoption date as Y-m-d, or ''.
+	 */
+	private function mark_adopted( int $post_id, string $status, string $date ): void {
+		wp_set_object_terms( $post_id, sanitize_text_field( $status ), \Petsync\Core\Pet_Visibility::taxonomy() );
+
+		if ( ! \Petsync\Core\Pet_Visibility::is_shown( $status ) ) {
+			\Petsync\Core\Pet_Visibility::record( $post_id, \Petsync\Core\Pet_Visibility::STATUS_NOT_SHOWN );
+		}
+
+		if ( '' !== $date ) {
+			update_post_meta( $post_id, \Petsync\Core\Pet_Visibility::ADOPTED_ON_META, $date );
+		} else {
+			delete_post_meta( $post_id, \Petsync\Core\Pet_Visibility::ADOPTED_ON_META );
+		}
+
+		delete_post_meta( $post_id, '_pet_api_hash' );
+	}
+
+	/**
+	 * The calendar date at the start of a provider's adoption date, as Y-m-d,
+	 * or '' when it has none.
+	 *
+	 * Read from the text, not converted to a time: the date is the shelter's,
+	 * and "2026-12-03T20:00:00-05:00" read through UTC would become the 4th.
+	 *
+	 * @param mixed $value The provider's value.
+	 */
+	private static function adoption_date( mixed $value ): string {
+		if ( ! is_string( $value ) || ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})/', trim( $value ), $m ) ) {
+			return '';
+		}
+
+		return checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? "{$m[1]}-{$m[2]}-{$m[3]}" : '';
 	}
 
 	/**

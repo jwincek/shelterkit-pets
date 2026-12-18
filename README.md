@@ -66,7 +66,9 @@ carries tests, tooling and CI configuration that the release build strips out.
 Without a Petstablished key, your server contacts another site only to
 download photos from addresses given in an imported spreadsheet. With a key,
 it also fetches your listings from Petstablished, whose photos are hosted on
-Amazon Web Services. A pet's YouTube video is embedded from YouTube's
+Amazon Web Services, and asks Petstablished which of the pets that left your
+listings were adopted. That answer includes adopters' details; the plugin
+keeps only each pet's ID, status and adoption date. A pet's YouTube video is embedded from YouTube's
 privacy-enhanced domain. The **External services** section of
 [`readme.txt`](readme.txt) says exactly what is sent, when, and where.
 

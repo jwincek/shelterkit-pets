@@ -432,6 +432,22 @@ foreach ( $providers as $pslug => $pmap ) {
 			$add( 'error', 'providers', "providers/$pslug.json appends '$src' to '$tax', which is not registered in taxonomies.json." );
 		}
 	}
+	// adoptions is optional. Declared, it must name the status, or
+	// Provider_Map::adoptions() quietly treats the provider as having none and
+	// the sync never learns of an adoption.
+	if ( array_key_exists( 'adoptions', $pmap ) ) {
+		$adoptions = $pmap['adoptions'];
+		if ( ! is_array( $adoptions ) || ! is_string( $adoptions['status'] ?? null ) || '' === trim( $adoptions['status'] ) ) {
+			$add( 'error', 'providers', "providers/$pslug.json declares adoptions without a non-empty string 'status' — the sync would never ask which pets were adopted." );
+		} elseif ( array_key_exists( 'date', $adoptions ) && ( ! is_string( $adoptions['date'] ) || '' === trim( $adoptions['date'] ) ) ) {
+			$add( 'error', 'providers', "providers/$pslug.json adoptions.date must be a non-empty string key, or be left out." );
+		}
+		foreach ( array_keys( is_array( $adoptions ) ? $adoptions : [] ) as $role ) {
+			if ( ! in_array( $role, [ 'status', 'date' ], true ) ) {
+				$add( 'warning', 'providers', "providers/$pslug.json declares adoptions.$role, which the sync does not read." );
+			}
+		}
+	}
 }
 
 // attribute_terms is keyed on OUR field names, not the provider's, because the

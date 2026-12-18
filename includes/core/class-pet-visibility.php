@@ -47,6 +47,16 @@ final class Pet_Visibility {
 	 */
 	public const LISTED_META = '_pet_first_listed';
 
+	/**
+	 * The date a synced pet was adopted, as Y-m-d, when the sync learned of
+	 * the adoption from the provider's adopted pets after the pet left its
+	 * feed. Shown to staff beside the draft. Removed when the feed lists the
+	 * pet again.
+	 *
+	 * @since 3.3.0
+	 */
+	public const ADOPTED_ON_META = '_pet_adopted_on';
+
 	public const HIDDEN_UPSTREAM    = 'hidden';
 	public const STATUS_NOT_SHOWN   = 'status';
 	public const LEFT_FEED          = 'left_feed';
@@ -293,6 +303,14 @@ final class Pet_Visibility {
 		$terms  = wp_get_object_terms( $post->ID, self::taxonomy(), array( 'fields' => 'names' ) );
 		$status = is_array( $terms ) && $terms ? (string) $terms[0] : '';
 
+		$adopted_on = self::adopted_on( $post->ID, $provider, $status );
+		if ( '' !== $adopted_on ) {
+			/* translators: 1: a date, 2: platform name, such as Petstablished. */
+			$states['petsync_unlisted'] = sprintf( __( 'Adopted on %1$s, according to %2$s', 'shelterkit-pets' ), $adopted_on, $label );
+
+			return $states;
+		}
+
 		if ( '' === $reason && '' !== $status && ! self::is_shown( $status ) ) {
 			$reason = self::STATUS_NOT_SHOWN;
 		}
@@ -328,6 +346,31 @@ final class Pet_Visibility {
 		};
 
 		return $states;
+	}
+
+	/**
+	 * The date a synced pet was adopted, formatted for staff, when the sync
+	 * learned of it from the provider's adopted pets; '' otherwise.
+	 *
+	 * Only while the pet still has the provider's adopted status, the one the
+	 * sync gave it.
+	 *
+	 * @param int    $post_id  Post ID.
+	 * @param string $provider Provider slug.
+	 * @param string $status   The pet's status name.
+	 */
+	private static function adopted_on( int $post_id, string $provider, string $status ): string {
+		$date    = (string) get_post_meta( $post_id, self::ADOPTED_ON_META, true );
+		$adopted = (string) ( Provider_Map::adoptions( $provider )['status'] ?? '' );
+
+		if ( '' === $date || '' === $status || '' === $adopted || self::slug_for( $status ) !== self::slug_for( $adopted ) ) {
+			return '';
+		}
+
+		// Midnight in the site's time zone, so the date shown is the one stored.
+		$day = \DateTimeImmutable::createFromFormat( '!Y-m-d', $date, wp_timezone() );
+
+		return $day ? (string) wp_date( (string) get_option( 'date_format' ), $day->getTimestamp() ) : '';
 	}
 
 	/**

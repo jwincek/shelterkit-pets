@@ -102,6 +102,7 @@ class Petsync_Sync_Log {
 				'updated'   => (int) ( $stats['updated'] ?? 0 ),
 				'unchanged' => (int) ( $stats['unchanged'] ?? 0 ),
 				'removed'   => (int) ( $stats['removed'] ?? 0 ),
+				'adopted'   => (int) ( $stats['adopted'] ?? 0 ),
 				'errors'    => (int) ( $stats['errors'] ?? count( $errors ) ),
 			),
 			'errors'   => array_slice( array_values( array_map( 'strval', $errors ) ), 0, self::MAX_ERROR_MESSAGES ),
@@ -130,6 +131,7 @@ class Petsync_Sync_Log {
 			'updated'   => (int) ( $entry['stats']['updated'] ?? 0 ),
 			'unchanged' => (int) ( $entry['stats']['unchanged'] ?? 0 ),
 			'removed'   => (int) ( $entry['stats']['removed'] ?? 0 ),
+			'adopted'   => (int) ( $entry['stats']['adopted'] ?? 0 ),
 			'errors'    => (int) ( $entry['stats']['errors'] ?? count( $entry['errors'] ) ),
 		);
 

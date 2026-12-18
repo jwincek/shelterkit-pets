@@ -53,8 +53,8 @@ This plugin uses up to three external services, described below, and downloads p
 
 The plugin can connect to the Petstablished public API to import your shelter's adoptable pet listings. The connection is **optional** — it is used only if you enter a Petstablished API key.
 
-* **What it does:** retrieves your organization's pet records (name, photos, breed, age, description, and adoption status).
-* **What is sent and when:** your Petstablished public API key, pagination parameters and, if you have chosen **Species to sync**, those species are sent to `https://petstablished.com/api/v2/public/pets`. Requests are made only when you click **Sync Now** in the admin, or on the schedule you configure for the automatic sync (WP-Cron). No visitor data and no personal data from your site are ever sent.
+* **What it does:** retrieves your organization's pet records (name, photos, breed, age, description, and adoption status), and learns which of the pets that left your listings Petstablished has marked adopted.
+* **What is sent and when:** your Petstablished public API key, pagination parameters and, if you have chosen **Species to sync**, those species are sent to `https://petstablished.com/api/v2/public/pets`. Requests are made only when you click **Sync Now** in the admin, or on the schedule you configure for the automatic sync (WP-Cron). When a pet you published has left your listings, the sync also sends the same key, pagination parameters and species, with the status Adopted, to the same address, to learn whether it was adopted. Petstablished's answer includes the adopters' details. The plugin keeps only each pet's ID, status and adoption date from it, and stores only the status and date. No visitor data and no personal data from your site are ever sent.
 * **Where it goes:** Petstablished (petstablished.com).
 
 Review Petstablished's terms and privacy policy before use:
@@ -182,7 +182,7 @@ No. A pet that is no longer in Petstablished's listing is unpublished (set to dr
 
 If the pet was adopted, a page saying it found a home, under its name, with the pets still waiting. For any other pet you have published, one neutral page, "This pet is no longer listed", the same for every pet: it does not name the pet or say whether it was returned, transferred or euthanized. Both tell search engines the page is gone (410), so the address drops out of search results, and a pet listed again gets its page back. Edit them in the Site Editor as the **Adopted Pet** and **Unlisted Pet** templates; a classic theme shows its own "page not found" instead.
 
-A pet counts as adopted only if its status says so. Petstablished may stop listing an adopted pet without reporting it adopted, and then the neutral page is shown. A pet you never published, a private pet and one in the trash get the ordinary "page not found". You see the pet itself while signed in, so sign out, or use a private window, to see what visitors see.
+A pet counts as adopted only if its status says so. When a pet synced from Petstablished leaves your listings, the sync asks Petstablished whether it was adopted, and gives it that status only if Petstablished says so. Every other pet gets the neutral page. A pet you never published, a private pet and one in the trash get the ordinary "page not found". You see the pet itself while signed in, so sign out, or use a private window, to see what visitors see.
 
 = Can another website show our adoptable pets? =
 

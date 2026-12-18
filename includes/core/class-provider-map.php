@@ -249,6 +249,32 @@ class Provider_Map {
 	}
 
 	/**
+	 * How the provider marks a pet adopted: the status it gives one, and the
+	 * key holding the date of the adoption ('' if it sends none).
+	 *
+	 * Empty when the provider declares no adopted status. The sync then never
+	 * asks it which pets were adopted.
+	 *
+	 * @since 3.3.0
+	 *
+	 * @param string $slug Provider slug.
+	 * @return array{status?: string, date?: string}
+	 */
+	public static function adoptions( string $slug ): array {
+		$cfg    = (array) ( self::get( $slug )['adoptions'] ?? array() );
+		$status = is_string( $cfg['status'] ?? null ) ? trim( $cfg['status'] ) : '';
+
+		if ( '' === $status ) {
+			return array();
+		}
+
+		return array(
+			'status' => $status,
+			'date'   => is_string( $cfg['date'] ?? null ) ? trim( $cfg['date'] ) : '',
+		);
+	}
+
+	/**
 	 * Whether a field's polarity is reversed relative to ours.
 	 *
 	 * RescueGroups carries animalNoLargeDogs, animalNoSmallDogs,

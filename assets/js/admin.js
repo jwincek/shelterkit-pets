@@ -85,6 +85,9 @@
 			if ( data.data?.removed ) {
 				summary += ` | ${ i18n.removed } ${ data.data.removed }`;
 			}
+			if ( data.data?.adopted ) {
+				summary += ` | ${ i18n.adopted } ${ data.data.adopted }`;
+			}
 
 			const heading = document.createElement( 'strong' );
 			heading.textContent = i18n.complete;

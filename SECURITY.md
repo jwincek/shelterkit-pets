@@ -55,6 +55,10 @@ What should **not** be public, and is worth reporting if you find a way to it:
 - the provider's record ID and raw API data stored with a synced pet;
 - anything else about draft, pending or private pets, including any status
   other than adopted, and whether a pet the site never published was adopted;
+- any adopter's details. Petstablished sends them with the adopted pets the
+  sync asks about; the sync keeps only each pet's ID, status and adoption
+  date, and stores only the status and date. Any adopter's details stored
+  anywhere on the site are worth reporting, public or not;
 - another user's saved favorites or comparison;
 - any write action (sync, import, export, settings, kennel-card setup) without
   the matching capability and nonce.
