@@ -53,6 +53,9 @@ abstract class PetTestCase extends WP_UnitTestCase {
 			wp_clean_themes_cache();
 			switch_theme( $this->theme_before[1] );
 			$this->theme_before = null;
+
+			remove_theme_support( 'block-templates' );
+			remove_theme_support( 'block-template-parts' );
 		}
 
 		parent::tear_down();
@@ -61,6 +64,10 @@ abstract class PetTestCase extends WP_UnitTestCase {
 	/**
 	 * Switch to the test library's block theme for this test. The suite runs
 	 * on `default`, a classic theme. Restored in tear_down().
+	 *
+	 * A block theme is given block template support on `after_setup_theme`,
+	 * which does not run again after a switch mid-request, so it is given here.
+	 * Without it, WordPress resolves no block template at all.
 	 */
 	protected function use_block_theme(): void {
 		$this->theme_before = array( $GLOBALS['wp_theme_directories'], get_stylesheet() );
@@ -71,6 +78,9 @@ abstract class PetTestCase extends WP_UnitTestCase {
 		switch_theme( 'block-theme' );
 
 		$this->assertTrue( wp_is_block_theme(), 'the test library ships a block theme' );
+
+		add_theme_support( 'block-templates' );
+		add_theme_support( 'block-template-parts' );
 	}
 
 	/**

@@ -79,4 +79,21 @@
 			return false;
 		},
 	} );
+
+	// The Adopted Pet template's heading names the adopted pet whose address
+	// was asked for, which only the front end knows. Here it returns nothing,
+	// so the heading shows its saved placeholder ("Pet Name found a home")
+	// rather than the source's label. Its label comes from the server.
+	wp.blocks.registerBlockBindingsSource( {
+		name: 'petsync/unlisted-pet',
+
+		getValues() {
+			return {};
+		},
+
+		// Text typed over the placeholder would never show: the page replaces it.
+		canUserEditValue() {
+			return false;
+		},
+	} );
 } )( window.wp );

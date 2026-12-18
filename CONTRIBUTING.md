@@ -308,7 +308,8 @@ that can be reached to fix it up.
   post content.
 - The template and template-part slugs, and the `shelterkit-pets` `wp_theme`
   name Site Editor customizations are filed under
-- Block-binding keys, which are stored in saved block markup
+- Block-binding source names and keys, which are stored in saved block
+  markup
 - The `petsync/v1` REST namespace and the thirteen `petsync/*` ability names, with
   their input and output field names
 - The `petsync_*` and `shelterkit_profile_*` action and filter hooks

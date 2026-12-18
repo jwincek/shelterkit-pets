@@ -113,7 +113,7 @@ class Petsync_Help {
 					),
 					'' === $adopted ? '' : sprintf(
 						/* translators: 1: "Mark adopted", the link under a pet's name; 2: the adopted status, usually "Adopted". */
-						esc_html__( '%1$s, under a pet\'s name, sets its status to %2$s in one click. The pet leaves the listings, and its page stays at the same address without the application, so links people have shared still work. To take the page down as well, make the pet a draft.', 'shelterkit-pets' ),
+						esc_html__( '%1$s, under a pet\'s name, sets its status to %2$s in one click. The pet leaves the listings, and its page stays at the same address without the application, so links people have shared still work. Make the pet a draft as well, and its address shows only that it found a home, with the pets still waiting.', 'shelterkit-pets' ),
 						self::strong( __( 'Mark adopted', 'shelterkit-pets' ) ),
 						self::strong( $adopted )
 					),
@@ -323,6 +323,7 @@ class Petsync_Help {
 					),
 					esc_html__( 'A sync changes only the pets it brought in. Pets added by hand or from a spreadsheet are never touched.', 'shelterkit-pets' ),
 					esc_html__( 'A pet that leaves Petstablished, or whose status is not one you publish, becomes a draft on the next sync, and the pets list says why. Nothing is deleted, and the pet is published again if it comes back.', 'shelterkit-pets' ),
+					esc_html__( 'Anyone who follows a link to a pet that became a draft is told it is no longer listed, and never why. Only if Petstablished reported the pet adopted are they told it found a home.', 'shelterkit-pets' ),
 					sprintf(
 						/* translators: %s: "Sync Log", linked. */
 						esc_html__( 'Every sync is recorded in the %s.', 'shelterkit-pets' ),

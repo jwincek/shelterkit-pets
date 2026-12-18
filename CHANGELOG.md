@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **The address of a pet you no longer list says what became of it, as far
+  as the shelter wants told.** It used to be the theme's "page not found",
+  though search results and links people shared still pointed there. A pet
+  that was adopted now gets a page saying it found a home, under its name,
+  with the pets still waiting. Every other pet you have published gets one
+  neutral page, "This pet is no longer listed", the same for each of them:
+  it does not name the pet or say whether it was returned, transferred or
+  euthanized. Both pages answer **410 Gone** and are marked `noindex`, so
+  search engines drop the address rather than count it as a broken page, and
+  a pet listed again gets its page back at once. A redirect to the pets page
+  was considered and rejected: search engines treat a removed page that
+  redirects to a listing as a soft 404, and the visitor is not told why they
+  landed there. The rules are those `check-adoptions` already gives other
+  sites, so the two cannot disagree. A pet you never published, a private
+  one and one in the trash still get the ordinary "page not found", so an
+  address cannot reveal a pet the site never showed. Edit the pages in the
+  Site Editor as the **Adopted Pet** and **Unlisted Pet** templates. A pet
+  counts as adopted only if its status says so: Petstablished may simply
+  stop listing an adopted pet without reporting it adopted, and such a pet
+  gets the neutral page. (#223)
 - **Font size for the main pet blocks.** Pet Listing Grid, Pet Slider,
   Pet Details, Pet Comparison and Pet Card have **Typography → Font size**
   on their Styles tab, and all the text inside the block follows it in
@@ -87,6 +107,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   neither, so there a slider keeps its saved values or the defaults. (#171)
 
 ### Fixed
+- **A pet's address no longer leads to a different pet.** For a pet no
+  longer listed, or moved to the trash, WordPress redirected its address
+  permanently to any listed pet whose address started the same way. Shelters
+  reuse names, so a shared link for an adopted Luna opened `luna-2`, another
+  dog, with nothing to say so. Pet addresses are no longer guessed at; other
+  posts and pages are unchanged. An address a pet had before its slug was
+  changed redirected to a `?p=` address that showed "page not found"; it now
+  answers as the pet's current address does. (#223)
 - **Saving Shelter Details while ShelterKit Donations was deactivated
   erased the Tax ID** that Donations had stored. Saving now keeps every
   detail, including ones only a newer ShelterKit plugin knows about. (#111)

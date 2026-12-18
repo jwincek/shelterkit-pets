@@ -30,6 +30,10 @@ final class TemplateTextTest extends PetTestCase {
 		'The adoption fee helps cover vaccinations, spay/neuter surgery, microchip, and initial veterinary care.' => 'Les frais d’adoption couvrent les vaccins et les premiers soins.',
 		'Adopt me!'                         => 'Adoptez-moi !',
 		'See more photos and apply online:' => 'Plus de photos et demande en ligne :',
+		'Pet Name found a home'             => 'Nom de l’animal a trouvé une famille',
+		'Thank you to everyone who helped. Plenty of other pets are still looking for a home of their own.' => 'Merci à tous. D’autres animaux attendent encore une famille.',
+		'This pet is no longer listed'      => 'Cet animal n’est plus proposé',
+		'The pet at this address is no longer up for adoption. Plenty of others are still looking for a home of their own.' => 'Cet animal n’est plus à l’adoption. D’autres attendent encore une famille.',
 	);
 
 	public function tear_down(): void {
@@ -63,6 +67,8 @@ final class TemplateTextTest extends PetTestCase {
 			'pets page'   => array( 'wp_template', 'archive-vcps_pet', array( 'Adoptable Pets', 'Find your new best friend! Browse our available pets below.' ) ),
 			'pet page'    => array( 'wp_template', 'single-vcps_pet', array( 'About', 'Health', 'Pet Name', 'The adoption fee helps cover vaccinations, spay/neuter surgery, microchip, and initial veterinary care.' ) ),
 			'kennel card' => array( 'wp_template_part', 'kennel-card', array( 'Adopt me!', 'See more photos and apply online:' ) ),
+			'adopted pet' => array( 'wp_template', 'adopted-vcps_pet', array( 'Pet Name found a home', 'Thank you to everyone who helped. Plenty of other pets are still looking for a home of their own.' ) ),
+			'not adopted' => array( 'wp_template', 'unlisted-vcps_pet', array( 'This pet is no longer listed', 'The pet at this address is no longer up for adoption. Plenty of others are still looking for a home of their own.' ) ),
 		);
 	}
 

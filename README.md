@@ -71,8 +71,8 @@ privacy-enhanced domain. The **External services** section of
 [`readme.txt`](readme.txt) says exactly what is sent, when, and where.
 
 Microchip numbers are visible only to people who can edit the pet. Whether a
-pet was adopted is public, even once it is no longer listed; nothing else
-about an unlisted pet is. A visitor's favorites and comparisons are kept in
+pet was adopted is public, even once it is no longer listed, and an adopted
+pet's address says so under its name; nothing else about an unlisted pet is. A visitor's favorites and comparisons are kept in
 their own browser and a cookie, or, for a logged-in user, with their account.
 
 ## Getting help

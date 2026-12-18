@@ -131,6 +131,9 @@ function petsync_init(): void {
 	// Which statuses the site shows, and why a synced pet is a draft.
 	\Petsync\Core\Pet_Visibility::init();
 
+	// What a visitor gets at the address of a pet the site no longer lists.
+	\Petsync\Core\Unlisted_Pets::init();
+
 	// Pet Staff into wp-admin: past WooCommerce, and to the pets after logging in.
 	\Petsync\Core\Capabilities::init();
 

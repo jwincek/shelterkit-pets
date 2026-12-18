@@ -148,6 +148,18 @@ class Petsync_Blocks {
 				'uses_context'       => array(),
 			)
 		);
+
+		// The pet whose address was asked for, once it is no longer listed. It
+		// says only that an adopted pet found a home, and nothing about any
+		// other pet: see Unlisted_Pets.
+		register_block_bindings_source(
+			\Petsync\Core\Unlisted_Pets::BINDING_SOURCE,
+			array(
+				'label'              => __( 'Unlisted Pet', 'shelterkit-pets' ),
+				'get_value_callback' => array( \Petsync\Core\Unlisted_Pets::class, 'binding_value' ),
+				'uses_context'       => array(),
+			)
+		);
 	}
 
 	/**
