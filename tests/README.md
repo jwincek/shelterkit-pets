@@ -73,6 +73,7 @@ that prompted it.
 | Who can work with pets | `CapabilitiesTest` |
 | Status and species as choices, and the Pets list's row actions | `TermChoiceTest` |
 | Taxonomy pages, links and REST routes | `TermLinksTest`, `TaxonomyRestTest` |
+| What an unlisted pet's address shows | `UnlistedPetPageTest` |
 
 A few of the bugs behind them, as a sense of what the suite is for:
 

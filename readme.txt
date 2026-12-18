@@ -38,6 +38,7 @@ ShelterKit Pets needs a block theme, such as Twenty Twenty-Five, for its pet pag
 * Taxonomy filtering (species, breed, age, size, sex, color, coat and status) plus URL-driven compatibility filters (good with dogs/cats/kids, house-trained, hypoallergenic, declawed). A breed or color link anywhere on the site opens the pet archive with that filter applied.
 * Block Bindings connect block attributes to pet data.
 * Anonymous favorites and side-by-side comparison that work without a login.
+* A pet you no longer list keeps its address: an adopted pet's page says it found a home, any other says only that the pet is no longer listed, and search engines are told the page is gone.
 * Toast notifications confirm favorites, comparison, and sharing actions — visible on screen and announced to screen readers.
 
 This plugin is not affiliated with, endorsed by, or sponsored by Petstablished, Adopt-a-Pet, RescueGroups.org, Shelterluv or Petfinder. Those names are trademarks of their respective owners and are used here only to describe compatibility.
@@ -176,6 +177,12 @@ You can enable automatic syncing on a schedule under **Pets → Settings**. It r
 = Will syncing delete pets that are no longer in Petstablished? =
 
 No. A pet that is no longer in Petstablished's listing is unpublished (set to draft) on the next sync, and the Pets list says why. If it comes back, the next sync publishes it again. Nothing is deleted, and pets added by hand or from a spreadsheet are never touched by a sync.
+
+= What do visitors see at the address of a pet we no longer list? =
+
+If the pet was adopted, a page saying it found a home, under its name, with the pets still waiting. For any other pet you have published, one neutral page, "This pet is no longer listed", the same for every pet: it does not name the pet or say whether it was returned, transferred or euthanized. Both tell search engines the page is gone (410), so the address drops out of search results, and a pet listed again gets its page back. Edit them in the Site Editor as the **Adopted Pet** and **Unlisted Pet** templates; a classic theme shows its own "page not found" instead.
+
+A pet counts as adopted only if its status says so. Petstablished may stop listing an adopted pet without reporting it adopted, and then the neutral page is shown. A pet you never published, a private pet and one in the trash get the ordinary "page not found". You see the pet itself while signed in, so sign out, or use a private window, to see what visitors see.
 
 = Can another website show our adoptable pets? =
 

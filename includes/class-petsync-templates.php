@@ -147,15 +147,26 @@ class Petsync_Templates {
 
 	private function get_plugin_templates(): array {
 		return array(
-			'archive-vcps_pet' => array(
+			'archive-vcps_pet'  => array(
 				'title'       => __( 'Pet Archive', 'shelterkit-pets' ),
 				'description' => __( 'Displays the pet adoption listings.', 'shelterkit-pets' ),
 				'post_types'  => array( 'vcps_pet' ),
 			),
-			'single-vcps_pet'  => array(
+			'single-vcps_pet'   => array(
 				'title'       => __( 'Single Pet', 'shelterkit-pets' ),
 				'description' => __( 'Displays a single adoptable pet.', 'shelterkit-pets' ),
 				'post_types'  => array( 'vcps_pet' ),
+			),
+			// Shown at an unlisted pet's address instead of the theme's 404
+			// page, so not offered for any post. Unlisted_Pets::ADOPTED_TEMPLATE
+			// and UNLISTED_TEMPLATE name them.
+			'adopted-vcps_pet'  => array(
+				'title'       => __( 'Adopted Pet', 'shelterkit-pets' ),
+				'description' => __( 'Shown at the address of a pet that was adopted and is no longer listed. The heading names the pet.', 'shelterkit-pets' ),
+			),
+			'unlisted-vcps_pet' => array(
+				'title'       => __( 'Unlisted Pet', 'shelterkit-pets' ),
+				'description' => __( 'Shown at the address of a pet that is no longer listed for any reason other than adoption. It does not name the pet or say why it left.', 'shelterkit-pets' ),
 			),
 		);
 	}
