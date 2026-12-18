@@ -46,7 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   beside the draft, and the Sync Log counts the pets marked adopted. If the
   feed lists the pet again, the feed's status wins. A shelter that shares no
   adoptions (the `petsync_adopted_statuses` filter returning nothing) is
-  never sent the records. (#224)
+  never sent the records. (#224, #225)
 - **Font size for the main pet blocks.** Pet Listing Grid, Pet Slider,
   Pet Details, Pet Comparison and Pet Card have **Typography → Font size**
   on their Styles tab, and all the text inside the block follows it in
