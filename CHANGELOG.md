@@ -134,8 +134,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   compatibility, special needs, the adoption fee and the photo gallery, and
   dropped out of the pet grid's filters, good with dogs among them. A line
   break in special needs came back as the letter "n". The record is now
-  stored as Petstablished sent it. A pet already affected is put right the
-  next time its record on Petstablished changes. (#227)
+  stored as Petstablished sent it. (#227)
+- **A pet whose record was stored before that fix is put right by the next
+  sync.** The sync skips a pet whose Petstablished record has not changed,
+  and it skipped the damaged ones too, so such a pet kept missing its
+  details, or showing an "n" for a line break, until the shelter edited it
+  on Petstablished. The sync now also checks that the stored record matches
+  the one Petstablished sends, and rewrites the pet once if it does not; the
+  Sync Log counts it as updated. No photo is downloaded again. A pet
+  Petstablished no longer lists is put right if it is listed again, since
+  until then the sync has no copy of its record to repair it from. (#228)
 - **A pet's address no longer leads to a different pet.** For a pet no
   longer listed, or moved to the trash, WordPress redirected its address
   permanently to any listed pet whose address started the same way. Shelters
