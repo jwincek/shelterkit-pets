@@ -148,6 +148,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   saved both with their backslashes taken out, so a description signed off
   with `¯\_(ツ)_/¯` showed `¯_(ツ)_/¯`. A pet already affected is put right
   by the next sync, as long as Petstablished still lists it. (#229)
+- **A backslash in a pet's breed, colour or other term is kept**, whether
+  the term came from the sync or from a spreadsheet import. Both saved it
+  without the backslash, so a colour typed as `Black\White` became
+  `BlackWhite`. A term already affected is renamed the next time the sync
+  or an import gives a pet that value, which puts right every pet that has
+  it. Its slug stays the same, and so does every link and filter that uses
+  it. A term you have renamed yourself is left alone. (#230)
 - **A pet's address no longer leads to a different pet.** For a pet no
   longer listed, or moved to the trash, WordPress redirected its address
   permanently to any listed pet whose address started the same way. Shelters
