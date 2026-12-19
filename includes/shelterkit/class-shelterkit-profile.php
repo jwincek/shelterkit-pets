@@ -21,11 +21,19 @@
  * to the public. The card's org name never had that problem, because it came
  * from wp:site-title: it was data, not a string in a layout.
  *
- * One option, shared. Pets renders the screen if it is the newest copy; Events
- * or Donations do the same if they are. Any one of them works installed alone.
+ * One option, shared, and one screen to edit it: Settings → Shelter Details,
+ * which the copy that loads registers itself. Until 1.5.0 the plugin carrying
+ * the newest copy put the screen in its own menu, so it moved from Pets to
+ * Donations and back as their copies leapfrogged. Any one plugin works
+ * installed alone.
+ *
+ * Since 1.5.0 the details also reach blocks: a bindings source lets core
+ * blocks show them, and three patterns are built from those blocks. The copy
+ * that loads registers both, and shelterkit-profile-bindings.js beside this
+ * file gives the editor the values.
  *
  * @package ShelterKit
- * @version 1.4.0
+ * @version 1.5.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -38,7 +46,44 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 	 */
 	class ShelterKit_Profile {
 
-		public const VERSION = '1.4.0';
+		public const VERSION = '1.5.0';
+
+		/**
+		 * The block bindings source. Stored in post content by every block
+		 * bound to it, so it is permanent.
+		 *
+		 * @since 1.5.0
+		 */
+		public const BINDING_SOURCE = 'shelterkit/profile';
+
+		/**
+		 * The editor script's handle.
+		 *
+		 * @since 1.5.0
+		 */
+		public const EDITOR_SCRIPT = 'shelterkit-profile-bindings';
+
+		/**
+		 * The blocks a link field fills in: the attribute is their url.
+		 *
+		 * @since 1.5.0
+		 */
+		private const LINK_BLOCKS = array( 'core/button', 'core/navigation-link', 'core/navigation-submenu' );
+
+		/**
+		 * The attributes a text field fills in. Others that WordPress lets a
+		 * source bind, such as an image's id or a button's rel, are left alone.
+		 *
+		 * @since 1.5.0
+		 */
+		private const TEXT_ATTRIBUTES = array( 'content', 'text', 'alt', 'title', 'caption' );
+
+		/**
+		 * What a link field may become.
+		 *
+		 * @since 1.5.0
+		 */
+		private const LINK_PROTOCOLS = array( 'http', 'https', 'tel', 'mailto' );
 
 		/**
 		 * Deliberately not prefixed with any one plugin's name. The profile
@@ -50,6 +95,23 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 
 		private const CAPABILITY = 'manage_options';
 		private const NONCE      = 'shelterkit_profile_save';
+
+		/**
+		 * The Shelter Details screen's slug. Plugins link to the screen with
+		 * menu_page_url( ShelterKit_Profile::PAGE, false ), and people
+		 * bookmark it, so it is permanent.
+		 *
+		 * @since 1.5.0
+		 */
+		public const PAGE = 'shelterkit-profile';
+
+		/**
+		 * Where the screen lives, whichever plugin carries the copy that loads.
+		 * Its screen ID is therefore settings_page_shelterkit-profile.
+		 *
+		 * @since 1.5.0
+		 */
+		private const PARENT = 'options-general.php';
 
 		/**
 		 * Field => sanitiser. The list IS the schema: everything else here
@@ -258,22 +320,83 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 		// ─── Admin screen ───────────────────────────────────────────────────
 
 		/**
-		 * Register the screen under a parent menu the host plugin provides.
+		 * Put Shelter Details under Settings, once however often it is called.
 		 *
-		 * @param string $parent_slug Parent menu slug.
+		 * Hooked to admin_menu by boot(), so a plugin carrying 1.5.0 or later
+		 * registers nothing itself. A user who cannot manage options gets no
+		 * menu entry, and WordPress refuses them the screen.
+		 *
+		 * @since 1.5.0
 		 */
-		public static function add_settings_page( string $parent_slug ): void {
+		public static function register_settings_page(): void {
+			global $_registered_pages;
+
+			// add_submenu_page() appends: a second call would show the screen
+			// twice in the menu.
+			if ( isset( $_registered_pages[ get_plugin_page_hookname( self::PAGE, self::PARENT ) ] ) ) {
+				return;
+			}
+
 			$hook = add_submenu_page(
-				$parent_slug,
+				self::PARENT,
 				__( 'Shelter Details', 'shelterkit-pets' ),
 				__( 'Shelter Details', 'shelterkit-pets' ),
 				self::CAPABILITY,
-				'shelterkit-profile',
+				self::PAGE,
 				array( self::class, 'render_page' )
 			);
 
 			if ( is_string( $hook ) && '' !== $hook ) {
 				add_action( 'load-' . $hook, array( self::class, 'load_page' ) );
+			}
+		}
+
+		/**
+		 * Register the screen. Kept for plugins written for 1.4.0 and earlier,
+		 * which call it from admin_menu when their own copy won.
+		 *
+		 * @since 1.5.0 The parent is ignored: the screen is always under
+		 *              Settings, and registered once, by the copy itself.
+		 *
+		 * @param string $parent_slug Ignored since 1.5.0.
+		 */
+		public static function add_settings_page( string $parent_slug = '' ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- kept so older plugins' calls still work.
+			self::register_settings_page();
+		}
+
+		/**
+		 * Where a request for the screen at an old address should go, or null.
+		 *
+		 * Before 1.5.0 the screen sat in the menu of the plugin that hosted it.
+		 * WordPress still finds admin.php?page=shelterkit-profile wherever the
+		 * screen is, but not another menu's file: the Pets address,
+		 * edit.php?post_type=vcps_pet&page=shelterkit-profile, would end in
+		 * "The requested page does not exist" (WordPress 7.2) or "Sorry, you
+		 * are not allowed to access this page" (earlier).
+		 *
+		 * @since 1.5.0
+		 */
+		public static function moved_page_url(): ?string {
+			global $plugin_page, $pagenow;
+
+			if ( self::PAGE !== $plugin_page || self::PARENT === $pagenow ) {
+				return null;
+			}
+
+			return admin_url( self::PARENT . '?page=' . self::PAGE );
+		}
+
+		/**
+		 * Send an old address to the screen. Runs only when WordPress has
+		 * already refused the request, so it never replaces a page that exists.
+		 *
+		 * @since 1.5.0
+		 */
+		public static function redirect_moved_page(): void {
+			$url = self::moved_page_url();
+
+			if ( null !== $url && wp_safe_redirect( $url ) ) {
+				exit;
 			}
 		}
 
@@ -400,5 +523,519 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 			</div>
 			<?php
 		}
+
+		// ─── Blocks ─────────────────────────────────────────────────────────
+
+		/**
+		 * Hook the Shelter Details screen, the bindings source, the editor
+		 * script and the patterns in.
+		 *
+		 * Runs when this file is loaded. The registry loads only the winning
+		 * copy, so whichever plugin carries the newest profile registers them,
+		 * and no other does.
+		 *
+		 * @since 1.5.0
+		 */
+		public static function boot(): void {
+			add_action( 'init', array( self::class, 'register_block_bindings' ) );
+			add_action( 'init', array( self::class, 'register_patterns' ) );
+			add_action( 'enqueue_block_editor_assets', array( self::class, 'enqueue_editor_script' ) );
+			add_filter( 'render_block', array( self::class, 'hide_blocks_bound_to_blank_fields' ), 10, 2 );
+			add_action( 'admin_menu', array( self::class, 'register_settings_page' ) );
+			// Old addresses: 7.2 reports a page that does not exist under the
+			// requested menu; earlier versions refuse access to it.
+			add_action( 'wp_admin_page_not_found', array( self::class, 'redirect_moved_page' ) );
+			add_action( 'admin_page_access_denied', array( self::class, 'redirect_moved_page' ) );
+		}
+
+		/**
+		 * The fields a block can show, key => label.
+		 *
+		 * Each bound block stores its key in the post, so the keys are as
+		 * permanent as the option's field names: never rename or remove one.
+		 * The Brand color is not here: it is a color, not text.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @return array<string, string>
+		 */
+		public static function binding_fields(): array {
+			$labels = self::labels();
+
+			return array(
+				'name'           => $labels['name'],
+				'address'        => __( 'Address, on one line', 'shelterkit-pets' ),
+				'street_address' => $labels['street_address'],
+				'locality'       => $labels['locality'],
+				'region'         => $labels['region'],
+				'postal_code'    => $labels['postal_code'],
+				'country'        => $labels['country'],
+				'phone'          => $labels['phone'],
+				'email'          => $labels['email'],
+				'url'            => $labels['url'],
+				'tax_id'         => $labels['tax_id'],
+				'tax_id_line'    => __( 'Tax ID, with its label', 'shelterkit-pets' ),
+				'copyright'      => __( 'Copyright line: the year and the shelter name', 'shelterkit-pets' ),
+			);
+		}
+
+		/**
+		 * A field as text, unescaped: '' when the shelter has not filled it in,
+		 * null for a key that is not a field.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string $key Field key, from binding_fields().
+		 */
+		public static function binding_text( string $key ): ?string {
+			if ( ! array_key_exists( $key, self::binding_fields() ) ) {
+				return null;
+			}
+
+			$profile = self::all();
+
+			if ( 'address' === $key ) {
+				return self::address_line();
+			}
+
+			if ( 'copyright' === $key ) {
+				return sprintf(
+					/* translators: 1: the current year, 2: the shelter's name. */
+					__( '© %1$s %2$s', 'shelterkit-pets' ),
+					wp_date( 'Y' ),
+					$profile['name']
+				);
+			}
+
+			if ( 'tax_id_line' === $key ) {
+				if ( '' === $profile['tax_id'] ) {
+					return '';
+				}
+				return sprintf(
+					/* translators: %s: the shelter's tax ID, such as an EIN. */
+					__( 'Tax ID: %s', 'shelterkit-pets' ),
+					$profile['tax_id']
+				);
+			}
+
+			return $profile[ $key ];
+		}
+
+		/**
+		 * A field as a link, unescaped: '' when the shelter has not filled it
+		 * in, null for a field that is not a link.
+		 *
+		 * The phone calls, the email writes, the website opens, and the
+		 * address searches a map for itself.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string $key Field key, from binding_fields().
+		 */
+		public static function binding_link( string $key ): ?string {
+			$profile = self::all();
+
+			switch ( $key ) {
+				case 'phone':
+					// Up to the first letter, so "814-555-0100 ext. 2" does not
+					// dial the extension as part of the number.
+					$number = (string) preg_split( '/[a-z]/i', $profile['phone'] )[0];
+					$digits = (string) preg_replace( '/[^0-9]/', '', $number );
+					if ( '' === $digits ) {
+						return '';
+					}
+					return 'tel:' . ( str_starts_with( ltrim( $number ), '+' ) ? '+' : '' ) . $digits;
+
+				case 'email':
+					return '' === $profile['email'] ? '' : 'mailto:' . $profile['email'];
+
+				case 'url':
+					return $profile['url'];
+
+				case 'address':
+					$address = self::address_line();
+					if ( '' === $address ) {
+						return '';
+					}
+
+					/**
+					 * Filters the link a block bound to the address opens.
+					 *
+					 * A Google Maps search, which phones open in their maps app.
+					 * Return another service's search URL to use that instead.
+					 *
+					 * @since 1.5.0
+					 *
+					 * @param string $url     The Google Maps search URL.
+					 * @param string $address The address, on one line.
+					 */
+					return (string) apply_filters(
+						'shelterkit_profile_directions_url',
+						'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $address ),
+						$address
+					);
+			}
+
+			return null;
+		}
+
+		/**
+		 * Whether a binding asks for the main location, the only one this
+		 * version knows.
+		 *
+		 * A binding may name a location: `{"key":"phone","location":"main"}`.
+		 * Without one it means the main location, whose details are the
+		 * fields above. A later version adds other locations; where this
+		 * version is the copy that loads, a block bound to one of them must
+		 * keep its saved text rather than show the main location's details as
+		 * if they were its own.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param mixed $source_args The binding's args.
+		 */
+		public static function binds_main_location( $source_args ): bool {
+			return ! is_array( $source_args ) || ! array_key_exists( 'location', $source_args ) || 'main' === $source_args['location'];
+		}
+
+		/**
+		 * The bindings source's value for one attribute of one block.
+		 *
+		 * A link field fills in a button's or a navigation link's url; any
+		 * field fills in text. Null leaves the block's own value, which is what
+		 * WordPress does for a binding it cannot resolve: a key that is not a
+		 * field, an attribute a field does not fill, or a location other than
+		 * the main one.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param array<string, mixed> $source_args    The binding's args: its key, and optionally its location.
+		 * @param WP_Block|null        $block_instance The bound block.
+		 * @param string               $attribute_name The bound attribute.
+		 */
+		public static function binding_value( array $source_args, $block_instance, string $attribute_name ): ?string {
+			if ( ! self::binds_main_location( $source_args ) ) {
+				return null;
+			}
+
+			$key  = isset( $source_args['key'] ) && is_string( $source_args['key'] ) ? $source_args['key'] : '';
+			$name = $block_instance instanceof WP_Block ? $block_instance->name : '';
+
+			if ( 'url' === $attribute_name ) {
+				if ( ! in_array( $name, self::LINK_BLOCKS, true ) ) {
+					return null;
+				}
+				$link = self::binding_link( $key );
+				return null === $link ? null : esc_url_raw( $link, self::LINK_PROTOCOLS );
+			}
+
+			if ( ! in_array( $attribute_name, self::TEXT_ATTRIBUTES, true ) ) {
+				return null;
+			}
+
+			$text = self::binding_text( $key );
+			if ( null === $text ) {
+				return null;
+			}
+
+			// Rich text is HTML, so the text is escaped for it. An HTML
+			// attribute such as an image's alt is escaped by WordPress.
+			$source = '';
+			if ( $block_instance instanceof WP_Block && isset( $block_instance->block_type->attributes[ $attribute_name ]['source'] ) ) {
+				$source = $block_instance->block_type->attributes[ $attribute_name ]['source'];
+			}
+			return in_array( $source, array( 'html', 'rich-text' ), true ) ? esc_html( $text ) : $text;
+		}
+
+		/**
+		 * Register the bindings source.
+		 *
+		 * @since 1.5.0
+		 */
+		public static function register_block_bindings(): void {
+			if ( null !== get_block_bindings_source( self::BINDING_SOURCE ) ) {
+				return;
+			}
+
+			register_block_bindings_source(
+				self::BINDING_SOURCE,
+				array(
+					'label'              => __( 'Shelter Details', 'shelterkit-pets' ),
+					'get_value_callback' => array( self::class, 'binding_value' ),
+				)
+			);
+		}
+
+		/**
+		 * Leave out a block bound to a field the shelter has not filled in.
+		 *
+		 * Otherwise a blank phone would print an empty paragraph, or a Call us
+		 * button that goes nowhere. A binding to another location is not
+		 * judged here: its block keeps its saved text, as binding_value()
+		 * leaves it.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string|mixed         $block_content The block's HTML.
+		 * @param array<string, mixed> $block         The parsed block.
+		 * @return string|mixed
+		 */
+		public static function hide_blocks_bound_to_blank_fields( $block_content, $block ) {
+			$bindings = $block['attrs']['metadata']['bindings'] ?? null;
+			if ( ! is_array( $bindings ) ) {
+				return $block_content;
+			}
+
+			foreach ( $bindings as $attribute => $binding ) {
+				if ( ! is_array( $binding ) || self::BINDING_SOURCE !== ( $binding['source'] ?? '' ) ) {
+					continue;
+				}
+				if ( ! self::binds_main_location( $binding['args'] ?? array() ) ) {
+					continue;
+				}
+				$key   = isset( $binding['args']['key'] ) && is_string( $binding['args']['key'] ) ? $binding['args']['key'] : '';
+				$value = 'url' === $attribute ? self::binding_link( $key ) : self::binding_text( $key );
+				if ( '' === $value ) {
+					return '';
+				}
+			}
+
+			return $block_content;
+		}
+
+		/**
+		 * What the editor script needs: the fields, and each one's text and
+		 * link, with every string already translated.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @return array<string, mixed>
+		 */
+		public static function editor_data(): array {
+			$fields = array();
+			$text   = array();
+			$links  = array();
+
+			foreach ( self::binding_fields() as $key => $label ) {
+				$fields[]     = array(
+					'key'   => $key,
+					'label' => $label,
+				);
+				$text[ $key ] = (string) self::binding_text( $key );
+
+				$link = self::binding_link( $key );
+				if ( null !== $link ) {
+					$links[ $key ] = esc_url_raw( $link, self::LINK_PROTOCOLS );
+				}
+			}
+
+			return array(
+				'source'     => self::BINDING_SOURCE,
+				'label'      => __( 'Shelter Details', 'shelterkit-pets' ),
+				'linkBlocks' => self::LINK_BLOCKS,
+				'fields'     => $fields,
+				'text'       => (object) $text,
+				'links'      => (object) $links,
+			);
+		}
+
+		/**
+		 * Give the editor the values, so a bound block shows the shelter's
+		 * details rather than the source's name.
+		 *
+		 * @since 1.5.0
+		 */
+		public static function enqueue_editor_script(): void {
+			wp_enqueue_script(
+				self::EDITOR_SCRIPT,
+				plugins_url( 'shelterkit-profile-bindings.js', __FILE__ ),
+				array( 'wp-blocks' ),
+				self::VERSION,
+				false
+			);
+			wp_add_inline_script(
+				self::EDITOR_SCRIPT,
+				'var shelterkitProfile = ' . wp_json_encode( self::editor_data(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . ';',
+				'before'
+			);
+		}
+
+		/**
+		 * The patterns: contact details, contact buttons, and a copyright and
+		 * tax ID line.
+		 *
+		 * @since 1.5.0
+		 */
+		public static function register_patterns(): void {
+			register_block_pattern_category(
+				'shelterkit-profile',
+				array( 'label' => __( 'Shelter', 'shelterkit-pets' ) )
+			);
+
+			foreach ( self::patterns() as $name => $pattern ) {
+				register_block_pattern( $name, $pattern );
+			}
+		}
+
+		/**
+		 * The patterns, name => properties.
+		 *
+		 * Each is built from the shelter's details as they are now. WordPress
+		 * renders a bound block from its source, but saves the text it was
+		 * inserted with, and shows that text when the source is missing: so a
+		 * page keeps reading correctly with every ShelterKit plugin turned off.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @return array<string, array<string, mixed>>
+		 */
+		public static function patterns(): array {
+			$footer = array( 'core/template-part/footer' );
+
+			return array(
+				'shelterkit/contact-details' => array(
+					'title'       => __( 'Shelter contact details', 'shelterkit-pets' ),
+					'description' => __( 'The shelter name, address, phone and email from Shelter Details, with a button for directions.', 'shelterkit-pets' ),
+					'categories'  => array( 'shelterkit-profile' ),
+					'blockTypes'  => $footer,
+					'content'     => serialize_block(
+						self::block(
+							'core/group',
+							array( 'layout' => array( 'type' => 'constrained' ) ),
+							'<div class="wp-block-group">',
+							array(
+								self::text_block( 'core/heading', 'name', array( 'level' => 3 ), 'h3', ' class="wp-block-heading"' ),
+								self::text_block( 'core/paragraph', 'address' ),
+								self::text_block( 'core/paragraph', 'phone' ),
+								self::text_block( 'core/paragraph', 'email' ),
+								self::buttons( array( 'address' => __( 'Get directions', 'shelterkit-pets' ) ) ),
+							),
+							'</div>'
+						)
+					),
+				),
+				'shelterkit/contact-buttons' => array(
+					'title'       => __( 'Shelter contact buttons', 'shelterkit-pets' ),
+					'description' => __( 'Call, email and directions buttons that use Shelter Details.', 'shelterkit-pets' ),
+					'categories'  => array( 'shelterkit-profile' ),
+					'content'     => serialize_block(
+						self::buttons(
+							array(
+								'phone'   => __( 'Call us', 'shelterkit-pets' ),
+								'email'   => __( 'Email us', 'shelterkit-pets' ),
+								'address' => __( 'Get directions', 'shelterkit-pets' ),
+							)
+						)
+					),
+				),
+				'shelterkit/legal-line'      => array(
+					'title'       => __( 'Shelter copyright and tax ID', 'shelterkit-pets' ),
+					'description' => __( 'A copyright line with the shelter name and the tax ID from Shelter Details.', 'shelterkit-pets' ),
+					'categories'  => array( 'shelterkit-profile' ),
+					'blockTypes'  => $footer,
+					'content'     => serialize_block(
+						self::block(
+							'core/group',
+							array(
+								'layout' => array(
+									'type'     => 'flex',
+									'flexWrap' => 'wrap',
+								),
+							),
+							'<div class="wp-block-group">',
+							array(
+								self::text_block( 'core/paragraph', 'copyright', array( 'fontSize' => 'small' ), 'p', ' class="has-small-font-size"' ),
+								self::text_block( 'core/paragraph', 'tax_id_line', array( 'fontSize' => 'small' ), 'p', ' class="has-small-font-size"' ),
+							),
+							'</div>'
+						)
+					),
+				),
+			);
+		}
+
+		/**
+		 * A parsed block, as serialize_block() takes it.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string                           $name   Block name.
+		 * @param array<string, mixed>             $attrs  Attributes stored in the comment.
+		 * @param string                           $open   HTML before the inner blocks.
+		 * @param array<int, array<string, mixed>> $inner  Inner blocks.
+		 * @param string                           $close  HTML after them.
+		 * @return array<string, mixed>
+		 */
+		private static function block( string $name, array $attrs, string $open, array $inner = array(), string $close = '' ): array {
+			// serialize_block() prints each null in innerContent as the next
+			// inner block.
+			return array(
+				'blockName'    => $name,
+				'attrs'        => $attrs,
+				'innerBlocks'  => $inner,
+				'innerHTML'    => $open . $close,
+				'innerContent' => $inner ? array_merge( array( $open ), array_fill( 0, count( $inner ), null ), array( $close ) ) : array( $open . $close ),
+			);
+		}
+
+		/**
+		 * The metadata that binds attributes to fields.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param array<string, string> $fields Attribute => field key.
+		 * @return array<string, mixed>
+		 */
+		private static function bindings( array $fields ): array {
+			$bindings = array();
+			foreach ( $fields as $attribute => $key ) {
+				$bindings[ $attribute ] = array(
+					'source' => self::BINDING_SOURCE,
+					'args'   => array( 'key' => $key ),
+				);
+			}
+			return array( 'bindings' => $bindings );
+		}
+
+		/**
+		 * A paragraph or heading whose text is bound to a field.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string               $name       Block name.
+		 * @param string               $key        Field key.
+		 * @param array<string, mixed> $attrs      Other attributes.
+		 * @param string               $tag        The block's element.
+		 * @param string               $attributes The element's HTML attributes, with a leading space.
+		 * @return array<string, mixed>
+		 */
+		private static function text_block( string $name, string $key, array $attrs = array(), string $tag = 'p', string $attributes = '' ): array {
+			$html = '<' . $tag . $attributes . '>' . esc_html( (string) self::binding_text( $key ) ) . '</' . $tag . '>';
+			return self::block( $name, array( 'metadata' => self::bindings( array( 'content' => $key ) ) ) + $attrs, $html );
+		}
+
+		/**
+		 * Buttons whose links are bound to fields, with fixed labels.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param array<string, string> $buttons Field key => button label.
+		 * @return array<string, mixed>
+		 */
+		private static function buttons( array $buttons ): array {
+			$inner = array();
+			foreach ( $buttons as $key => $label ) {
+				$link    = (string) self::binding_link( $key );
+				$href    = '' === $link ? '' : ' href="' . esc_url( $link, self::LINK_PROTOCOLS ) . '"';
+				$inner[] = self::block(
+					'core/button',
+					array( 'metadata' => self::bindings( array( 'url' => $key ) ) ),
+					'<div class="wp-block-button"><a class="wp-block-button__link wp-element-button"' . $href . '>' . esc_html( $label ) . '</a></div>'
+				);
+			}
+			return self::block( 'core/buttons', array(), '<div class="wp-block-buttons">', $inner, '</div>' );
+		}
 	}
+
+	ShelterKit_Profile::boot();
 }

@@ -210,13 +210,14 @@ final class ShelterProfileTest extends PetTestCase {
 
 	/**
 	 * The newest copy wins, so a site with this plugin gets the Brand color
-	 * field even beside an older copy in another ShelterKit plugin. That only
-	 * holds while this copy is the newest: ShelterKit Donations carries 1.3.0,
-	 * which added the Tax ID, so this copy must be above it and keep its field.
+	 * field and Settings → Shelter Details even beside an older copy in
+	 * another ShelterKit plugin. That only holds while this copy is the
+	 * newest: ShelterKit Donations carries 1.4.0, so this copy must be above
+	 * it and keep the fields 1.3.0 (Tax ID) and 1.4.0 (Brand color) added.
 	 */
 	public function test_this_plugin_carries_the_copy_with_the_brand_color(): void {
-		$this->assertSame( '1.4.0', \ShelterKit_Profile::VERSION );
-		$this->assertTrue( version_compare( \ShelterKit_Profile::VERSION, '1.3.0', '>' ), 'must outrank the copy in ShelterKit Donations' );
+		$this->assertSame( '1.5.0', \ShelterKit_Profile::VERSION );
+		$this->assertTrue( version_compare( \ShelterKit_Profile::VERSION, '1.4.0', '>' ), 'must outrank the copy in ShelterKit Donations' );
 		$this->assertArrayHasKey( 'tax_id', \ShelterKit_Profile::fields(), "1.3.0's Tax ID must not be lost" );
 		$this->assertSame(
 			PETSYNC_DIR . 'includes/shelterkit/class-shelterkit-profile.php',
@@ -278,7 +279,7 @@ final class ShelterProfileTest extends PetTestCase {
 			'wp_scripts'     => $GLOBALS['wp_scripts'] ?? null,
 			'wp_styles'      => $GLOBALS['wp_styles'] ?? null,
 		);
-		set_current_screen( 'vcps_pet_page_shelterkit-profile' );
+		set_current_screen( 'settings_page_shelterkit-profile' );
 
 		// Core registers its admin scripts, the color picker among them, only
 		// when the script list is built in wp-admin.
@@ -286,7 +287,7 @@ final class ShelterProfileTest extends PetTestCase {
 		$GLOBALS['wp_styles']  = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test fixture, restored.
 
 		\ShelterKit_Profile::load_page();
-		do_action( 'admin_enqueue_scripts', 'vcps_pet_page_shelterkit-profile' );
+		do_action( 'admin_enqueue_scripts', 'settings_page_shelterkit-profile' );
 
 		$script = wp_script_is( 'wp-color-picker', 'enqueued' );
 		$style  = wp_style_is( 'wp-color-picker', 'enqueued' );
@@ -299,6 +300,28 @@ final class ShelterProfileTest extends PetTestCase {
 		$this->assertTrue( $script );
 		$this->assertTrue( $style );
 		$this->assertStringContainsString( 'wpColorPicker', $after );
+	}
+
+	/**
+	 * Before profile 1.5.0 the screen was Pets → Shelter Details. Bookmarks
+	 * and links in older Pets releases use that address, so it must lead to
+	 * Settings → Shelter Details rather than an error page.
+	 */
+	public function test_the_old_pets_address_leads_to_the_settings_screen(): void {
+		global $plugin_page, $pagenow;
+		$saved = array( $plugin_page, $pagenow );
+
+		$plugin_page = \ShelterKit_Profile::PAGE; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test fixture, restored.
+		$pagenow     = 'edit.php'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test fixture, restored.
+		$old         = \ShelterKit_Profile::moved_page_url();
+
+		$pagenow = 'options-general.php'; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test fixture, restored.
+		$current = \ShelterKit_Profile::moved_page_url();
+
+		list( $plugin_page, $pagenow ) = $saved; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test fixture, restored.
+
+		$this->assertSame( admin_url( 'options-general.php?page=shelterkit-profile' ), $old );
+		$this->assertNull( $current, 'the screen itself must not redirect' );
 	}
 
 	private function render_screen(): string {

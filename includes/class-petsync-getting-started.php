@@ -42,9 +42,8 @@ class Petsync_Getting_Started {
 
 	/**
 	 * The Shelter Details screen's slug. The screen belongs to the shared
-	 * ShelterKit_Profile, and whichever ShelterKit plugin carries the newest
-	 * copy hosts it, so it is not always under Pets: menu_page_url() finds it
-	 * wherever it is.
+	 * ShelterKit_Profile, which since 1.5.0 puts it under Settings, not Pets.
+	 * menu_page_url() finds it wherever it is registered.
 	 */
 	public const SHELTER_DETAILS_PAGE = 'shelterkit-profile';
 

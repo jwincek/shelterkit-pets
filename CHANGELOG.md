@@ -61,12 +61,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   when white text on it falls below the 4.5:1 contrast guideline, since
   buttons print white text on it. It is stored with the shelter's other
   details, which ShelterKit Donations shares. On a site with both plugins,
-  this plugin's newer copy of Shelter Details (1.4.0) runs the screen, so
-  the field is there now; Donations can use the color once it carries the
-  same copy. (#168)
+  this plugin's newer copy of Shelter Details runs the screen, so the field
+  is there now; Donations can use the color once it carries the same copy.
+  (#168)
 - **A Tax ID (EIN) field in Shelter Details,** which ShelterKit Donations
   added for its receipts. With structured data switched on, it is described
   as the shelter's `taxID`. (#111)
+- **The shelter's details in any block.** Paragraphs, headings and buttons
+  can show the shelter's name, address, phone, email, website or Tax ID,
+  through the "Shelter Details" binding in the block's settings. The text
+  follows Shelter Details when it changes, and a block bound to a detail
+  that is blank is left out of the page. Three patterns in a new "Shelter"
+  category use it: contact details, contact buttons, and a copyright line
+  with the Tax ID.
+  This came with the shared Shelter Details code, release 1.5.0.
 - **An Accent color for each pet block,** on the block's Styles tab. It wins
   over the Brand color inside that block and the blocks in it, such as
   Pet Details' buttons. A color from the theme's palette is stored by name,
@@ -76,11 +84,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **The shared Shelter Details code is now synced from its own repository.**
-  `includes/shelterkit/` is release v1.4.0 of
+  `includes/shelterkit/` is release v1.5.0 of
   [shelterkit-profile](https://github.com/jwincek/shelterkit-profile), made by
   `bin/sync-shelter-profile.sh`, and a CI job fails if the copy differs from
-  that release. The code is the same 1.4.0 as before; only its comments
-  changed.
+  that release.
+- **Shelter Details moved to Settings → Shelter Details.** It used to sit in
+  the menu of whichever ShelterKit plugin carried the newest shared code, so
+  on a site with Pets and Donations it could move between Pets and
+  Donations as either updated. It now always lives under Settings. The old
+  Pets → Shelter Details address leads there, and the checklist, Kennel
+  Cards and Site Health links follow it. Pets' Getting started Help tab is
+  no longer shown on that screen, since it is shared by every ShelterKit
+  plugin.
 - **One default blue.** With no Brand color or Accent chosen, and a theme
   without a "primary" color (Twenty Twenty-Five, Twenty Twenty-Four, Ipsum
   and Twenty Twenty-One among them), the blocks used two blues, `#007cba`
