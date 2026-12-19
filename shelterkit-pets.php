@@ -373,7 +373,7 @@ add_action( 'plugins_loaded', 'petsync_init' );
  * plugin's DATA version and is deliberately independent of the release version
  * in the plugin header — most releases change no stored data at all.
  */
-define( 'PETSYNC_DB_VERSION', 13 );
+define( 'PETSYNC_DB_VERSION', 14 );
 
 /**
  * The oldest stored-data version this build can upgrade from.
@@ -405,11 +405,16 @@ define( 'PETSYNC_DB_VERSION_MIN', 12 );
  * changes, and the Pet Staff role is added. A new install gets the same at
  * activation, or when the rail first sees it.
  *
+ * 14 (3.3.0): every stored Petstablished snapshot is cut down to the keys the
+ * plugin reads. Those written before 1.0.0 held the whole record, adopters'
+ * contact details and internal notes included. A new install has none.
+ *
  * @return array<int, callable> Migration callables keyed by target version.
  */
 function petsync_get_migrations(): array {
 	return array(
 		13 => array( \Petsync\Core\Capabilities::class, 'install' ),
+		14 => array( Petsync_Sync::class, 'trim_stored_snapshots' ),
 	);
 }
 

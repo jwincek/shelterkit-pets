@@ -69,7 +69,7 @@ that prompted it.
 | Import and export | `CsvImportTest`, `CsvRoundTripTest`, `ImportPreviewTest`, `SpreadsheetFormatsTest`, `ImportPhotosTest`, `ExportTest`, `ExportUnpublishedTest` |
 | Kennel cards and the shelter profile | `KennelCardsTest`, `CardWrappingTest`, `CardShelterDetailsTest`, `EditorPreviewTest`, `ShelterProfileTest`, `AnimalShelterSchemaTest` |
 | Editor scripts and controls | `PetHealthControlsTest`, `ScriptTranslationsTest`, `ScriptDependenciesTest`, `HeartIconTest` |
-| Install lifecycle | `MigrationsTest`, `UninstallTest` |
+| Install lifecycle | `MigrationsTest`, `SnapshotTrimMigrationTest`, `UninstallTest` |
 | Who can work with pets | `CapabilitiesTest` |
 | Status and species as choices, and the Pets list's row actions | `TermChoiceTest` |
 | Taxonomy pages, links and REST routes | `TermLinksTest`, `TaxonomyRestTest` |
