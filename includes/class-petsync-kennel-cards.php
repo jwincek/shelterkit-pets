@@ -452,9 +452,10 @@ class Petsync_Kennel_Cards {
 	 * noticed — and on the live site, nobody did. A prompt belongs where the
 	 * person who can act on it is standing, not on a card handed to the public.
 	 *
-	 * Pet Staff print cards but cannot open Shelter Details, and the screen is
-	 * not always under Pets (another ShelterKit plugin may host it), so the
-	 * link is to wherever it is, and only for someone who can open it.
+	 * Pet Staff print cards but cannot open Shelter Details, and the screen
+	 * belongs to the shared ShelterKit profile (Settings → Shelter Details
+	 * since 1.5.0), so the link is to wherever it is registered, and only for
+	 * someone who can open it.
 	 */
 	private function render_shelter_details_notice(): void {
 		if ( ! class_exists( 'ShelterKit_Profile' ) || \ShelterKit_Profile::has_contact_details() ) {

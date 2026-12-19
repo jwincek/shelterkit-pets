@@ -14,6 +14,11 @@
 # register() call, which is what the registry compares at runtime and so must
 # equal ShelterKit_Profile::VERSION.
 #
+# The copy is every file in the release's src/. This script is part of the
+# release too: a sync replaces bin/sync-shelter-profile.sh with the release's
+# own, and --check fails if they differ, so a plugin always makes and checks
+# its copy the way the release it carries does.
+#
 # Usage:
 #   bin/sync-shelter-profile.sh v1.4.0   # replace the copy with release v1.4.0
 #   bin/sync-shelter-profile.sh          # re-make the copy from the release it carries
@@ -26,14 +31,14 @@
 #   SHELTERKIT_PROFILE_REPO    The repository to clone. Defaults to GitHub.
 #
 # The canonical copy of this script lives in the shelterkit-profile repository.
-# Plugins carry it unchanged.
+# Plugins carry the copy from the release they take, unchanged.
 
 set -euo pipefail
 
 REPO="${SHELTERKIT_PROFILE_REPO:-https://github.com/jwincek/shelterkit-profile.git}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="${ROOT}/includes/shelterkit"
-FILES="class-shelterkit-profile.php class-shelterkit-profile-versions.php"
+SCRIPT="${ROOT}/bin/sync-shelter-profile.sh"
 
 die() {
   echo "sync-shelter-profile: $*" >&2
@@ -102,12 +107,22 @@ fi
 got="$(version_of "${src}/class-shelterkit-profile.php")"
 [ "$got" = "$want" ] || die "release v${want} declares ShelterKit_Profile::VERSION '${got}'."
 
+# The profile is whatever the release's src/ holds.
+FILES=""
+for f in "${src}"/*; do
+  if [ -f "$f" ]; then FILES="${FILES} $(basename "$f")"; fi
+done
+
+# The release's own copy of this script. Releases before 1.5.0 kept it in
+# bin/ too, but did not check it.
+release_script="${src}/../bin/sync-shelter-profile.sh"
+[ -f "$release_script" ] || release_script=""
+
 # Make the copy: the source with its placeholder domain replaced. The quoted
 # 'shelterkit' appears in the source only as a text domain (the source
 # repository's tests enforce that), so nothing else is touched.
 mkdir -p "${tmp}/out"
 for f in $FILES; do
-  [ -f "${src}/${f}" ] || die "release v${want} has no src/${f}."
   LC_ALL=C sed "s/'shelterkit'/'${domain}'/g" "${src}/${f}" > "${tmp}/out/${f}"
   if grep -q "'shelterkit'" "${tmp}/out/${f}"; then
     die "the placeholder domain survived in ${f}."
@@ -141,6 +156,10 @@ if [ "$check" -eq 1 ]; then
   done
   if [ "$(registered)" != "$want" ]; then
     echo "VERSION  $(basename "$main") registers '$(registered)', but the copy is ${want}." >&2
+    fail=1
+  fi
+  if [ -n "$release_script" ] && ! cmp -s "$release_script" "$SCRIPT"; then
+    echo "DIFFERS  bin/sync-shelter-profile.sh is not release v${want}'s copy of it." >&2
     fail=1
   fi
   if [ "$fail" -ne 0 ]; then
@@ -178,4 +197,13 @@ perl -i -pe "s/(ShelterKit_Profile_Versions::register\\(\\s*')[^']*(')/\${1}${wa
 echo "includes/shelterkit is now release v${want} with text domain '${domain}'."
 if [ -n "$carried" ] && [ "$carried" != "$want" ]; then
   echo "It was ${carried}. Regenerate the POT: the profile's strings are part of it."
+fi
+
+# Last, because it replaces the file running now. A rename gives the new
+# script a new file, and bash goes on reading the old one to the end.
+if [ -n "$release_script" ] && ! cmp -s "$release_script" "$SCRIPT"; then
+  cp "$release_script" "${SCRIPT}.new"
+  chmod +x "${SCRIPT}.new"
+  mv -f "${SCRIPT}.new" "$SCRIPT"
+  echo "bin/sync-shelter-profile.sh is now release v${want}'s copy."
 fi

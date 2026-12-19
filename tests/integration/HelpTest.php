@@ -74,7 +74,7 @@ final class HelpTest extends PetTestCase {
 		( new \Petsync\Export\Admin() )->register_page();
 		( new \Petsync_Admin() )->add_menu();
 		( new Petsync_Kennel_Cards() )->register_page();
-		ShelterKit_Profile::add_settings_page( self::PARENT );
+		ShelterKit_Profile::register_settings_page();
 	}
 
 	/**
@@ -160,14 +160,14 @@ final class HelpTest extends PetTestCase {
 
 	/**
 	 * The guard on this class: a screen added under Pets without a tab here
-	 * fails. Shelter Details belongs to the shared ShelterKit profile, which
-	 * may live under another plugin's menu, so it has only Getting started.
+	 * fails. Shelter Details is not one of them: since profile 1.5.0 it sits
+	 * at Settings → Shelter Details, shared by every ShelterKit plugin.
 	 */
 	public function test_every_screen_under_pets_has_a_tab(): void {
 		$this->log_in_as( 'administrator' );
 
 		$pages = wp_list_pluck( $GLOBALS['submenu'][ self::PARENT ] ?? array(), 2 );
-		$pages = array_diff( $pages, array( \Petsync_Getting_Started::SHELTER_DETAILS_PAGE ) );
+		$this->assertNotContains( \Petsync_Getting_Started::SHELTER_DETAILS_PAGE, $pages, 'Shelter Details belongs under Settings' );
 
 		$this->assertNotEmpty( $pages );
 		foreach ( $pages as $slug ) {

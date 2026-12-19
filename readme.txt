@@ -116,7 +116,7 @@ On a classic theme, some things still work: pet blocks placed on a page, includi
 
 = Can the blocks use my shelter's colors? =
 
-Yes. Set a **Brand color** under **Pets → Shelter Details**, and every pet block uses it for buttons, links, selected filters and highlights. To give one block a different color, select it and choose **Accent** on the block's **Styles** tab; a color from your theme's palette follows the theme if the palette changes later. With neither set, the blocks use your theme's "primary" color if it has one, and otherwise a blue.
+Yes. Set a **Brand color** under **Settings → Shelter Details**, and every pet block uses it for buttons, links, selected filters and highlights. To give one block a different color, select it and choose **Accent** on the block's **Styles** tab; a color from your theme's palette follows the theme if the palette changes later. With neither set, the blocks use your theme's "primary" color if it has one, and otherwise a blue.
 
 Buttons print white text on this color, so pick a shade dark enough to read: Shelter Details warns you when white text on your color falls below the usual contrast guideline, and the block's Accent panel does the same.
 
@@ -162,7 +162,7 @@ Because the design is now yours. The moment you change the kennel card in the Si
 
 The trade-off is the other direction: improvements we make to the shipped card, including fixes to how it fits the page, do not reach a card you have customised. If you have edited the design and an update's notes describe a printing fix you are not seeing, that is why.
 
-If an update changes the shipped card after you edited yours, **Pets → Kennel Cards** and **Tools → Site Health** say so. To take the new version, click **Restore the shipped design** on Kennel Cards: your edited design moves to the trash and the shipped one comes back. Note anything you want to redo first. To keep your design as it is, click **Keep my design**, and the reminder stops until the shipped card changes again. Your shelter's contact details are stored separately under **Pets → Shelter Details** and are not affected.
+If an update changes the shipped card after you edited yours, **Pets → Kennel Cards** and **Tools → Site Health** say so. To take the new version, click **Restore the shipped design** on Kennel Cards: your edited design moves to the trash and the shipped one comes back. Note anything you want to redo first. To keep your design as it is, click **Keep my design**, and the reminder stops until the shipped card changes again. Your shelter's contact details are stored separately under **Settings → Shelter Details** and are not affected.
 
 = Can I choose which health details appear on a pet? =
 

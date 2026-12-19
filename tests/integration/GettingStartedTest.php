@@ -72,7 +72,7 @@ final class GettingStartedTest extends PetTestCase {
 		( new \Petsync\Import\Admin() )->register_page();
 		( new \Petsync_Admin() )->add_menu();
 		( new Petsync_Kennel_Cards() )->register_page();
-		ShelterKit_Profile::add_settings_page( 'edit.php?post_type=vcps_pet' );
+		ShelterKit_Profile::register_settings_page();
 	}
 
 	/**
@@ -128,7 +128,7 @@ final class GettingStartedTest extends PetTestCase {
 
 		$html = implode( "\n", array_column( Petsync_Getting_Started::steps(), 'html' ) );
 
-		foreach ( array( 'page=shelterkit-profile', 'post-new.php?post_type=vcps_pet', 'page=shelterkit-pets-import', 'page=shelterkit-pets#petsync-settings-petstablished"', 'page=petsync-kennel-cards', 'post-new.php?post_type=page' ) as $target ) {
+		foreach ( array( 'options-general.php?page=shelterkit-profile', 'post-new.php?post_type=vcps_pet', 'page=shelterkit-pets-import', 'page=shelterkit-pets#petsync-settings-petstablished"', 'page=petsync-kennel-cards', 'post-new.php?post_type=page' ) as $target ) {
 			$this->assertStringContainsString( $target, str_replace( '&#038;', '&', $html ), $target );
 		}
 		$this->assertStringNotContainsString( 'An administrator can do this.', $html );
@@ -315,7 +315,8 @@ final class GettingStartedTest extends PetTestCase {
 			'Pets list'       => array( 'edit-vcps_pet', true ),
 			'a pet'           => array( 'vcps_pet', true ),
 			'Kennel Cards'    => array( 'vcps_pet_page_petsync-kennel-cards', true ),
-			'Shelter Details' => array( 'vcps_pet_page_shelterkit-profile', true ),
+			// Settings → Shelter Details is shared by every ShelterKit plugin.
+			'Shelter Details' => array( 'settings_page_shelterkit-profile', false ),
 			'Posts'           => array( 'edit-post', false ),
 			'the Dashboard'   => array( 'dashboard', false ),
 		);
@@ -368,7 +369,7 @@ final class GettingStartedTest extends PetTestCase {
 	public function test_the_kennel_cards_prompt_links_to_shelter_details_wherever_it_is(): void {
 		$this->log_in_as( 'administrator' );
 
-		$this->assertStringContainsString( 'page=shelterkit-profile', $this->shelter_details_notice() );
+		$this->assertStringContainsString( 'options-general.php?page=shelterkit-profile', $this->shelter_details_notice() );
 	}
 
 	public function test_the_kennel_cards_prompt_does_not_link_pet_staff_to_a_screen_they_cannot_open(): void {

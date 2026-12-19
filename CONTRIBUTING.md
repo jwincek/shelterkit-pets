@@ -361,9 +361,14 @@ release" CI job re-makes the copy from the release it claims to be and fails on
 any difference. To change the profile, change shelterkit-profile, tag a
 release, and sync it into each plugin.
 
-Register the Shelter Details screen only when
-`ShelterKit_Profile_Versions::winner()` is this plugin's own copy. Testing
-`class_exists( 'ShelterKit_Profile' )` instead is true in every plugin that
-carries a copy, and registers one screen per installed ShelterKit plugin.
+The copy is every file in the release's `src/`, and the sync script is part
+of the release too: a sync replaces `bin/sync-shelter-profile.sh` with the
+release's own, and `--check` fails if they differ.
 
-Pets carries release v1.4.0, which added the Brand color (#168).
+Don't register the Shelter Details screen here. Since 1.5.0 the copy that
+loads puts it at Settings → Shelter Details itself, so it no longer moves
+between plugins' menus. `ShelterKit_Profile::add_settings_page()` still
+exists for plugins written for 1.4.0, and ignores the menu it is given.
+
+Pets carries release v1.5.0, which added the `shelterkit/profile` block
+bindings source and the Shelter patterns. 1.4.0 added the Brand color (#168).
