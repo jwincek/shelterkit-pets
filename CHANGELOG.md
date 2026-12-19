@@ -126,6 +126,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   neither, so there a slider keeps its saved values or the defaults. (#171)
 
 ### Fixed
+- **A synced pet with a quote in its name or special needs shows its
+  Petstablished details.** The sync stored each pet's Petstablished record
+  with its backslashes taken out, so a quote (a pet named Biscuit "Bis", or
+  a special-needs note quoting a medication) left a record that could not
+  be read back. That pet showed none of the details read from it, such as
+  compatibility, special needs, the adoption fee and the photo gallery, and
+  dropped out of the pet grid's filters, good with dogs among them. A line
+  break in special needs came back as the letter "n". The record is now
+  stored as Petstablished sent it. A pet already affected is put right the
+  next time its record on Petstablished changes. (#227)
 - **A pet's address no longer leads to a different pet.** For a pet no
   longer listed, or moved to the trash, WordPress redirected its address
   permanently to any listed pet whose address started the same way. Shelters

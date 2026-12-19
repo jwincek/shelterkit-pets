@@ -73,7 +73,7 @@ final class RescueGroupsProviderTest extends PetTestCase {
 
 		update_post_meta( $id, $this->prefix . 'provider', self::PROVIDER );
 		update_post_meta( $id, $this->prefix . 'ps_id', $data['animalID'] );
-		update_post_meta( $id, $this->prefix . 'api_response', wp_json_encode( $data ) );
+		update_post_meta( $id, $this->prefix . 'api_response', wp_slash( wp_json_encode( $data ) ) );
 
 		Pet_Hydrator::flush_cache();
 
@@ -196,7 +196,7 @@ final class RescueGroupsProviderTest extends PetTestCase {
 		$data = $this->fixture();
 		$pet  = $this->make_manual_pet();
 		update_post_meta( $pet, $this->prefix . 'provider', 'testinverted' );
-		update_post_meta( $pet, $this->prefix . 'api_response', wp_json_encode( $data ) );
+		update_post_meta( $pet, $this->prefix . 'api_response', wp_slash( wp_json_encode( $data ) ) );
 		Pet_Hydrator::flush_cache();
 
 		// The fixture says animalNoLargeDogs: "Yes" — i.e. NOT good with them.
@@ -221,7 +221,7 @@ final class RescueGroupsProviderTest extends PetTestCase {
 
 		$pet = $this->make_manual_pet();
 		update_post_meta( $pet, $this->prefix . 'provider', 'testinverted' );
-		update_post_meta( $pet, $this->prefix . 'api_response', wp_json_encode( $this->fixture() ) );
+		update_post_meta( $pet, $this->prefix . 'api_response', wp_slash( wp_json_encode( $this->fixture() ) ) );
 		update_post_meta( $pet, $this->prefix . 'ok_with_dogs', 'no' );
 		Pet_Hydrator::flush_cache();
 

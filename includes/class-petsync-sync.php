@@ -836,7 +836,9 @@ class Petsync_Sync {
 	 */
 	private function store_api_snapshot( int $post_id, array $data, string $hash ): void {
 		$snapshot = self::normalize_api_response( $data );
-		update_post_meta( $post_id, '_pet_api_response', wp_json_encode( $snapshot, self::SNAPSHOT_JSON_FLAGS ) );
+		// update_post_meta() unslashes what it is given, which would take the
+		// backslash out of every escaped quote and newline in the JSON.
+		update_post_meta( $post_id, '_pet_api_response', wp_slash( wp_json_encode( $snapshot, self::SNAPSHOT_JSON_FLAGS ) ) );
 		update_post_meta( $post_id, '_pet_api_hash', $hash );
 	}
 

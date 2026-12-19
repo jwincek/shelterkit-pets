@@ -53,7 +53,7 @@ final class AdoptAPetProviderTest extends PetTestCase {
 
 		update_post_meta( $id, $this->prefix . 'provider', self::PROVIDER );
 		update_post_meta( $id, $this->prefix . 'ps_id', $data['pet_id'] );
-		update_post_meta( $id, $this->prefix . 'api_response', wp_json_encode( $data ) );
+		update_post_meta( $id, $this->prefix . 'api_response', wp_slash( wp_json_encode( $data ) ) );
 
 		Pet_Hydrator::flush_cache();
 
