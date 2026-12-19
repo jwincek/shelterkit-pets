@@ -620,11 +620,17 @@ class Petsync_Sync {
 			\Petsync\Core\Pet_Visibility::record( $post_id, $reason );
 
 			// Skip a pet whose data has not changed, but only if it is already
-			// published or drafted as this sync would leave it. A pet drafted
-			// for leaving the feed comes back with the same data, and the skip
-			// used to keep it a draft for good.
+			// published or drafted as this sync would leave it, and its stored
+			// record is the one this sync would store. A pet drafted for leaving
+			// the feed comes back with the same data, and the skip used to keep
+			// it a draft for good. Records stored before 3.3.0 lost their
+			// backslashes, and the hash, taken from what Petstablished sends,
+			// cannot tell: the skip kept them damaged until the pet changed.
 			$stored_hash = get_post_meta( $post_id, '_pet_api_hash', true );
-			if ( $stored_hash === $api_hash && get_post_status( $post_id ) === $post_data['post_status'] ) {
+			if ( $stored_hash === $api_hash
+				&& get_post_status( $post_id ) === $post_data['post_status']
+				&& $this->snapshot_is_current( $post_id, $data )
+			) {
 				// Unchanged data can still mean a photo needs fetching: its file
 				// went missing (a database restored without uploads/), or its
 				// download failed on an earlier sync. Either way the shortcut
@@ -840,6 +846,39 @@ class Petsync_Sync {
 		// backslash out of every escaped quote and newline in the JSON.
 		update_post_meta( $post_id, '_pet_api_response', wp_slash( wp_json_encode( $snapshot, self::SNAPSHOT_JSON_FLAGS ) ) );
 		update_post_meta( $post_id, '_pet_api_hash', $hash );
+	}
+
+	/**
+	 * Whether a pet's stored snapshot is what store_api_snapshot() would store
+	 * for this record now.
+	 *
+	 * Before 3.3.0 the snapshot lost its backslashes on the way into the
+	 * database: a quote left JSON that does not decode, and a line break came
+	 * back as the letter n, which still decodes. Comparing with the record is
+	 * the only test that catches both, since the stored bytes cannot say
+	 * which n was a line break. It also catches a snapshot from before 1.0.0
+	 * that migration 14 has not yet trimmed.
+	 *
+	 * Both sides are compared as the hash compares them, keys sorted at every
+	 * level and encoded the same way, so a record sent with its fields in
+	 * another order still matches, and so does a value the encoding does not
+	 * carry over exactly. Either difference would otherwise rewrite the pet
+	 * on every sync.
+	 *
+	 * @since 3.3.0
+	 *
+	 * @param int                  $post_id Pet.
+	 * @param array<string, mixed> $data    The provider's record.
+	 */
+	private function snapshot_is_current( int $post_id, array $data ): bool {
+		$stored = json_decode( (string) get_post_meta( $post_id, '_pet_api_response', true ), true );
+		if ( ! is_array( $stored ) ) {
+			return false;
+		}
+
+		$canonical = fn( array $snapshot ) => wp_json_encode( $this->ksort_recursive( $snapshot ), self::SNAPSHOT_JSON_FLAGS );
+
+		return $canonical( $stored ) === $canonical( self::normalize_api_response( $data ) );
 	}
 
 	/**

@@ -12,6 +12,10 @@
  *   refreshing it made a listed pet look stale after a week, so the staleness
  *   notice counted it and the opt-in auto-draft would take it off the site.
  *
+ * The skip also requires the stored record to read back as the one sent, so
+ * that a record damaged before 3.3.0 is rewritten. That check must not stop
+ * an undamaged pet from being skipped, or every sync would rewrite every pet.
+ *
  * @package ShelterKit_Pets
  */
 
@@ -89,6 +93,35 @@ final class SyncPublishStateTest extends PetTestCase {
 		$this->sync_step( 'process_single_pet', $this->record( 3 ) );
 
 		$this->assertSame( 'unchanged', $this->sync_step( 'process_single_pet', $this->record( 3 ) ) );
+	}
+
+	/**
+	 * Its stored record is JSON with backslashes in it, and still reads back
+	 * as the record sent.
+	 */
+	public function test_an_unchanged_pet_with_a_quote_and_a_line_break_is_still_skipped(): void {
+		$record = $this->record(
+			5,
+			array(
+				'name'          => 'Biscuit "Bis"',
+				'special_needs' => "Takes \"Rimadyl\" twice a day.\nNo stairs.",
+			)
+		);
+		$this->sync_step( 'process_single_pet', $record );
+
+		$this->assertSame( 'unchanged', $this->sync_step( 'process_single_pet', $record ) );
+	}
+
+	/**
+	 * The change-detection hash ignores the order of a record's fields, so
+	 * the comparison with the stored record must too.
+	 */
+	public function test_an_unchanged_pet_sent_in_another_order_is_still_skipped(): void {
+		$this->sync_step( 'process_single_pet', $this->record( 6, array( 'special_needs' => 'No stairs.' ) ) );
+
+		$reordered = array_reverse( $this->record( 6, array( 'special_needs' => 'No stairs.' ) ), true );
+
+		$this->assertSame( 'unchanged', $this->sync_step( 'process_single_pet', $reordered ) );
 	}
 
 	public function test_an_unchanged_pet_is_still_marked_seen(): void {
