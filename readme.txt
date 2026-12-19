@@ -4,7 +4,7 @@ Tags: pets, adoption, animal shelter, rescue, animals
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.2.0
+Stable tag: 3.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,19 @@ Pet photos are kept either way. They are ordinary Media Library items and may be
 
 == Changelog ==
 
+= 3.3.0 =
+* Security: updating trims Petstablished records stored before 1.0.0, which for an adopted pet held the adopter's name, email address and phone number.
+* New: the address of a pet you no longer list answers 410 Gone: an adopted pet gets a page saying it found a home, any other pet a neutral "no longer listed" page. Edit them in the Site Editor as Adopted Pet and Unlisted Pet.
+* New: the sync marks a pet adopted, with its adoption date, when Petstablished lists it as adopted.
+* New: a Brand color in Shelter Details, and an Accent color and a font size on the main pet blocks' Styles tab.
+* New: paragraphs, headings and buttons can show the shelter's name, address, phone, email, website or Tax ID, with three Shelter patterns. Shelter Details gains a Tax ID field.
+* Changed: Shelter Details is now Settings → Shelter Details, shared by every ShelterKit plugin. The old address leads there.
+* Changed: greys, borders and panels follow the theme, so pet blocks suit dark styles, and there is one default blue.
+* Changed: Pet Slider's card gap and corners use the standard Block spacing and Radius settings. Existing sliders look the same.
+* Fixed: a synced pet with a quote in its name or special needs lost its Petstablished details, and backslashes were removed from names, descriptions and terms. The next sync puts affected pets right.
+* Fixed: a removed pet's address could redirect to a different pet with a similar name.
+* Fixed: saving Shelter Details with ShelterKit Donations deactivated erased the Tax ID.
+
 = 3.2.0 =
 * New: a Help tab on every Pets screen, explaining what the screen is for and what on it is easy to miss. Pet Staff see only what they can do.
 * New: block patterns: an "Adoptable pets page" with the grid, filters, compare bar and favorites button, and "Meet our pets" for a home page.
@@ -356,6 +369,9 @@ Pet photos are kept either way. They are ordinary Media Library items and may be
 * Built on the WordPress Abilities API and Block Bindings.
 
 == Upgrade Notice ==
+
+= 3.3.0 =
+Shelter Details is now Settings → Shelter Details. Old Petstablished records holding adopters' details are trimmed. A pet you stop listing now gets a page saying whether it found a home. New Brand color, Accent and font size for pet blocks. Purge your page cache after updating.
 
 = 3.2.0 =
 Purge your page cache after updating: cached pages mixed up visitors' favorites and comparisons, and the fix needs fresh pages. Also new: Help tabs on every Pets screen, block patterns, Site Health checks, and a Pet Filters block that now filters. Needs a block theme.

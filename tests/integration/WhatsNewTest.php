@@ -121,6 +121,19 @@ final class WhatsNewTest extends PetTestCase {
 		return '';
 	}
 
+	/**
+	 * Of the notes given, those keyed to a version.
+	 *
+	 * @param list<string> $texts   Note texts, as pending() returns them.
+	 * @param string       $version Version.
+	 * @return list<string>
+	 */
+	private static function of_version( array $texts, string $version ): array {
+		$keyed = wp_list_pluck( wp_list_filter( Petsync_Whats_New::notes(), array( 'version' => $version ) ), 'text' );
+
+		return array_values( array_intersect( $texts, $keyed ) );
+	}
+
 	public function test_an_updated_site_tells_each_user_what_concerns_them(): void {
 		$notice = $this->updated_site();
 		$staff  = self::note( Capabilities::EDIT_PETS );
@@ -134,6 +147,23 @@ final class WhatsNewTest extends PetTestCase {
 		$this->assertSame( array(), $notice->pending( $this->user( 'subscriber' ) ), 'nothing for someone who cannot work with pets' );
 	}
 
+	/**
+	 * 3.3.0 tells administrators where Shelter Details went, and whoever
+	 * builds pages about the block settings. Pet Staff do neither.
+	 */
+	public function test_an_update_from_3_2_0_to_3_3_0_tells_each_user_what_concerns_them(): void {
+		Petsync_Whats_New::record_new_install( '3.2.0' );
+		$notice = $this->updated_site( '3.3.0' );
+
+		$admin  = self::of_version( $notice->pending( $this->user( 'administrator' ) ), '3.3.0' );
+		$editor = $notice->pending( $this->user( 'editor' ) );
+
+		$this->assertCount( 2, $admin );
+		$this->assertCount( 1, $editor );
+		$this->assertStringContainsString( 'Accent color', $editor[0] );
+		$this->assertSame( array(), $notice->pending( $this->user( Capabilities::ROLE ) ) );
+	}
+
 	public function test_a_new_install_hears_nothing_about_the_version_it_started_with(): void {
 		Petsync_Whats_New::record_new_install( self::VERSION );
 		$admin = $this->user( 'administrator' );
@@ -141,7 +171,10 @@ final class WhatsNewTest extends PetTestCase {
 		$notice = $this->updated_site();
 		$this->assertSame( array(), $notice->pending( $admin ) );
 
-		$this->assertSame( array(), $this->updated_site( '3.3.0' )->pending( $admin ), 'nor later about notes older than its install' );
+		$later = $this->updated_site( '3.3.0' )->pending( $admin );
+		$this->assertSame( array(), self::of_version( $later, self::VERSION ), 'nor later about notes older than its install' );
+		$this->assertSame( $later, self::of_version( $later, '3.3.0' ), 'only about the newer version' );
+		$this->assertNotEmpty( $later );
 	}
 
 	public function test_the_migration_rail_and_activation_record_a_new_install(): void {
@@ -251,7 +284,9 @@ final class WhatsNewTest extends PetTestCase {
 		$this->assertSame( $back, $to->location );
 		$this->assertSame( self::VERSION, get_user_meta( $admin->ID, Petsync_Whats_New::DISMISSED_META, true ) );
 		$this->assertSame( array(), $notice->pending( $admin ) );
-		$this->assertSame( array(), $this->updated_site( '3.3.0' )->pending( $admin ), 'a dismissed note never comes back' );
+		$later = $this->updated_site( '3.3.0' )->pending( $admin );
+		$this->assertSame( array(), self::of_version( $later, self::VERSION ), 'a dismissed note never comes back' );
+		$this->assertNotEmpty( self::of_version( $later, '3.3.0' ), 'a newer version\'s notes still come' );
 		$this->assertCount( 2, $this->updated_site()->pending( $other ), 'another administrator still has them' );
 	}
 

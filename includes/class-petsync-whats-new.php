@@ -91,6 +91,16 @@ class Petsync_Whats_New {
 	public static function notes(): array {
 		return array(
 			array(
+				'version'    => '3.3.0',
+				'capability' => 'manage_options',
+				'text'       => __( 'Shelter Details has moved to Settings → Shelter Details, where every ShelterKit plugin finds it. It now has a Brand color for the buttons and highlights in pet blocks.', 'shelterkit-pets' ),
+			),
+			array(
+				'version'    => '3.3.0',
+				'capability' => 'edit_pages',
+				'text'       => __( 'Pet blocks now have an Accent color and a font size on their Styles tab, and the new Shelter patterns show your shelter\'s address and phone anywhere on the site.', 'shelterkit-pets' ),
+			),
+			array(
 				'version'    => '3.2.0',
 				'capability' => \Petsync\Core\Capabilities::EDIT_PETS,
 				'text'       => __( 'Every Pets screen now has its own Help tab, at the top right, explaining what the screen is for and what on it is easy to miss.', 'shelterkit-pets' ),
