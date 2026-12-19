@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-18
+
+### Security
+- **Petstablished records stored before 1.0.0 are cut down when you
+  update.** Until 1.0.0 the sync kept each pet's whole Petstablished record,
+  more than 250 fields, among them internal notes, euthanasia records and,
+  for an adopted pet, the adopter's name, email address and phone number.
+  Since then it has kept only the 28 fields the plugin reads, but it trims a
+  stored record only when it rewrites the pet, which a pet that has left the
+  feed does not get. The 1.0.0 upgrade guide's script that cleared the
+  old records was removed in 3.0.0. Updating now trims every stored record,
+  drafts and trashed pets included (migration 14). What pets show does not
+  change, and the next sync does not rewrite any pet because of it.
+  Hand-entered and imported pets have no record and are not touched. (#226)
+
 ### Added
 - **The address of a pet you no longer list says what became of it, as far
   as the shelter wants told.** It used to be the theme's "page not found",
@@ -62,7 +77,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   buttons print white text on it. It is stored with the shelter's other
   details, which ShelterKit Donations shares. On a site with both plugins,
   this plugin's newer copy of Shelter Details runs the screen, so the field
-  is there now; Donations can use the color once it carries the same copy.
+  is there now. ShelterKit Donations uses the color from its next release.
   (#168)
 - **A Tax ID (EIN) field in Shelter Details,** which ShelterKit Donations
   added for its receipts. With structured data switched on, it is described
@@ -190,19 +205,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pointer.** Hovering it swapped its accent background for a grey that hid
   its white number. Only the page links react to the pointer now, not the
   current page, the ellipsis or a disabled Previous or Next. (#170)
-
-### Security
-- **Petstablished records stored before 1.0.0 are cut down when you
-  update.** Until 1.0.0 the sync kept each pet's whole Petstablished record,
-  more than 250 fields, among them internal notes, euthanasia records and,
-  for an adopted pet, the adopter's name, email address and phone number.
-  Since then it has kept only the 28 fields the plugin reads, but it trims a
-  stored record only when it rewrites the pet, which a pet that has left the
-  feed does not get. The 1.0.0 upgrade guide's script that cleared the
-  old records was removed in 3.0.0. Updating now trims every stored record,
-  drafts and trashed pets included (migration 14). What pets show does not
-  change, and the next sync does not rewrite any pet because of it.
-  Hand-entered and imported pets have no record and are not touched. (#226)
 
 ## [3.2.0] - 2026-12-12
 
@@ -1271,7 +1273,8 @@ record is affected.
 - Built on the WordPress Abilities API and Block Bindings; server-rendered blocks with no build step.
 - Uninstall handler with an opt-in "Delete all data when this plugin is deleted" setting (default off, so delete + reinstall loses nothing). Ephemeral state (cron event, transients) is always cleaned up; pets, `pet_*` taxonomy terms, Site Editor template customizations, options, and per-user favorites/comparison meta are removed only when opted in (multisite-aware).
 
-[Unreleased]: https://github.com/jwincek/shelterkit-pets/compare/v3.2.0...HEAD
+[Unreleased]: https://github.com/jwincek/shelterkit-pets/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/jwincek/shelterkit-pets/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/jwincek/shelterkit-pets/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/jwincek/shelterkit-pets/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/jwincek/shelterkit-pets/compare/v2.2.0...v3.0.0
