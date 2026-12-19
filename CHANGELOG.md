@@ -144,6 +144,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Sync Log counts it as updated. No photo is downloaded again. A pet
   Petstablished no longer lists is put right if it is listed again, since
   until then the sync has no copy of its record to repair it from. (#228)
+- **A backslash in a synced pet's name or description is kept.** The sync
+  saved both with their backslashes taken out, so a description signed off
+  with `¯\_(ツ)_/¯` showed `¯_(ツ)_/¯`. A pet already affected is put right
+  by the next sync, as long as Petstablished still lists it. (#229)
 - **A pet's address no longer leads to a different pet.** For a pet no
   longer listed, or moved to the trash, WordPress redirected its address
   permanently to any listed pet whose address started the same way. Shelters

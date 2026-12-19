@@ -623,13 +623,15 @@ class Petsync_Sync {
 			// published or drafted as this sync would leave it, and its stored
 			// record is the one this sync would store. A pet drafted for leaving
 			// the feed comes back with the same data, and the skip used to keep
-			// it a draft for good. Records stored before 3.3.0 lost their
-			// backslashes, and the hash, taken from what Petstablished sends,
-			// cannot tell: the skip kept them damaged until the pet changed.
+			// it a draft for good. Records, names and descriptions stored
+			// before 3.3.0 lost their backslashes, and the hash, taken from
+			// what Petstablished sends, cannot tell: the skip kept them damaged
+			// until the pet changed.
 			$stored_hash = get_post_meta( $post_id, '_pet_api_hash', true );
 			if ( $stored_hash === $api_hash
 				&& get_post_status( $post_id ) === $post_data['post_status']
 				&& $this->snapshot_is_current( $post_id, $data )
+				&& self::post_text_is_whole( $post_id, $post_data )
 			) {
 				// Unchanged data can still mean a photo needs fetching: its file
 				// went missing (a database restored without uploads/), or its
@@ -647,7 +649,10 @@ class Petsync_Sync {
 			// feed's status, so an adoption learned while it was gone no longer
 			// applies.
 			$post_data['ID'] = $post_id;
-			wp_update_post( $post_data );
+			// wp_update_post() and wp_insert_post() unslash what they are
+			// given, which would take every backslash out of the name and
+			// description.
+			wp_update_post( wp_slash( $post_data ) );
 			delete_post_meta( $post_id, \Petsync\Core\Pet_Visibility::ADOPTED_ON_META );
 			$this->update_pet_meta( $post_id, $data );
 			$this->update_pet_taxonomies( $post_id, $data );
@@ -657,7 +662,7 @@ class Petsync_Sync {
 			return 'updated';
 		}
 
-		$post_id = wp_insert_post( $post_data );
+		$post_id = wp_insert_post( wp_slash( $post_data ) );
 		if ( is_wp_error( $post_id ) ) {
 			return 'errors';
 		}
@@ -879,6 +884,37 @@ class Petsync_Sync {
 		$canonical = fn( array $snapshot ) => wp_json_encode( $this->ksort_recursive( $snapshot ), self::SNAPSHOT_JSON_FLAGS );
 
 		return $canonical( $stored ) === $canonical( self::normalize_api_response( $data ) );
+	}
+
+	/**
+	 * Whether a pet's title and content still have every backslash the sync
+	 * would give them now.
+	 *
+	 * Before 3.3.0 the sync handed the name and description to
+	 * wp_insert_post() unslashed, which unslashes them again, so each lost its
+	 * backslashes. The name is in the snapshot too, so snapshot_is_current()
+	 * catches a name damaged along with its record; the description is not.
+	 *
+	 * Only backslashes are counted, not the whole text. Filters may rewrite
+	 * text as it is saved (kses, emoji encoded for a utf8 table, other
+	 * plugins), and a pet whose saved text never matched would be rewritten on
+	 * every sync. Core's filters keep every backslash, and the damage did
+	 * nothing but remove them.
+	 *
+	 * @since 3.3.0
+	 *
+	 * @param int                   $post_id   Pet.
+	 * @param array<string, string> $post_data The title and content this sync would save.
+	 */
+	private static function post_text_is_whole( int $post_id, array $post_data ): bool {
+		foreach ( array( 'post_title', 'post_content' ) as $field ) {
+			$saved = (string) get_post_field( $field, $post_id, 'raw' );
+			if ( substr_count( $saved, '\\' ) < substr_count( (string) $post_data[ $field ], '\\' ) ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
