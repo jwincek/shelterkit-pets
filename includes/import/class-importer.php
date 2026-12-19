@@ -29,6 +29,7 @@ namespace Petsync\Import;
 use Petsync\Core\Config;
 use Petsync\Core\Pet_Hydrator;
 use Petsync\Core\Provider_Map;
+use Petsync\Core\Term_Names;
 use Petsync\Export\Description;
 use Petsync\Export\Exporter;
 use Petsync\Export\Schema;
@@ -902,8 +903,9 @@ class Importer {
 			}
 			// Terms arrive as names a person typed. wp_set_object_terms creates
 			// what does not exist, which is what a shelter starting from a
-			// spreadsheet needs — their breeds are not our list.
-			wp_set_object_terms( $post_id, array_map( 'sanitize_text_field', $terms ), $taxonomy );
+			// spreadsheet needs — their breeds are not our list. Term_Names
+			// slashes them, as the post and its meta are above.
+			Term_Names::set( $post_id, array_map( 'sanitize_text_field', $terms ), $taxonomy );
 		}
 
 		// Attribute terms are derived from the hydrated entity, so they have to

@@ -619,6 +619,13 @@ class Petsync_Sync {
 			$this->mark_seen( $post_id );
 			\Petsync\Core\Pet_Visibility::record( $post_id, $reason );
 
+			// A term whose name lost a backslash before 3.3.0 is shared by every
+			// pet with that value, and most of them are skipped below, so it is
+			// put right here rather than by rewriting a pet.
+			foreach ( self::terms_of( $data ) as [ $taxonomy, $name ] ) {
+				\Petsync\Core\Term_Names::repair( $name, $taxonomy );
+			}
+
 			// Skip a pet whose data has not changed, but only if it is already
 			// published or drafted as this sync would leave it, and its stored
 			// record is the one this sync would store. A pet drafted for leaving
@@ -1053,6 +1060,20 @@ class Petsync_Sync {
 	}
 
 	private function update_pet_taxonomies( int $post_id, array $data ): void {
+		foreach ( self::terms_of( $data ) as [ $taxonomy, $name, $append ] ) {
+			\Petsync\Core\Term_Names::set( $post_id, $name, $taxonomy, $append );
+		}
+	}
+
+	/**
+	 * The terms a record gives its pet, in the order they are set.
+	 *
+	 * @param array $data Raw API response for a single pet.
+	 * @return array<int, array{0: string, 1: string, 2: bool}> Taxonomy, term name, and whether it is added to the pet's terms rather than replacing them.
+	 */
+	private static function terms_of( array $data ): array {
+		$terms = array();
+
 		foreach ( self::get_taxonomy_source_map() as $api_key => $taxonomy ) {
 			$value = $data[ $api_key ] ?? '';
 
@@ -1065,7 +1086,7 @@ class Petsync_Sync {
 			);
 
 			if ( $value ) {
-				wp_set_object_terms( $post_id, sanitize_text_field( (string) $value ), $taxonomy );
+				$terms[] = array( $taxonomy, sanitize_text_field( (string) $value ), false );
 			}
 		}
 
@@ -1074,13 +1095,15 @@ class Petsync_Sync {
 		// no appends and this loop does nothing.
 		foreach ( \Petsync\Core\Provider_Map::appends( self::PROVIDER ) as $api_key => $taxonomy ) {
 			if ( ! empty( $data[ $api_key ] ) ) {
-				$value = \Petsync\Core\Provider_Map::apply_values(
+				$value   = \Petsync\Core\Provider_Map::apply_values(
 					\Petsync\Core\Provider_Map::values( self::PROVIDER, $api_key ),
 					$data[ $api_key ]
 				);
-				wp_set_object_terms( $post_id, sanitize_text_field( (string) $value ), $taxonomy, true );
+				$terms[] = array( $taxonomy, sanitize_text_field( (string) $value ), true );
 			}
 		}
+
+		return $terms;
 	}
 
 	/**
@@ -1722,7 +1745,7 @@ class Petsync_Sync {
 	 * @param string $date    Adoption date as Y-m-d, or ''.
 	 */
 	private function mark_adopted( int $post_id, string $status, string $date ): void {
-		wp_set_object_terms( $post_id, sanitize_text_field( $status ), \Petsync\Core\Pet_Visibility::taxonomy() );
+		\Petsync\Core\Term_Names::set( $post_id, sanitize_text_field( $status ), \Petsync\Core\Pet_Visibility::taxonomy() );
 
 		if ( ! \Petsync\Core\Pet_Visibility::is_shown( $status ) ) {
 			\Petsync\Core\Pet_Visibility::record( $post_id, \Petsync\Core\Pet_Visibility::STATUS_NOT_SHOWN );
