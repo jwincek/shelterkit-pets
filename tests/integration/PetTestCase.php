@@ -131,7 +131,8 @@ abstract class PetTestCase extends WP_UnitTestCase {
 
 		update_post_meta( $id, $this->prefix . 'ps_id', (string) $api['id'] );
 		update_post_meta( $id, $this->prefix . 'provider', \Petsync_Sync::PROVIDER );
-		update_post_meta( $id, $this->prefix . 'api_response', wp_json_encode( $api ) );
+		// update_post_meta() unslashes, as it does for the sync's own write.
+		update_post_meta( $id, $this->prefix . 'api_response', wp_slash( wp_json_encode( $api ) ) );
 
 		Pet_Hydrator::flush_cache();
 
