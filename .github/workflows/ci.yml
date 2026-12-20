@@ -21,6 +21,17 @@ jobs:
       - uses: actions/checkout@v7
       - run: bin/sync-shelter-profile.sh --check
 
+  # bin/install-wp-tests.sh, bin/check-screenshots.sh and
+  # bin/sync-shelterkit-dev.sh are copies from jwincek/shelterkit-dev, from the
+  # release that release.yml pins. Fail on any difference: a hand edit, a lost
+  # executable bit, or copies from a different release than the pins.
+  shared-scripts:
+    name: Shared scripts match shelterkit-dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bin/sync-shelterkit-dev.sh --check
+
   php-lint:
     name: PHP Coding Standards
     runs-on: ubuntu-latest

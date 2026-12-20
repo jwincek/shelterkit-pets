@@ -372,3 +372,26 @@ exists for plugins written for 1.4.0, and ignores the menu it is given.
 
 Pets carries release v1.5.0, which added the `shelterkit/profile` block
 bindings source and the Shelter patterns. 1.4.0 added the Brand color (#168).
+
+### The shared scripts
+
+`bin/install-wp-tests.sh`, `bin/check-screenshots.sh` and
+`bin/sync-shelterkit-dev.sh` are copies of the scripts in
+[shelterkit-dev](https://github.com/jwincek/shelterkit-dev), taken from the
+release that `release.yml` pins. **Never edit them here either**: change
+shelterkit-dev, tag a release, then sync it:
+
+```sh
+bin/sync-shelterkit-dev.sh vX.Y.Z   # take a release; moves the release.yml pins to it
+bin/sync-shelterkit-dev.sh          # after Dependabot moves the pins: copy what they name
+bin/sync-shelterkit-dev.sh --check  # what CI runs
+```
+
+The "Shared scripts match shelterkit-dev" CI job fails on an edited copy, a
+lost executable bit, or copies from a different release than the pins, so a
+Dependabot pull request that moves the pins needs the sync run on its branch.
+Each shared script starts with a notice saying where it lives; a script in
+`bin/` without that notice belongs to this plugin.
+
+Pets carries `bin/check-screenshots.sh` with the others, but its release
+doesn't run it: validator check 9 already covers the screenshots.
