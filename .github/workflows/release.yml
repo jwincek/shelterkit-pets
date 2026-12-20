@@ -46,9 +46,9 @@ jobs:
   dry-run:
     name: Release dry run
     if: github.event_name == 'pull_request'
-    # Pinned to jwincek/shelterkit-dev#1's commit until that is merged and
-    # tagged; then @v1.0.0.
-    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@9e94cddade42a31066c64ea85dcc92db923f8734
+    # An exact tag of jwincek/shelterkit-dev, never @main: Dependabot
+    # proposes newer ones. See that repository's README and CHANGELOG.
+    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.0.0
     with:
       slug: shelterkit-pets
       dry-run: true
@@ -59,7 +59,7 @@ jobs:
     if: github.event_name != 'pull_request'
     permissions:
       contents: write
-    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@9e94cddade42a31066c64ea85dcc92db923f8734
+    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.0.0
     with:
       slug: shelterkit-pets
       tag: ${{ inputs.tag }}
