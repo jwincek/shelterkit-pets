@@ -67,15 +67,23 @@ git checkout main && git pull
 git tag vX.Y.Z && git push origin vX.Y.Z
 ```
 
-`.github/workflows/release.yml` then:
+`.github/workflows/release.yml` then runs the release steps the ShelterKit
+plugins share, from `release-plugin.yml` in
+[jwincek/shelterkit-dev](https://github.com/jwincek/shelterkit-dev), at the
+version `release.yml` pins. It:
 
 1. refuses a tag that is not on `main`, or that disagrees with the plugin
-   header;
+   header or `readme.txt`'s `Stable tag`;
 2. runs the config validator and builds the package, with its guard;
 3. creates the GitHub Release with `shelterkit-pets-X.Y.Z.zip` attached;
-4. deploys to WordPress.org SVN: `trunk/`, `tags/X.Y.Z/`, and `.wordpress-org/`
-   into `assets/`. This step is skipped until the `SVN_USERNAME` and
-   `SVN_PASSWORD` secrets exist.
+4. deploys the same files to WordPress.org SVN: `trunk/`, `tags/X.Y.Z/`, and
+   `.wordpress-org/` into `assets/`. This step is skipped until the
+   `SVN_USERNAME` and `SVN_PASSWORD` secrets exist.
+
+A pull request that changes the release setup or the version (the release PR
+included) runs steps 1 and 2 as a dry run, publishing nothing, so a problem
+shows before the tag. To change the steps themselves, change shelterkit-dev,
+tag it, and move the pin here.
 
 **Tag from `main`, never from the release branch.** A squash merge creates a
 new commit, so a tag on the branch points at a commit `main` never took. The
@@ -123,7 +131,7 @@ weeks, so the order of submissions matters.
 2. The slug comes from the `Plugin Name` header and is permanent. It should be
    `shelterkit-pets`, which must also stay the text domain.
 3. Once approved, confirm the slug WordPress.org actually assigned matches
-   `SLUG` in `release.yml`. Then add the `SVN_USERNAME` and `SVN_PASSWORD`
+   `slug:` in `release.yml`. Then add the `SVN_USERNAME` and `SVN_PASSWORD`
    repository secrets, and re-run the release workflow for the current tag to
    publish it.
 
