@@ -4,7 +4,7 @@ Tags: pets, adoption, animal shelter, rescue, animals
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.3.0
+Stable tag: 3.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,11 @@ Pet photos are kept either way. They are ordinary Media Library items and may be
 
 == Changelog ==
 
+= 3.4.0 =
+* Fixed: in the editor, a Pet Card in a Query Loop of pets said "Block rendered as empty". It now previews its pet, and says what it needs when there is no pet to show. Pet Slider's similar pets mode previews the same way.
+* Fixed: status and species badges were hard to read on most themes. Their text now meets the usual contrast minimum, in darker shades that keep their meaning: Available is still green, Adopted still blue.
+* For developers: `Petsync_Blocks::NAMESPACE` is deprecated, because PHP 8.6 warns about a constant with that name. Use `Petsync_Blocks::BLOCK_NAMESPACE`, which has the same value. The old name goes in the next major release.
+
 = 3.3.0 =
 * Security: updating trims Petstablished records stored before 1.0.0, which for an adopted pet held the adopter's name, email address and phone number.
 * New: the address of a pet you no longer list answers 410 Gone: an adopted pet gets a page saying it found a home, any other pet a neutral "no longer listed" page. Edit them in the Site Editor as Adopted Pet and Unlisted Pet.
@@ -369,6 +374,9 @@ Pet photos are kept either way. They are ordinary Media Library items and may be
 * Built on the WordPress Abilities API and Block Bindings.
 
 == Upgrade Notice ==
+
+= 3.4.0 =
+Pet Cards preview their pet in the editor, and status badges are easier to read on every theme. For developers: Petsync_Blocks::NAMESPACE is deprecated; use Petsync_Blocks::BLOCK_NAMESPACE.
 
 = 3.3.0 =
 Shelter Details is now Settings → Shelter Details. Old Petstablished records holding adopters' details are trimmed. A pet you stop listing now gets a page saying whether it found a home. New Brand color, Accent and font size for pet blocks. Purge your page cache after updating.
