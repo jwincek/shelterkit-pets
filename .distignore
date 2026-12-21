@@ -41,6 +41,8 @@ README.md
 CHANGELOG.md
 # Contributor and maintainer documentation. Nothing here is for a site.
 /CONTRIBUTING.md
+/AGENTS.md
+/CLAUDE.md
 /RELEASING.md
 /SECURITY.md
 
