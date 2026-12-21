@@ -34,7 +34,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write   # Plugin Check comments on the pull request
-    uses: jwincek/shelterkit-dev/.github/workflows/ci-plugin.yml@8eef8243c5bec3f424f0595113350bd1b3c644ee
+    uses: jwincek/shelterkit-dev/.github/workflows/ci-plugin.yml@v1.4.0
     with:
       slug: shelterkit-pets
       wp-versions: '["6.9", "7.1", "7.2"]'
