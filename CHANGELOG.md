@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   outside Pets may, so it stays until the next major release (#240).
 
 ### Fixed
+- **Pet Card shows its pet in the editor.** In a Query Loop of pets on a
+  page or post, every Pet Card previewed as "Block rendered as empty",
+  because the preview asked for the page rather than the pet. It now
+  previews the pet, and where there is no pet to show it says what the
+  card needs. Pet Slider's similar pets mode previews against the pet it is
+  placed with in the same way. (#219)
 - **Status and species badges are readable on every theme.** Their text now
   reaches 4.5:1 against its background, as WCAG asks. Available and New,
   white on the theme's light green, measured 2.0:1; they and the other
@@ -122,9 +128,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the pet's ID, status and adoption date as soon as it is read, and only
   the status and date are stored. Nothing else reaches the database or the
   sync log. The list is sorted by ID, so the sync reads only the pages where
-  its drafts' IDs would be, not the whole list (38 pages for VCHS), at most
-  20 a sync, and requests nothing when no draft needs looking for. Only pets the site published are
-  looked for: once, then on every sync for 60 days after leaving the feed.
+  its drafts' IDs would be, not the whole list (38 pages for a shelter with
+  about 3,700 adopted pets), at most 20 a sync, and requests nothing when no
+  draft needs looking for. Only pets the site published are looked for:
+  once, then on every sync for 60 days after leaving the feed.
   Staff see "Adopted on December 3, 2026, according to Petstablished"
   beside the draft, and the Sync Log counts the pets marked adopted. If the
   feed lists the pet again, the feed's status wins. A shelter that shares no
