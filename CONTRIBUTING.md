@@ -43,7 +43,7 @@ protection requires only "CI passed", which fails when any of them fails.
 
 | Command | CI job | Catches |
 | --- | --- | --- |
-| `composer lint` | Shared CI / PHP Coding Standards | WordPress coding standards, every `WordPress.Security.*` sniff included, and PHPCompatibility from PHP 8.1 up |
+| `composer lint` | Shared CI / PHP Coding Standards | WordPress coding standards, every `WordPress.Security.*` sniff included |
 | `php -l` on each file | Shared CI / PHP 8.1 syntax, and each PHP version up to 8.6 | A file that doesn't parse on a PHP version Pets runs on |
 | `npm run lint:js` / `npm run lint:css` | Shared CI / JS & CSS Lint | `@wordpress/scripts` ESLint and Stylelint rules |
 | `php bin/validate-config.php` | Config Contract Validator | Config and code disagreeing; its checks are listed below |
