@@ -242,10 +242,11 @@ live in `assets/css/kennel-cards.css`, which reaches every site.
 The WordPress.org screenshots in `.wordpress-org/` are generated, not taken by
 hand, from a demo site loaded with the fictional shelter in `assets-src/demo/`:
 
-1. Make a fresh WordPress site with ShelterKit Pets active and pretty
-   permalinks, for example a new Local site. Never a real shelter's site: the
-   script checks that Shelter Details name the demo shelter, and refuses
-   otherwise.
+1. Make a fresh WordPress site with ShelterKit Pets active, pretty
+   permalinks and Twenty Twenty-Five as the theme, for example a new Local
+   site. The shots so far use Twenty Twenty-Five, and a new site can start
+   on another theme. Never a real shelter's site: the script checks that
+   Shelter Details name the demo shelter, and refuses otherwise.
 2. Load the demo shelter:
    `wp eval-file wp-content/plugins/shelterkit-pets/bin/demo-site.php import`.
 3. Once: `npm install`, then `npx playwright install chromium`.
@@ -262,7 +263,9 @@ The script drives Playwright's own Chromium, pinned by the exact Playwright
 version in `package.json`. An older Playwright paired with a newer browser
 stopped drawing frames after every form submission. It logs in by minting
 auth cookies through wp-cli, so it needs no password; pass `SKP_WP_ARGS` if
-wp-cli needs extra arguments to reach the database. It refuses to capture a
+wp-cli needs extra arguments to reach the database. `SKP_WP_ARGS` is split
+on spaces, so a `--require` file must sit at a path without one, which
+rules out Local's own `Local Sites` folder. It refuses to capture a
 kennel card sheet with a card that overflows its cell. The kennel cards print
 the site's address. To give them a tidy one while the site runs somewhere
 else, see `SKP_ORIGIN` in the header of `bin/screenshots.mjs`.
