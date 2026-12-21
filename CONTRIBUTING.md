@@ -42,7 +42,8 @@ Run these before opening a pull request. CI runs all of them on every one.
 | --- | --- | --- |
 | `composer lint` | PHP Coding Standards | WordPress coding standards, every `WordPress.Security.*` sniff included |
 | `npm run lint:js` / `npm run lint:css` | JS & CSS Lint | `@wordpress/scripts` ESLint and Stylelint rules |
-| `php bin/validate-config.php` | Config Contract Validator | Config and code disagreeing; the fifteen checks are listed below |
+| `php bin/validate-config.php` | Config Contract Validator | Config and code disagreeing; its checks are listed below |
+| `bin/versions.php check` | Version consistency | A version declaration disagreeing with the plugin header, or the readme's requirements disagreeing with `composer.json` and the WordPress versions CI tests |
 | `composer test:unit` | PHPUnit | Pure logic, no WordPress |
 | `composer test:integration` | PHPUnit (WP 6.9, WP 7.1, WP 7.2) | Behaviour against a real WordPress and database; see [tests/README.md](tests/README.md) |
 | `bin/build-dist.sh` | Build distribution zip | A development file reaching the package, or a runtime file missing from it |
@@ -73,11 +74,11 @@ runtime:
 5. Taxonomies and `attribute_terms` reference things that exist.
 6. `actions.X` / `callbacks.X` in block markup exist in a store.
 7. The sync's change-detection hash covers every field the sync reads.
-8. Every version declaration agrees with the plugin header.
+8. (Retired: version consistency is `bin/versions.php check`.)
 9. Screenshot captions pair with screenshot files.
 10. `uninstall.php` knows every name Site Editor customizations were filed under.
 11. Provider response paths are declared and well formed.
-12. `Requires at least` and `Tested up to` match the CI matrix.
+12. (Retired: the readme's WordPress range is `bin/versions.php check`.)
 13. Every block attribute the server honours can be set in the editor, and
     every editor control is read by something.
 14. Post-type comparisons in editor scripts name a real post type.
@@ -375,7 +376,7 @@ bindings source and the Shelter patterns. 1.4.0 added the Brand color (#168).
 
 ### The shared scripts
 
-`bin/install-wp-tests.sh`, `bin/check-screenshots.sh` and
+`bin/install-wp-tests.sh`, `bin/check-screenshots.sh`, `bin/versions.php` and
 `bin/sync-shelterkit-dev.sh` are copies of the scripts in
 [shelterkit-dev](https://github.com/jwincek/shelterkit-dev), taken from the
 release that `release.yml` pins. **Never edit them here either**: change

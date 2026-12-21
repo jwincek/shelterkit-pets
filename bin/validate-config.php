@@ -24,18 +24,15 @@
  *   7. hash-coverage — every literal $data['key'] the sync reads is in
  *                     get_consumed_api_keys(), so the change-detection hash
  *                     can't silently miss a field (stale-display risk).
- *   8. versions      — the plugin header, PETSYNC_VERSION, readme.txt's
- *                     Stable tag, package.json, every block.json and the
- *                     Live Preview blueprint's release tag agree.
+ *   8. (retired)     — version consistency is bin/versions.php's job.
  *   9. screenshots   — readme captions pair with the screenshot-N files in
  *                     .wordpress-org/ (a warning until the files exist).
  *  10. uninstall-namespaces — uninstall.php knows every wp_theme name the
  *                     plugin has filed Site Editor customizations under.
  *  11. api-shapes    — the provider response paths Pet_Hydrator resolves are
  *                     declared and well-formed.
- *  12. wp-tested     — readme.txt's "Requires at least" and "Tested up to"
- *                     match the floor and ceiling of the CI matrix, so both
- *                     claims are backed by a suite that actually ran.
+ *  12. (retired)     — the readme's WordPress range against CI is
+ *                     bin/versions.php's job.
  *  13. block-controls — attributes and their controls agree in BOTH
  *                     directions: every attribute the server honours can be
  *                     set in the editor, and every control the editor offers
@@ -740,110 +737,15 @@ if ( preg_match_all( "/\\\$data\[\s*'([a-z_]+)'\s*\]/", $sync_src, $dm ) ) {
 	}
 }
 
-// ── Check 8: version consistency across every file that declares one ─────────
-// The plugin header is the single source of truth. Everything else must agree.
-// readme.txt's Stable tag is the one that actually breaks users: if it does not
-// match the tagged release, WordPress.org serves the wrong code or nothing.
-$version_sources = [];
-
-if ( isset( $main_file ) && is_file( $main_file ) ) {
-	$main_src = (string) file_get_contents( $main_file );
-
-	if ( preg_match( '/^\s*\*\s*Version:\s*(\S+)/m', $main_src, $m ) ) {
-		$version_sources[ basename( $main_file ) . ' (header)' ] = $m[1];
-	} else {
-		$add( 'error', 'version', 'No "Version:" header found in ' . basename( $main_file ) . '.' );
-	}
-
-	if ( preg_match( "/define\(\s*'PETSYNC_VERSION'\s*,\s*'([^']+)'/", $main_src, $m ) ) {
-		$version_sources[ basename( $main_file ) . ' (PETSYNC_VERSION)' ] = $m[1];
-	}
-}
-
+// ── Check 8: retired ──────────────────────────────────────────────────────────
+// Version consistency moved to bin/versions.php, the version script the
+// ShelterKit plugins share from shelterkit-dev. CI and release.yml run it.
+// The readme is still read here, for check 9.
 $readme_path = $root . '/readme.txt';
 if ( is_file( $readme_path ) ) {
 	$readme_src = (string) file_get_contents( $readme_path );
-	if ( preg_match( '/^Stable tag:\s*(\S+)/mi', $readme_src, $m ) ) {
-		$version_sources['readme.txt (Stable tag)'] = $m[1];
-	} else {
-		$add( 'error', 'version', 'readme.txt has no "Stable tag:" header — WordPress.org needs it to know which tag to serve.' );
-	}
 } else {
 	$add( 'error', 'version', 'Missing readme.txt — required for WordPress.org.' );
-}
-
-$pkg_path = $root . '/package.json';
-if ( is_file( $pkg_path ) ) {
-	$pkg = json_decode( (string) file_get_contents( $pkg_path ), true );
-	if ( isset( $pkg['version'] ) ) {
-		$version_sources['package.json'] = $pkg['version'];
-	}
-}
-
-$lock_path = $root . '/package-lock.json';
-if ( is_file( $lock_path ) ) {
-	$lock = json_decode( (string) file_get_contents( $lock_path ), true );
-	if ( isset( $lock['version'] ) ) {
-		$version_sources['package-lock.json'] = $lock['version'];
-	}
-	if ( isset( $lock['packages']['']['version'] ) ) {
-		$version_sources['package-lock.json (packages[""])'] = $lock['packages']['']['version'];
-	}
-}
-
-// Every block.json carries a version used by core as the asset cache-buster
-// (see wp-includes/blocks.php — absent means WP falls back to its own version,
-// which would not change when the plugin ships a CSS/JS fix).
-foreach ( glob( $root . '/blocks/*/block.json' ) ?: [] as $block_json ) {
-	$block = json_decode( (string) file_get_contents( $block_json ), true );
-	if ( isset( $block['version'] ) ) {
-		$version_sources[ 'blocks/' . basename( dirname( $block_json ) ) . '/block.json' ] = $block['version'];
-	}
-}
-
-// The Live Preview blueprint loads the demo shelter from GitHub at a release
-// tag. It must be this version's tag, or the preview runs a loader written for
-// a different plugin than the one WordPress.org installs.
-$blueprint_path = $root . '/.wordpress-org/blueprints/blueprint.json';
-if ( is_file( $blueprint_path ) ) {
-	$blueprint = json_decode( (string) file_get_contents( $blueprint_path ), true );
-	if ( ! is_array( $blueprint ) ) {
-		$add( 'error', 'version', '.wordpress-org/blueprints/blueprint.json is not valid JSON — WordPress.org would show no Live Preview.' );
-	} else {
-		$resources = [];
-		$collect   = static function ( $node ) use ( &$collect, &$resources ): void {
-			if ( ! is_array( $node ) ) {
-				return;
-			}
-			if ( 'git:directory' === ( $node['resource'] ?? null ) ) {
-				$resources[] = $node;
-			}
-			foreach ( $node as $child ) {
-				$collect( $child );
-			}
-		};
-		$collect( $blueprint );
-
-		foreach ( $resources as $resource ) {
-			$where = '.wordpress-org/blueprints/blueprint.json (ref for ' . ( $resource['path'] ?? '/' ) . ')';
-			$ref   = (string) ( $resource['ref'] ?? '' );
-			if ( 'tag' !== ( $resource['refType'] ?? null ) || ! str_starts_with( $ref, 'v' ) ) {
-				$add( 'error', 'version', "$where must be a release tag (\"ref\": \"vX.Y.Z\", \"refType\": \"tag\"), so a change on main cannot break the preview." );
-				continue;
-			}
-			$version_sources[ $where ] = substr( $ref, 1 );
-		}
-	}
-}
-
-$distinct = array_unique( array_values( $version_sources ) );
-if ( count( $distinct ) > 1 ) {
-	$canonical = $version_sources[ basename( $main_file ?? '' ) . ' (header)' ] ?? reset( $distinct );
-	foreach ( $version_sources as $where => $found ) {
-		if ( $found !== $canonical ) {
-			$add( 'error', 'version', "$where declares $found but the plugin header says $canonical — run bin/bump-version.php to resync." );
-		}
-	}
 }
 
 // ── Check 9: screenshot captions match the screenshot files ─────────────────
@@ -966,75 +868,9 @@ foreach ( $providers as $pslug => $pmap ) {
 	}
 }
 
-// ── Check 12: the readme's WordPress range is backed by CI runs ─────────────
-// Both headers are CLAIMS. "Tested up to" is what Plugin Check fails on and
-// what WordPress.org uses to decide whether to show the plugin in search;
-// "Requires at least" is the one that breaks real users, because someone on an
-// older WordPress installs it and it fatals.
-//
-// Neither is self-evidently true, so both are checked against the WordPress
-// versions CI actually runs the suite against. Raise the matrix and the readme
-// together, or a header promises something no test has ever exercised.
-$tested_up_to    = null;
-$requires_at_least = null;
-$matrix          = [];
-
-if ( isset( $readme_path ) && is_file( $readme_path ) ) {
-	$readme_src = (string) file_get_contents( $readme_path );
-
-	if ( preg_match( '/^Tested up to:\s*(\S+)/mi', $readme_src, $m ) ) {
-		$tested_up_to = $m[1];
-	} else {
-		$add( 'error', 'wp-tested', 'readme.txt has no "Tested up to:" header — WordPress.org hides plugins without one from search results.' );
-	}
-
-	if ( preg_match( '/^Requires at least:\s*(\S+)/mi', $readme_src, $m ) ) {
-		$requires_at_least = $m[1];
-	} else {
-		$add( 'error', 'wp-tested', 'readme.txt has no "Requires at least:" header.' );
-	}
-}
-
-$ci_path = $root . '/.github/workflows/ci.yml';
-
-if ( is_file( $ci_path ) ) {
-	if ( preg_match( '/wp:\s*\[([^\]]*)\]/', (string) file_get_contents( $ci_path ), $m )
-		&& preg_match_all( "/'([^']+)'/", $m[1], $vm ) ) {
-		$matrix = $vm[1];
-	} else {
-		$add( 'warning', 'wp-tested', 'Could not parse the WordPress version matrix in ci.yml, so the readme range could not be verified.' );
-	}
-}
-
-// 7.1 and 7.1.0 are the same release: wordpress.org ships X.Y for a ".0"
-// release while wordpress-develop tags it X.Y.0, and install-wp-tests.sh
-// already normalises between them.
-$normalise = static fn( string $v ): string => (string) preg_replace( '/^(\d+\.\d+)\.0$/', '$1', trim( $v ) );
-
-if ( $matrix ) {
-	usort( $matrix, 'version_compare' );
-	$ci_floor   = $normalise( (string) reset( $matrix ) );
-	$ci_ceiling = $normalise( (string) end( $matrix ) );
-
-	if ( $tested_up_to !== null && $normalise( $tested_up_to ) !== $ci_ceiling ) {
-		$add(
-			'error',
-			'wp-tested',
-			"readme.txt says \"Tested up to: $tested_up_to\" but the highest WordPress in the CI matrix is $ci_ceiling. "
-			. 'Raise both together — the readme claim should not outrun what the suite has actually run against.'
-		);
-	}
-
-	if ( $requires_at_least !== null && $normalise( $requires_at_least ) !== $ci_floor ) {
-		$add(
-			'error',
-			'wp-tested',
-			"readme.txt says \"Requires at least: $requires_at_least\" but the lowest WordPress in the CI matrix is $ci_floor. "
-			. 'A floor nothing runs against is a guess, and it is the claim that fatals for real users rather than only affecting search.'
-		);
-	}
-}
-
+// ── Check 12: retired ─────────────────────────────────────────────────────────
+// The readme's WordPress range against CI moved to bin/versions.php, which
+// reads every workflow, Plugin Check's WordPress version included.
 
 // ── Check 13: a server-honoured block attribute must be settable ─────────────
 // render.php reading an attribute the editor never declares means the field it

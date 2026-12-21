@@ -56,7 +56,7 @@ if [[ ! -f "$ROOT/.distignore" ]]; then
 fi
 
 # The plugin header is the single source of truth for the version
-# (bin/validate-config.php check 8 enforces that everything else agrees).
+# (bin/versions.php check enforces that everything else agrees).
 VERSION="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([^[:space:]]*\).*/\1/p'  "$MAIN_FILE" | head -1)"
 if [[ -z "$VERSION" ]]; then
 	echo "Error: could not read the Version header from $(basename "$MAIN_FILE")." >&2

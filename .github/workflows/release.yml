@@ -36,6 +36,7 @@ on:
       - .distignore
       - bin/build-dist.sh
       - bin/validate-config.php
+      - bin/versions.php
       - readme.txt
       - shelterkit-pets.php
 
@@ -48,24 +49,24 @@ jobs:
     if: github.event_name == 'pull_request'
     # An exact tag of jwincek/shelterkit-dev, never @main: Dependabot
     # proposes newer ones. See that repository's README and CHANGELOG.
-    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.1.0
+    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.2.0
     with:
       slug: shelterkit-pets
       dry-run: true
-      pre-build-command: php bin/validate-config.php
+      pre-build-command: bin/versions.php check && php bin/validate-config.php
 
   publish:
     name: Release
     if: github.event_name != 'pull_request'
     permissions:
       contents: write
-    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.1.0
+    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.2.0
     with:
       slug: shelterkit-pets
       tag: ${{ inputs.tag }}
-      # Proves the header, the version constant, readme.txt's Stable tag,
-      # package.json and every block.json agree with each other (check 8).
-      pre-build-command: php bin/validate-config.php
+      # Proves the tag, the header, the version constant, readme.txt's Stable
+      # tag, package.json, every block.json and the blueprint agree.
+      pre-build-command: bin/versions.php check "$TAG" && php bin/validate-config.php
     # Until these exist the deploy is skipped and everything else still runs.
     # Before adding them, confirm the slug WordPress.org assigned is
     # shelterkit-pets.
