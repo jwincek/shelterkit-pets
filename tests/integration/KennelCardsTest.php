@@ -31,8 +31,9 @@ final class KennelCardsTest extends PetTestCase {
 	 * @return mixed
 	 */
 	private function call( string $method, ...$args ) {
-		return ( new ReflectionMethod( Petsync_Kennel_Cards::class, $method ) )
-			->invoke( $this->cards, ...$args );
+		$reflection = new ReflectionMethod( Petsync_Kennel_Cards::class, $method );
+		// PHP 8.6 deprecates passing an object for a static method.
+		return $reflection->invoke( $reflection->isStatic() ? null : $this->cards, ...$args );
 	}
 
 	/**

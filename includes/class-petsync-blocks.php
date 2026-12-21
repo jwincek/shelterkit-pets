@@ -22,7 +22,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Petsync_Blocks {
 
-	public const NAMESPACE = 'petsync';
+	/**
+	 * The prefix of every block name, script handle and style handle Pets
+	 * registers.
+	 *
+	 * @since 3.4.0
+	 */
+	public const BLOCK_NAMESPACE = 'petsync';
+
+	/**
+	 * The old name for BLOCK_NAMESPACE, kept for code outside Pets.
+	 *
+	 * PHP 8.6 deprecates a class constant called "namespace", so on PHP 8.6
+	 * declaring this one prints a deprecation notice. It goes in the next
+	 * major release (#240).
+	 *
+	 * @deprecated 3.4.0 Use Petsync_Blocks::BLOCK_NAMESPACE.
+	 */
+	public const NAMESPACE = self::BLOCK_NAMESPACE;
 
 	/**
 	 * The shared greys, borders and surfaces every block stylesheet uses (#170).
@@ -550,7 +567,7 @@ class Petsync_Blocks {
 	public static function apply_accent_support( $block_type, $attributes ): array {
 		if (
 			! $block_type instanceof WP_Block_Type
-			|| ! str_starts_with( (string) $block_type->name, self::NAMESPACE . '/' )
+			|| ! str_starts_with( (string) $block_type->name, self::BLOCK_NAMESPACE . '/' )
 			|| ! isset( $block_type->attributes['accentColor'] )
 			|| ! is_array( $attributes )
 		) {
@@ -624,7 +641,7 @@ class Petsync_Blocks {
 	public static function apply_size_support( $block_type, $attributes ): array {
 		if (
 			! $block_type instanceof WP_Block_Type
-			|| ! str_starts_with( (string) $block_type->name, self::NAMESPACE . '/' )
+			|| ! str_starts_with( (string) $block_type->name, self::BLOCK_NAMESPACE . '/' )
 			|| ! block_has_support( $block_type, array( 'typography', 'fontSize' ) )
 			|| ! is_array( $attributes )
 			|| ! self::has_chosen_size( $attributes )
@@ -819,7 +836,7 @@ class Petsync_Blocks {
 	 * @return mixed The block, unchanged.
 	 */
 	public function note_pet_block( mixed $parsed_block ): mixed {
-		if ( is_array( $parsed_block ) && str_starts_with( (string) ( $parsed_block['blockName'] ?? '' ), self::NAMESPACE . '/' ) ) {
+		if ( is_array( $parsed_block ) && str_starts_with( (string) ( $parsed_block['blockName'] ?? '' ), self::BLOCK_NAMESPACE . '/' ) ) {
 			$this->rendered_pet_block = true;
 
 			if ( did_action( 'wp_enqueue_scripts' ) ) {
@@ -845,7 +862,7 @@ class Petsync_Blocks {
 
 		// Enqueue minimal styles.
 		wp_enqueue_style(
-			self::NAMESPACE . '-frontend',
+			self::BLOCK_NAMESPACE . '-frontend',
 			PETSYNC_URL . 'assets/css/frontend.css',
 			array( self::TOKENS_STYLE ),
 			PETSYNC_VERSION
@@ -875,7 +892,7 @@ class Petsync_Blocks {
 		// never matched: a pet block in a post or on a classic theme's page
 		// went without the global store.
 		$post = get_post();
-		if ( $post && str_contains( $post->post_content, '<!-- wp:' . self::NAMESPACE . '/' ) ) {
+		if ( $post && str_contains( $post->post_content, '<!-- wp:' . self::BLOCK_NAMESPACE . '/' ) ) {
 			return true;
 		}
 
@@ -906,7 +923,7 @@ class Petsync_Blocks {
 	public function enqueue_editor_assets(): void {
 		// Main blocks registration script.
 		wp_enqueue_script(
-			self::NAMESPACE . '-blocks-editor',
+			self::BLOCK_NAMESPACE . '-blocks-editor',
 			PETSYNC_URL . 'assets/js/blocks-editor.js',
 			array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-server-side-render', 'wp-data', 'wp-core-data' ),
 			PETSYNC_VERSION,
@@ -917,7 +934,7 @@ class Petsync_Blocks {
 		// editor shows a bound block's saved content, which on the kennel card
 		// is empty — see Editor_Preview for why the server cannot cover this.
 		wp_enqueue_script(
-			self::NAMESPACE . '-bindings-editor',
+			self::BLOCK_NAMESPACE . '-bindings-editor',
 			PETSYNC_URL . 'assets/js/bindings-editor.js',
 			array( 'wp-blocks' ),
 			PETSYNC_VERSION,
@@ -925,14 +942,14 @@ class Petsync_Blocks {
 		);
 
 		wp_add_inline_script(
-			self::NAMESPACE . '-bindings-editor',
+			self::BLOCK_NAMESPACE . '-bindings-editor',
 			'window.petsyncPreviewPet = ' . wp_json_encode( $this->get_preview_binding_data() ) . ';',
 			'before'
 		);
 
 		// Slider block editor controls.
 		wp_enqueue_script(
-			self::NAMESPACE . '-slider-editor',
+			self::BLOCK_NAMESPACE . '-slider-editor',
 			PETSYNC_URL . 'blocks/pet-slider/editor.js',
 			array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-hooks', 'wp-compose', 'wp-data' ),
 			PETSYNC_VERSION,
@@ -941,7 +958,7 @@ class Petsync_Blocks {
 
 		// Listing grid block editor controls.
 		wp_enqueue_script(
-			self::NAMESPACE . '-listing-grid-editor',
+			self::BLOCK_NAMESPACE . '-listing-grid-editor',
 			PETSYNC_URL . 'blocks/pet-listing-grid/editor.js',
 			array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n', 'wp-hooks', 'wp-compose' ),
 			PETSYNC_VERSION,
@@ -951,7 +968,7 @@ class Petsync_Blocks {
 		// The Accent panel under Styles, for every pet block that has the
 		// setting (#168).
 		wp_enqueue_script(
-			self::NAMESPACE . '-accent-editor',
+			self::BLOCK_NAMESPACE . '-accent-editor',
 			PETSYNC_URL . 'assets/js/accent-editor.js',
 			array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-i18n', 'wp-hooks', 'wp-compose' ),
 			PETSYNC_VERSION,
@@ -961,7 +978,7 @@ class Petsync_Blocks {
 		// The class that lets a chosen Size reach the text inside a pet block
 		// while editing (#169). No strings, so no translations.
 		wp_enqueue_script(
-			self::NAMESPACE . '-size-editor',
+			self::BLOCK_NAMESPACE . '-size-editor',
 			PETSYNC_URL . 'assets/js/size-editor.js',
 			array( 'wp-blocks', 'wp-element', 'wp-hooks', 'wp-compose' ),
 			PETSYNC_VERSION,
@@ -972,12 +989,12 @@ class Petsync_Blocks {
 		// only once its handle is tied to the text domain. Without this the
 		// editor stays in English however much of it has been translated.
 		foreach ( array( '-blocks-editor', '-slider-editor', '-listing-grid-editor', '-accent-editor' ) as $suffix ) {
-			wp_set_script_translations( self::NAMESPACE . $suffix, 'shelterkit-pets' );
+			wp_set_script_translations( self::BLOCK_NAMESPACE . $suffix, 'shelterkit-pets' );
 		}
 
 		// Binding helper sidebar script.
 		wp_enqueue_script(
-			self::NAMESPACE . '-binding-helper',
+			self::BLOCK_NAMESPACE . '-binding-helper',
 			PETSYNC_URL . 'assets/js/editor.js',
 			array( 'wp-plugins', 'wp-editor', 'wp-element', 'wp-components', 'wp-data' ),
 			PETSYNC_VERSION,
@@ -985,7 +1002,7 @@ class Petsync_Blocks {
 		);
 
 		wp_localize_script(
-			self::NAMESPACE . '-binding-helper',
+			self::BLOCK_NAMESPACE . '-binding-helper',
 			'petsyncEditor',
 			array(
 				'bindingKeys' => $this->get_binding_keys(),
@@ -1008,7 +1025,7 @@ class Petsync_Blocks {
 		}
 
 		wp_enqueue_style(
-			self::NAMESPACE . '-editor',
+			self::BLOCK_NAMESPACE . '-editor',
 			PETSYNC_URL . 'assets/css/editor.css',
 			array( self::TOKENS_STYLE ),
 			PETSYNC_VERSION

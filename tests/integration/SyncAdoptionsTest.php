@@ -325,7 +325,9 @@ final class SyncAdoptionsTest extends PetTestCase {
 	 * @return mixed
 	 */
 	private function sync_step( string $step, ...$args ) {
-		return ( new ReflectionMethod( Petsync_Sync::class, $step ) )->invoke( new Petsync_Sync(), ...$args );
+		$method = new ReflectionMethod( Petsync_Sync::class, $step );
+		// PHP 8.6 deprecates passing an object for a static method.
+		return $method->invoke( $method->isStatic() ? null : new Petsync_Sync(), ...$args );
 	}
 
 	/**

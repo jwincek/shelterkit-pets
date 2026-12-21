@@ -77,8 +77,8 @@ final class ThemeColorTokensTest extends PetTestCase {
 	}
 
 	public function tear_down(): void {
-		wp_dequeue_style( \Petsync_Blocks::NAMESPACE . '-frontend' );
-		wp_dequeue_style( \Petsync_Blocks::NAMESPACE . '-editor' );
+		wp_dequeue_style( \Petsync_Blocks::BLOCK_NAMESPACE . '-frontend' );
+		wp_dequeue_style( \Petsync_Blocks::BLOCK_NAMESPACE . '-editor' );
 		wp_dequeue_script_module( 'petsync-store' );
 		$GLOBALS['wp_interactivity'] = $this->saved_interactivity;
 		$GLOBALS['current_screen']   = $this->saved_screen; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- test fixture, restored.
@@ -172,7 +172,7 @@ final class ThemeColorTokensTest extends PetTestCase {
 		$blocks->note_pet_block( array( 'blockName' => 'petsync/pet-slider' ) );
 		$blocks->enqueue_interactivity();
 
-		$style = wp_styles()->query( \Petsync_Blocks::NAMESPACE . '-frontend' );
+		$style = wp_styles()->query( \Petsync_Blocks::BLOCK_NAMESPACE . '-frontend' );
 		$this->assertNotFalse( $style );
 		$this->assertContains( \Petsync_Blocks::TOKENS_STYLE, $style->deps );
 	}
@@ -186,7 +186,7 @@ final class ThemeColorTokensTest extends PetTestCase {
 
 		( new \Petsync_Blocks() )->enqueue_canvas_styles();
 
-		$style = wp_styles()->query( \Petsync_Blocks::NAMESPACE . '-editor' );
+		$style = wp_styles()->query( \Petsync_Blocks::BLOCK_NAMESPACE . '-editor' );
 		$this->assertNotFalse( $style );
 		$this->assertContains( \Petsync_Blocks::TOKENS_STYLE, $style->deps );
 	}

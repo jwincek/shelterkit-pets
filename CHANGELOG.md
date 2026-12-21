@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`Petsync_Blocks::BLOCK_NAMESPACE`**, the prefix of every block name,
+  script handle and style handle Pets registers (`petsync`). Pets now uses
+  it in place of `Petsync_Blocks::NAMESPACE`.
+
+### Deprecated
+- **`Petsync_Blocks::NAMESPACE`.** Use `Petsync_Blocks::BLOCK_NAMESPACE`,
+  which has the same value. PHP 8.6 deprecates a class constant called
+  `namespace`, so on PHP 8.6 declaring it prints a deprecation notice on any
+  request that loads the block class. Pets no longer reads it, but code
+  outside Pets may, so it stays until the next major release (#240).
+
 ### Internal
 - `bin/bump-version.php` and the config validator's version checks (8 and 12)
   are replaced by `bin/versions.php`, the version script the ShelterKit
@@ -47,6 +59,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   checks that every built PHP file parses on PHP 8.1. `bin/versions.php` reads
   the WordPress versions CI tests from `ci.yml`'s `wp-versions`. Both
   workflows' shelterkit-dev pins move to v1.4.0.
+- Tests no longer print PHP 8.5 and 8.6 deprecation notices: one
+  `setAccessible()` call is gone, and the test helpers that call private
+  sync and kennel card methods pass `null` to `ReflectionMethod::invoke()`
+  for static ones. A new test checks that `Petsync_Blocks::NAMESPACE` still
+  equals `BLOCK_NAMESPACE`; it goes with the constant.
 
 ## [3.3.0] - 2026-12-18
 
