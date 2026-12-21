@@ -47,7 +47,7 @@ final class GlobalStoreLoadTest extends PetTestCase {
 	public function tear_down(): void {
 		$GLOBALS['wp_interactivity'] = $this->saved_interactivity;
 		$this->set_enqueue_count( $this->saved_enqueue_count );
-		wp_dequeue_style( \Petsync_Blocks::NAMESPACE . '-frontend' );
+		wp_dequeue_style( \Petsync_Blocks::BLOCK_NAMESPACE . '-frontend' );
 		wp_dequeue_script_module( 'petsync-store' );
 		parent::tear_down();
 	}
@@ -73,7 +73,7 @@ final class GlobalStoreLoadTest extends PetTestCase {
 	private function loaded(): bool {
 		$state = wp_interactivity_state( 'petsync' );
 
-		return isset( $state['comparisonMax'] ) && wp_style_is( \Petsync_Blocks::NAMESPACE . '-frontend', 'enqueued' );
+		return isset( $state['comparisonMax'] ) && wp_style_is( \Petsync_Blocks::BLOCK_NAMESPACE . '-frontend', 'enqueued' );
 	}
 
 	private function view_post( string $content ): void {

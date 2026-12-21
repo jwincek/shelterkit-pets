@@ -78,7 +78,6 @@ final class LabelsTest extends PetTestCase {
 
 	public function test_the_pet_editors_fields_and_panels_are_translated(): void {
 		$method = new ReflectionMethod( Petsync_Pet_Fields::class, 'get_panel_config' );
-		$method->setAccessible( true );
 		$config = $method->invoke( new Petsync_Pet_Fields() );
 
 		$groups = array_column( $config['groups'], 'label', 'slug' );
