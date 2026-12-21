@@ -130,8 +130,9 @@
 	color: #1e1e1e;
 }
 
+/* Opaque, so the contrast doesn't depend on the photo underneath (#217). */
 .pet-gallery__badge--bonded {
-	background: rgba(155, 81, 224, 0.75);
+	background: #7e3ac9;
 }
 
 .pet-gallery__badge--special-needs {
@@ -140,15 +141,15 @@
 }
 
 .pet-gallery__badge--status-available {
-	background: rgba(0, 208, 132, 0.75);
+	background: #2e7d32;
 }
 
 .pet-gallery__badge--status-pending {
-	background: rgba(255, 105, 0, 0.8);
+	background: #bf360c;
 }
 
 .pet-gallery__badge--status-adopted {
-	background: rgba(6, 147, 227, 0.75);
+	background: #1565c0;
 }
 
 .pet-gallery__badge--age {

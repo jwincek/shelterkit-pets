@@ -48,8 +48,10 @@
 	letter-spacing: 0.5px;
 }
 
+/* Status colors are fixed, because they mean something, and dark enough for
+ * white text at 4.5:1 or better (#217). */
 .pet-card__status--available {
-	background: var(--wp--preset--color--vivid-green-cyan, #00a32a);
+	background: #2e7d32;
 	color: #fff;
 }
 
@@ -59,7 +61,7 @@
 }
 
 .pet-card__status--adopted {
-	background: var(--wp--preset--color--vivid-cyan-blue, #0693e3);
+	background: #1565c0;
 	color: #fff;
 }
 

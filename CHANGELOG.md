@@ -19,6 +19,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   request that loads the block class. Pets no longer reads it, but code
   outside Pets may, so it stays until the next major release (#240).
 
+### Fixed
+- **Pet Card shows its pet in the editor.** In a Query Loop of pets on a
+  page or post, every Pet Card previewed as "Block rendered as empty",
+  because the preview asked for the page rather than the pet. It now
+  previews the pet, and where there is no pet to show it says what the
+  card needs. Pet Slider's similar pets mode previews against the pet it is
+  placed with in the same way. (#219)
+- **Status and species badges are readable on every theme.** Their text now
+  reaches 4.5:1 against its background, as WCAG asks. Available and New,
+  white on the theme's light green, measured 2.0:1; they and the other
+  badges keep their meaning in darker shades: green, blue, deep orange,
+  purple and blue-grey. The Bird badge keeps its orange with dark text. The
+  pet page's photo badges are opaque, so a light photo no longer washes
+  them out. Pet Health's Yes and No text is mixed toward the theme's text
+  color, so it reads on light and dark styles alike. (#217)
+
 ### Internal
 - `bin/bump-version.php` and the config validator's version checks (8 and 12)
   are replaced by `bin/versions.php`, the version script the ShelterKit
