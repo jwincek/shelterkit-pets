@@ -11,6 +11,10 @@
 #
 # db-host may be "host", "host:port", or "host:/path/to/mysqld.sock".
 # Honors WP_CORE_DIR / WP_TESTS_DIR env vars for install locations.
+#
+# Shared by the ShelterKit plugins. The canonical copy lives in
+# https://github.com/jwincek/shelterkit-dev; plugins carry the copy from the
+# release their workflows pin, unchanged. Change it there.
 ###############################################################################
 
 set -euo pipefail
@@ -19,7 +23,7 @@ DB_NAME="${1:-}"
 DB_USER="${2:-}"
 DB_PASS="${3:-}"
 DB_HOST="${4:-localhost}"
-WP_VERSION="${5:-7.1}"
+WP_VERSION="${5:-7.2}"
 
 if [ -z "$DB_NAME" ] || [ -z "$DB_USER" ]; then
 	echo "usage: $0 <db-name> <db-user> <db-pass> [db-host] [wp-version]" >&2

@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   deploy. New: `readme.txt`'s `Stable tag` is checked against the tag as well,
   the zip is kept with the workflow run, and a pull request that changes the
   release setup or the version gets a dry run that publishes nothing.
+- `bin/install-wp-tests.sh` is now a copy of the script shared in
+  jwincek/shelterkit-dev 1.1.0, made and checked by the new
+  `bin/sync-shelterkit-dev.sh` and a new CI job, along with the shared
+  `bin/check-screenshots.sh`. The test installer's default WordPress version
+  is now 7.2; CI always names one. The release workflow's pin moves to
+  v1.1.0, which changes nothing in it.
 
 ## [3.3.0] - 2026-12-18
 

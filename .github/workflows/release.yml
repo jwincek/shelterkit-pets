@@ -48,7 +48,7 @@ jobs:
     if: github.event_name == 'pull_request'
     # An exact tag of jwincek/shelterkit-dev, never @main: Dependabot
     # proposes newer ones. See that repository's README and CHANGELOG.
-    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.0.0
+    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.1.0
     with:
       slug: shelterkit-pets
       dry-run: true
@@ -59,7 +59,7 @@ jobs:
     if: github.event_name != 'pull_request'
     permissions:
       contents: write
-    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.0.0
+    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.1.0
     with:
       slug: shelterkit-pets
       tag: ${{ inputs.tag }}
