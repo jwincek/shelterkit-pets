@@ -1853,7 +1853,7 @@
 			} );
 
 			// Default InnerBlocks template:
-			//   core/group (card — navy gradient, white text)
+			//   core/group (card — colored by style.css from the accent)
 			//     core/group (content column — vertical flex)
 			//       core/heading (bound to adoption_title)
 			//       core/group (fee row — horizontal flex)
@@ -1866,13 +1866,6 @@
 					'core/group',
 					{
 						className: 'pet-adoption-cta__card',
-						style: {
-							color: {
-								gradient:
-									'linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%)',
-								text: '#ffffff',
-							},
-						},
 					},
 					[
 						[

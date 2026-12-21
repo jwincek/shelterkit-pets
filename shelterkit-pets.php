@@ -297,7 +297,7 @@ function petsync_init(): void {
 // picks the highest on plugins_loaded. Nothing here depends on a sibling plugin
 // being installed: alone, this copy simply wins.
 require_once PETSYNC_DIR . 'includes/shelterkit/class-shelterkit-profile-versions.php';
-ShelterKit_Profile_Versions::register( '1.5.0', PETSYNC_DIR . 'includes/shelterkit/class-shelterkit-profile.php' );
+ShelterKit_Profile_Versions::register( '1.6.0', PETSYNC_DIR . 'includes/shelterkit/class-shelterkit-profile.php' );
 
 /**
  * The structured-data toggle, rendered inside the shared Shelter Details form.

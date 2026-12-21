@@ -333,7 +333,7 @@
 	padding: 0.75rem 1.5rem;
 	font-size: calc(0.9375 * var(--petsync-base-size));
 	font-weight: 500;
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-radius: 8px;
 	text-decoration: none;
@@ -342,7 +342,7 @@
 
 .pet-slider__view-all-btn:hover {
 	background: var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 }
 
 /* ============================================
@@ -812,7 +812,7 @@
 	padding: 0.75rem 1.5rem;
 	font-size: var(--petsync-base-size);
 	font-weight: 600;
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-radius: 8px;
 	text-decoration: none;
@@ -821,7 +821,7 @@
 
 .pet-slider__hero-btn:hover {
 	background: var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	transform: translateY(-2px);
 	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }

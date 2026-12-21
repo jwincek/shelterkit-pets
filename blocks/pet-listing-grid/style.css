@@ -54,7 +54,7 @@
 	border: none;
 	border-radius: var(--wp--custom--border-radius, 4px);
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	cursor: pointer;
 	transition: background 0.15s ease;
 }
@@ -243,7 +243,7 @@
 	height: 20px;
 	padding: 0 5px;
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	font-size: calc(0.6875 * var(--petsync-base-size));
 	font-weight: 700;
 	border-radius: 10px;
@@ -304,7 +304,7 @@
 .pet-listing-grid__compat-chip.is-active {
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 }
 
 .pet-listing-grid__compat-chip-icon {
@@ -1003,7 +1003,7 @@
 .pet-listing-grid__empty-reset {
 	padding: 0.25rem var(--wp--preset--spacing--30, 1rem);
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	border: none;
 	border-radius: var(--wp--custom--border-radius, 4px);
 	cursor: pointer;
@@ -1156,7 +1156,7 @@ a.pet-listing-grid__page:hover {
 .pet-listing-grid__page--current {
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	font-weight: 600;
 	cursor: default;
 }
@@ -1246,7 +1246,7 @@ a.pet-listing-grid__page:hover {
 	.pet-listing-grid__filter-toggle.is-open {
 		background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 		border-color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-		color: #fff;
+		color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	}
 
 	.pet-listing-grid__filter-toggle-count {
@@ -1257,7 +1257,7 @@ a.pet-listing-grid__page:hover {
 		height: 20px;
 		padding: 0 5px;
 		background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-		color: #fff;
+		color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 		font-size: calc(0.6875 * var(--petsync-base-size));
 		font-weight: 700;
 		border-radius: 10px;

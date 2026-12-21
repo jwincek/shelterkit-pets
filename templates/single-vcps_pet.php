@@ -94,8 +94,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 			<!-- wp:petsync/pet-adoption-cta -->
 
-			<!-- wp:group {"className":"pet-adoption-cta__card","style":{"color":{"gradient":"linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%)","text":"#ffffff"}}} -->
-			<div class="wp-block-group pet-adoption-cta__card has-text-color has-background" style="color:#ffffff;background:linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%)">
+			<!-- wp:group {"className":"pet-adoption-cta__card"} -->
+			<div class="wp-block-group pet-adoption-cta__card">
 
 				<!-- wp:group {"className":"pet-adoption-cta__content","layout":{"type":"flex","orientation":"vertical","flexWrap":"nowrap"}} -->
 				<div class="wp-block-group pet-adoption-cta__content">

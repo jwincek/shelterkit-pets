@@ -108,7 +108,7 @@
 	height: 20px;
 	padding: 0 6px;
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	font-size: 0.75rem;
 	font-weight: 600;
 	border-radius: 10px;
@@ -233,12 +233,12 @@
 .pet-filters__chip:has(.pet-filters__chip-input:checked) {
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 }
 
 .pet-filters__chip:has(.pet-filters__chip-input:checked):hover {
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	opacity: 0.9;
 }
 
@@ -282,7 +282,7 @@
 .pet-filters__submit {
 	padding: var(--wp--preset--spacing--20, 0.5rem) var(--wp--preset--spacing--40, 1.5rem);
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	border: none;
 	border-radius: var(--wp--custom--border-radius, 4px);
 	font-size: var(--wp--preset--font-size--small, 0.875rem);

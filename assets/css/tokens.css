@@ -47,35 +47,37 @@
 
 	/*
 	 * The accent (#168): buttons, links, selected filters and highlights.
-	 * Rules read it as
+	 * Rules read it, its hover shade and the text on it as
 	 *
 	 *     var(--petsync-accent, var(--petsync-accent-theme, #2271b1))
+	 *     var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96))
+	 *     var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff))
 	 *
-	 * --petsync-accent is set only when someone chose a color: on :root from
-	 * the shelter's Brand color (Shelter Details), or on a block's wrapper
-	 * from that block's Styles → Accent, which wins inside it. With neither,
-	 * a theme that defines a "primary" color keeps the blocks on it, as
-	 * before; other themes get the blue.
+	 * --petsync-accent is set on a block's wrapper from that block's
+	 * Styles → Accent, which wins inside it. Otherwise the accent is the one
+	 * every ShelterKit block shares, which Shelter Details prints on :root
+	 * (#12): the shelter's Brand color, else the theme's own button colors.
+	 * Its text color is chosen to read on it and on its hover shade.
 	 *
-	 * The two below have no fallback on purpose. When the theme has no
-	 * primary color they are invalid, so a rule's own fallback applies:
-	 * the blue, or currentColor for focus outlines.
+	 * The three below have no fallback on purpose. When Shelter Details
+	 * prints no accent, as on a classic theme with no Brand color, they are
+	 * invalid, so a rule's own fallback applies: the blue and white text, or
+	 * currentColor for focus outlines.
 	 */
-	--petsync-accent-theme: var(--wp--preset--color--primary);
-
-	/* The darker shade for hover and pressed states: the theme's own
-	   primary-dark, else its primary darkened as a chosen accent is. */
-	--petsync-accent-theme-dark: var(--wp--preset--color--primary-dark, color-mix(in srgb, var(--wp--preset--color--primary) 85%, #000));
+	--petsync-accent-theme: var(--shelterkit-accent);
+	--petsync-accent-theme-dark: var(--shelterkit-accent-hover);
+	--petsync-on-accent-theme: var(--shelterkit-on-accent);
 }
 
 /*
- * A chosen accent's darker shade, worked out where the accent is set: a
- * block's wrapper carries it in its style attribute. On :root the Brand
- * color's inline style sets both. Rules read it as
- * var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96)).
+ * A block's own accent: its darker shade, worked out where the accent is
+ * set, in the wrapper's style attribute, and its text. The text stays white,
+ * as before: the shared text color was chosen for the shared accent, not
+ * for this one.
  */
 [style*="--petsync-accent"] {
 	--petsync-accent-dark: color-mix(in srgb, var(--petsync-accent) 85%, #000);
+	--petsync-on-accent: #fff;
 }
 
 /*

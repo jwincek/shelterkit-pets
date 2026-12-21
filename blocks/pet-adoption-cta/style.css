@@ -35,8 +35,16 @@
 }
 
 /* Card — rendered as a core/group with class pet-adoption-cta__card.
- * The group handles its own background gradient and text color via
- * native WP color supports. We set the grid layout and spacing here. */
+ * Its colors follow the accent (#233): a gradient from the hover shade to
+ * the accent, with the text chosen for both. With no accent at all, it is
+ * the navy it always was. :where() keeps a background or text color that
+ * staff pick for the group, which core writes as classes or inline styles,
+ * ahead of these. */
+:where(.pet-adoption-cta__card) {
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
+	background: linear-gradient(135deg, var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #1e3a5f)) 0%, var(--petsync-accent, var(--petsync-accent-theme, #2d5a87)) 100%);
+}
+
 .pet-adoption-cta__card {
 	display: grid;
 	gap: 1.5rem;

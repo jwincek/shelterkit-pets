@@ -35,8 +35,8 @@ final class ThemeColorTokensTest extends PetTestCase {
 	 *
 	 * Only base and contrast exist in every theme. The vivid colors are in
 	 * core's default palette, which every site defines, so they are fixed
-	 * status colors in practice. The theme's primary color is read once, in
-	 * tokens.css, as the accent's last step before the blue (#168).
+	 * status colors in practice. The accent comes from Shelter Details'
+	 * --shelterkit-accent, not a theme color (shelterkit-profile#12).
 	 */
 	private const ALLOWED_COLOR_PRESETS = array(
 		'base',
@@ -218,8 +218,9 @@ final class ThemeColorTokensTest extends PetTestCase {
 	 */
 	public function test_every_token_used_is_defined(): void {
 		$tokens = array_merge( $this->variables_set( 'assets/css/tokens.css' ), self::SET_BY_SERVER );
-		// 5 greys and surfaces (#170), 4 accent (#168), 3 text size (#169).
-		$this->assertCount( 12, $tokens );
+		// 5 greys and surfaces (#170), 6 accent (#168, and its text for
+		// shelterkit-profile#12), 3 text size (#169).
+		$this->assertCount( 14, $tokens );
 
 		$used = 0;
 		foreach ( $this->stylesheets() as $file ) {

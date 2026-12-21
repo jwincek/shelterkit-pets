@@ -66,7 +66,7 @@
 .pet-compare-btn[aria-pressed="true"] {
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 }
 
 .pet-compare-btn:focus-visible {
