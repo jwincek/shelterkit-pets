@@ -64,6 +64,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sync and kennel card methods pass `null` to `ReflectionMethod::invoke()`
   for static ones. A new test checks that `Petsync_Blocks::NAMESPACE` still
   equals `BLOCK_NAMESPACE`; it goes with the constant.
+- Code comments and tests no longer name a particular shelter or use its
+  pet records. The figures the comments cite stay, the bonded-pair and
+  attribute tests use invented names and record IDs, and the Shelter
+  Details tests use an invented shelter's name, address and phone.
 
 ## [3.3.0] - 2026-12-18
 

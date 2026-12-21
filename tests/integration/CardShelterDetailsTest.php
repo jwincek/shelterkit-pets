@@ -57,16 +57,16 @@ final class CardShelterDetailsTest extends PetTestCase {
 	public function test_a_filled_profile_composes_one_line(): void {
 		\ShelterKit_Profile::save(
 			array(
-				'street_address' => '286 South Main Street',
-				'locality'       => 'Seneca',
+				'street_address' => '120 Mill Street',
+				'locality'       => 'Riverbend',
 				'region'         => 'PA',
-				'postal_code'    => '16346',
-				'phone'          => '814-677-4040',
+				'postal_code'    => '16000',
+				'phone'          => '202-555-0142',
 			)
 		);
 
 		$this->assertSame(
-			'286 South Main Street, Seneca, PA 16346 · 814-677-4040',
+			'120 Mill Street, Riverbend, PA 16000 · 202-555-0142',
 			$this->binding( 'contact' )
 		);
 	}
@@ -75,9 +75,9 @@ final class CardShelterDetailsTest extends PetTestCase {
 	 * A phone but no address must not print a leading separator.
 	 */
 	public function test_a_partial_profile_does_not_print_a_stray_separator(): void {
-		\ShelterKit_Profile::save( array( 'phone' => '814-677-4040' ) );
+		\ShelterKit_Profile::save( array( 'phone' => '202-555-0142' ) );
 
-		$this->assertSame( '814-677-4040', $this->binding( 'contact' ) );
+		$this->assertSame( '202-555-0142', $this->binding( 'contact' ) );
 	}
 
 	/**
@@ -86,9 +86,9 @@ final class CardShelterDetailsTest extends PetTestCase {
 	 * still render a contact line.
 	 */
 	public function test_the_name_alone_does_not_produce_a_contact_line(): void {
-		\ShelterKit_Profile::save( array( 'name' => 'Venango County Humane Society' ) );
+		\ShelterKit_Profile::save( array( 'name' => 'Riverbend Animal Shelter' ) );
 
-		$this->assertSame( 'Venango County Humane Society', $this->binding( 'name' ) );
+		$this->assertSame( 'Riverbend Animal Shelter', $this->binding( 'name' ) );
 		$this->assertSame( '', $this->binding( 'contact' ) );
 	}
 

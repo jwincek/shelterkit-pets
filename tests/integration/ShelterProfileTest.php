@@ -86,9 +86,9 @@ final class ShelterProfileTest extends PetTestCase {
 	}
 
 	public function test_an_explicit_name_wins_over_the_site_title(): void {
-		\ShelterKit_Profile::save( array( 'name' => 'Venango County Humane Society' ) );
+		\ShelterKit_Profile::save( array( 'name' => 'Riverbend Animal Shelter' ) );
 
-		$this->assertSame( 'Venango County Humane Society', \ShelterKit_Profile::get( 'name' ) );
+		$this->assertSame( 'Riverbend Animal Shelter', \ShelterKit_Profile::get( 'name' ) );
 	}
 
 	/**
@@ -103,7 +103,7 @@ final class ShelterProfileTest extends PetTestCase {
 		\ShelterKit_Profile::save( array( 'name' => 'Somewhere' ) );
 		$this->assertFalse( \ShelterKit_Profile::has_contact_details(), 'a name alone is not contact details' );
 
-		\ShelterKit_Profile::save( array( 'phone' => '814-677-4040' ) );
+		\ShelterKit_Profile::save( array( 'phone' => '202-555-0142' ) );
 		$this->assertTrue( \ShelterKit_Profile::has_contact_details() );
 	}
 
@@ -114,18 +114,18 @@ final class ShelterProfileTest extends PetTestCase {
 	public function test_the_address_line_skips_what_is_missing(): void {
 		\ShelterKit_Profile::save(
 			array(
-				'street_address' => '286 South Main Street',
-				'locality'       => 'Seneca',
+				'street_address' => '120 Mill Street',
+				'locality'       => 'Riverbend',
 				'region'         => 'PA',
-				'postal_code'    => '16346',
+				'postal_code'    => '16000',
 			)
 		);
-		$this->assertSame( '286 South Main Street, Seneca, PA 16346', \ShelterKit_Profile::address_line() );
+		$this->assertSame( '120 Mill Street, Riverbend, PA 16000', \ShelterKit_Profile::address_line() );
 
 		// Since 1.3.0 a save keeps whatever it was not given, so start over.
 		delete_option( \ShelterKit_Profile::OPTION );
-		\ShelterKit_Profile::save( array( 'locality' => 'Seneca' ) );
-		$this->assertSame( 'Seneca', \ShelterKit_Profile::address_line() );
+		\ShelterKit_Profile::save( array( 'locality' => 'Riverbend' ) );
+		$this->assertSame( 'Riverbend', \ShelterKit_Profile::address_line() );
 
 		delete_option( \ShelterKit_Profile::OPTION );
 		$this->assertSame( '', \ShelterKit_Profile::address_line() );
@@ -136,7 +136,7 @@ final class ShelterProfileTest extends PetTestCase {
 	public function test_unknown_keys_are_dropped_rather_than_stored(): void {
 		\ShelterKit_Profile::save(
 			array(
-				'phone' => '814-677-4040',
+				'phone' => '202-555-0142',
 				'evil'  => 'anything',
 			)
 		);
@@ -154,7 +154,7 @@ final class ShelterProfileTest extends PetTestCase {
 		update_option(
 			\ShelterKit_Profile::OPTION,
 			array(
-				'phone'        => '814-677-4040',
+				'phone'        => '202-555-0142',
 				'future_field' => 'kept',
 			)
 		);
@@ -171,7 +171,7 @@ final class ShelterProfileTest extends PetTestCase {
 	 * than kept by the merge.
 	 */
 	public function test_a_field_posted_empty_is_cleared(): void {
-		\ShelterKit_Profile::save( array( 'phone' => '814-677-4040' ) );
+		\ShelterKit_Profile::save( array( 'phone' => '202-555-0142' ) );
 		\ShelterKit_Profile::save( array( 'phone' => '' ) );
 
 		$this->assertSame( '', \ShelterKit_Profile::get( 'phone' ) );

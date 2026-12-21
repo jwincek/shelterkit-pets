@@ -95,7 +95,7 @@ final class CsvRoundTripTest extends PetTestCase {
 
 	/**
 	 * Every term, joined with the separator the gallery already uses. 45 of
-	 * VCHS's 54 listed pets have more than one colour.
+	 * one shelter's 54 listed pets have more than one colour.
 	 */
 	public function test_every_term_survives_not_just_the_first(): void {
 		$pet = $this->chipped_pet( 'RT-TERMS' );
@@ -139,8 +139,9 @@ final class CsvRoundTripTest extends PetTestCase {
 
 	/**
 	 * The importer required numerical_age to be a number, but the field is
-	 * shown as written, and Petstablished writes "6 years, 1 months". Every
-	 * pet in a real export of a synced shelter failed on it: 54 of 54 at VCHS.
+	 * shown as written, and Petstablished writes "6 years, 1 months". Every pet
+	 * in a real export of a synced shelter failed on it: 54 of 54 at one
+	 * shelter.
 	 */
 	public function test_an_age_in_words_imports(): void {
 		$report = Importer::run( "name,numerical_age\nSalsa,\"11 Months, 1 Week and 4 Days\"\n", array( 'commit' => true ) );
@@ -301,9 +302,9 @@ final class CsvRoundTripTest extends PetTestCase {
 	}
 
 	/**
-	 * VCHS has 50 animals with an old draft copy carrying the same microchip.
-	 * Matching on the microchip alone picked the stale copy over the pet the
-	 * row was exported from. The exported id names the right one.
+	 * One shelter has 50 animals with an old draft copy carrying the same
+	 * microchip. Matching on the microchip alone picked the stale copy over the
+	 * pet the row was exported from. The exported id names the right one.
 	 */
 	public function test_the_exported_id_wins_over_an_old_copy_with_the_same_microchip(): void {
 		$old     = $this->chipped_pet(

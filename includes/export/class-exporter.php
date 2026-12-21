@@ -105,8 +105,8 @@ class Exporter {
 	 *
 	 * The hydrated entity carries only the first, which is what a pet card
 	 * shows. An export that used it dropped a mixed breed's second breed and
-	 * all but one colour, which is most pets: 45 of VCHS's 54 listed pets have
-	 * more than one colour.
+	 * all but one colour, which is most pets: 45 of one shelter's 54 listed
+	 * pets have more than one colour.
 	 *
 	 * @param int    $post_id  Post ID.
 	 * @param string $taxonomy Taxonomy.

@@ -32,12 +32,12 @@ final class AnimalShelterSchemaTest extends PetTestCase {
 	private function fill_profile(): void {
 		\ShelterKit_Profile::save(
 			array(
-				'name'           => 'Venango County Humane Society',
-				'street_address' => '286 South Main Street',
-				'locality'       => 'Seneca',
+				'name'           => 'Riverbend Animal Shelter',
+				'street_address' => '120 Mill Street',
+				'locality'       => 'Riverbend',
 				'region'         => 'PA',
-				'postal_code'    => '16346',
-				'phone'          => '814-677-4040',
+				'postal_code'    => '16000',
+				'phone'          => '202-555-0142',
 			)
 		);
 	}
@@ -97,8 +97,8 @@ final class AnimalShelterSchemaTest extends PetTestCase {
 		$this->assertSame( 'https://schema.org', $data['@context'] );
 		$this->assertSame( 'AnimalShelter', $data['@type'] );
 		$this->assertSame( 'PostalAddress', $data['address']['@type'] );
-		$this->assertSame( 'Seneca', $data['address']['addressLocality'] );
-		$this->assertSame( '814-677-4040', $data['telephone'] );
+		$this->assertSame( 'Riverbend', $data['address']['addressLocality'] );
+		$this->assertSame( '202-555-0142', $data['telephone'] );
 		$this->assertArrayNotHasKey( 'email', $data, 'an unset field must be omitted, not emitted empty' );
 		$this->assertArrayNotHasKey( 'taxID', $data, 'an unset Tax ID must be omitted, not emitted empty' );
 	}
@@ -119,7 +119,7 @@ final class AnimalShelterSchemaTest extends PetTestCase {
 	 * containing nothing but its own @type.
 	 */
 	public function test_an_address_with_no_parts_is_omitted_entirely(): void {
-		\ShelterKit_Profile::save( array( 'phone' => '814-677-4040' ) );
+		\ShelterKit_Profile::save( array( 'phone' => '202-555-0142' ) );
 
 		$this->assertArrayNotHasKey( 'address', (array) Animal_Shelter::data() );
 	}
@@ -134,7 +134,7 @@ final class AnimalShelterSchemaTest extends PetTestCase {
 		\ShelterKit_Profile::save(
 			array(
 				'name'  => 'Shelter</script><script>alert(1)</script>',
-				'phone' => '814-677-4040',
+				'phone' => '202-555-0142',
 			)
 		);
 		$this->enable();
@@ -177,7 +177,7 @@ final class AnimalShelterSchemaTest extends PetTestCase {
 			array( '@type' => 'WebSite' ),
 			array(
 				'@type' => 'Organization',
-				'name'  => 'VCHS',
+				'name'  => 'RAS',
 			),
 			array( '@type' => 'WebPage' ),
 		);
@@ -185,7 +185,7 @@ final class AnimalShelterSchemaTest extends PetTestCase {
 		$after = Animal_Shelter::refine_graph( $graph );
 
 		$this->assertSame( array( 'WebSite', 'AnimalShelter', 'WebPage' ), array_column( $after, '@type' ) );
-		$this->assertSame( 'VCHS', $after[1]['name'], 'the rest of the node must survive' );
+		$this->assertSame( 'RAS', $after[1]['name'], 'the rest of the node must survive' );
 	}
 
 	public function test_the_graph_shape_handles_a_type_list(): void {

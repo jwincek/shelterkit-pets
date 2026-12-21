@@ -6,10 +6,10 @@
  * its provider snapshot. The sync derived them before storing that snapshot.
  * So a new pet got none, and stayed that way, because later syncs skip a pet
  * whose data has not changed. A changed pet got terms from its previous
- * snapshot, one sync behind. On vchs-test the newest pet, Bolta, was missing
+ * snapshot, one sync behind. On a test site the newest pet, Tansy, was missing
  * from the "Good with dogs" filter although Petstablished says she is.
  *
- * Records here are Bolta's, as Petstablished sends them.
+ * Records here are Tansy's, as Petstablished sends them.
  *
  * @package ShelterKit_Pets
  */
@@ -23,18 +23,18 @@ use ReflectionMethod;
 
 final class SyncAttributeTermsTest extends PetTestCase {
 
-	private const RECORD_ID = 2862646;
+	private const RECORD_ID = 9100051;
 
 	/**
-	 * @param array<string, mixed> $changes Fields that differ from Bolta's.
+	 * @param array<string, mixed> $changes Fields that differ from Tansy's.
 	 * @return array<string, mixed> One pet as the Petstablished API sends it.
 	 */
 	private function record( array $changes = array() ): array {
 		return array_merge(
 			array(
 				'id'                    => self::RECORD_ID,
-				'name'                  => 'Bolta',
-				'description'           => '<p>Bolta is a sweetheart.</p>',
+				'name'                  => 'Tansy',
+				'description'           => '<p>Tansy is a sweetheart.</p>',
 				'is_ok_with_other_dogs' => 'Yes',
 				'is_ok_with_other_cats' => 'Not Sure',
 				'is_ok_with_other_kids' => 'Yes',
@@ -92,7 +92,7 @@ final class SyncAttributeTermsTest extends PetTestCase {
 	}
 
 	/**
-	 * The shelter learns Bolta does not get on with dogs after all, and that
+	 * The shelter learns Tansy does not get on with dogs after all, and that
 	 * she is fine with cats. The terms follow this sync's data, not the last.
 	 */
 	public function test_a_changed_pet_gets_terms_from_its_new_data(): void {

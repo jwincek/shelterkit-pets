@@ -124,16 +124,16 @@ final class TristateTest extends TestCase {
 	}
 
 	/**
-	 * The real Spike: recorded as unsafe with everything, must claim nothing.
+	 * A real case: a pet recorded as unsafe with everything must claim nothing.
 	 */
 	public function test_a_pet_unsafe_with_everything_claims_nothing(): void {
-		$spike = array(
+		$pet = array(
 			'ok_with_dogs' => Pet_Hydrator::resolve_tristate( 'No' ),
 			'ok_with_cats' => Pet_Hydrator::resolve_tristate( 'No' ),
 			'ok_with_kids' => Pet_Hydrator::resolve_tristate( 'No' ),
 		);
 
-		$this->assertSame( '', self::compatibility( $spike ) );
+		$this->assertSame( '', self::compatibility( $pet ) );
 	}
 
 	/**
