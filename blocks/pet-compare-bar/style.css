@@ -75,7 +75,7 @@
 	margin: 0 auto 0.75rem;
 	padding: 10px 16px;
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	border: none;
 	border-radius: 24px;
 	font-size: 0.8125rem;
@@ -335,7 +335,7 @@
 .pet-compare-bar__btn--primary {
 	flex: 1;
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 }
 
 .pet-compare-bar__btn--primary:hover {

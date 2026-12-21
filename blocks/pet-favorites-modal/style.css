@@ -267,7 +267,7 @@
 	padding: 0.5rem 1.25rem;
 	font-size: 0.875rem;
 	font-weight: 600;
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-radius: var(--wp--custom--border-radius, 8px);
 	text-decoration: none;

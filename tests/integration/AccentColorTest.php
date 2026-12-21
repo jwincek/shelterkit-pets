@@ -1,6 +1,7 @@
 <?php
 /**
- * Pet blocks take an accent: their own, or the shelter's Brand color.
+ * Pet blocks take an accent: their own, or the one every ShelterKit block
+ * shares.
  *
  * Issue #168. 102 rules took the accent from the theme's "primary" color,
  * which Twenty Twenty-Five, Twenty Twenty-Four and Ipsum do not define, so
@@ -8,9 +9,12 @@
  * shelter's colors. Now:
  *
  * - a block's own Styles → Accent is written on its wrapper as
- *   --petsync-accent, by a block support, as core writes a block's colors;
- * - the shelter's Brand color, from Shelter Details, sets it on :root;
- * - with neither, a theme's primary color still applies, else one blue.
+ *   --petsync-accent, by a block support, as core writes a block's colors,
+ *   with white text as before;
+ * - otherwise the block takes the shared accent that Shelter Details prints
+ *   on :root since 1.6.0 (shelterkit-profile#12): the shelter's Brand color,
+ *   else the theme's button colors, with a text color that reads on it;
+ * - with neither, the blue and white text.
  *
  * The colors on the page were measured in a browser. This guards what the
  * server writes, because it goes into a style attribute and a stylesheet.
@@ -51,6 +55,9 @@ final class AccentColorTest extends PetTestCase {
 	 * follow only the Brand color, with no way to give it its own.
 	 */
 	public function test_every_block_whose_styles_use_the_accent_has_the_setting(): void {
+		// The Adopt card is a core Group, whose own Color settings give it
+		// other colors, and the button inside it takes the card's (#233).
+		$card    = array( 'petsync/pet-adoption-cta', 'petsync/adoption-action' );
 		$checked = 0;
 		foreach ( glob( PETSYNC_DIR . 'blocks/*/style.css' ) as $css ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a stylesheet inside this plugin.
@@ -58,6 +65,9 @@ final class AccentColorTest extends PetTestCase {
 				continue;
 			}
 			$name = 'petsync/' . basename( dirname( $css ) );
+			if ( in_array( $name, $card, true ) ) {
+				continue;
+			}
 			$type = WP_Block_Type_Registry::get_instance()->get_registered( $name );
 
 			$this->assertNotNull( $type, "{$name} is not registered" );
@@ -155,7 +165,116 @@ final class AccentColorTest extends PetTestCase {
 		$this->assertStringNotContainsString( '--petsync-accent', $html );
 	}
 
-	// ─── The Brand color ───────────────────────────────────────────────────
+	// ─── The shared accent ─────────────────────────────────────────────────
+
+	/**
+	 * tokens.css reads Shelter Details' three custom properties, without
+	 * fallbacks, so a rule's own fallback applies when none is printed.
+	 */
+	public function test_the_tokens_read_the_shared_accent(): void {
+		$tokens = $this->css( 'assets/css/tokens.css' );
+
+		$this->assertMatchesRegularExpression( '/--petsync-accent-theme:\s*var\(--shelterkit-accent\);/', $tokens );
+		$this->assertMatchesRegularExpression( '/--petsync-accent-theme-dark:\s*var\(--shelterkit-accent-hover\);/', $tokens );
+		$this->assertMatchesRegularExpression( '/--petsync-on-accent-theme:\s*var\(--shelterkit-on-accent\);/', $tokens );
+		$this->assertStringNotContainsString( '--wp--preset--color--primary', $tokens, 'the theme\'s primary is no longer a fallback' );
+	}
+
+	/**
+	 * The shared text color was chosen for the shared accent, so a block with
+	 * its own accent sets its own: white, as before.
+	 */
+	public function test_a_block_with_its_own_accent_keeps_white_text(): void {
+		$this->assertMatchesRegularExpression(
+			'/\[style\*="--petsync-accent"\]\s*\{[^}]*--petsync-on-accent:\s*#fff;/',
+			$this->css( 'assets/css/tokens.css' )
+		);
+	}
+
+	/**
+	 * Every rule that puts text on the accent takes the text color chosen
+	 * for it (#216), not a fixed white.
+	 */
+	public function test_text_on_the_accent_uses_the_text_chosen_for_it(): void {
+		$on      = 'var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff))';
+		$checked = 0;
+		$files   = array_merge( glob( PETSYNC_DIR . 'blocks/*/style.css' ), array( PETSYNC_DIR . 'assets/css/frontend.css' ) );
+		foreach ( $files as $path ) {
+			$file = substr( $path, strlen( PETSYNC_DIR ) );
+			preg_match_all( '/([^{}]+)\{([^{}]*)\}/', $this->css( $file ), $rules, PREG_SET_ORDER );
+			foreach ( $rules as $rule ) {
+				if ( ! preg_match( '/background(?:-color|-image)?\s*:[^;]*--petsync-accent/', $rule[2] ) ) {
+					continue;
+				}
+				if ( ! preg_match( '/(?<![-\w])color\s*:\s*([^;]+);/', $rule[2], $color ) ) {
+					continue;
+				}
+				$this->assertSame( $on, trim( $color[1] ), $file . ': ' . trim( $rule[1] ) );
+				++$checked;
+			}
+		}
+		$this->assertGreaterThanOrEqual( 28, $checked );
+	}
+
+	public function test_the_plugin_adds_no_brand_color_style_of_its_own(): void {
+		\ShelterKit_Profile::save( array( 'brand_color' => '#7b2cbf' ) );
+		wp_styles()->remove( \Petsync_Blocks::TOKENS_STYLE );
+		// Registering again, with a Brand color set, repeats the blocks too.
+		$this->setExpectedIncorrectUsage( 'WP_Block_Type_Registry::register' );
+		( new \Petsync_Blocks() )->register_blocks();
+
+		$this->assertFalse( wp_styles()->get_data( \Petsync_Blocks::TOKENS_STYLE, 'after' ) );
+	}
+
+	/**
+	 * Pets carries Shelter Details 1.6.0, so the copy that loads prints the
+	 * accent tokens.css reads.
+	 */
+	public function test_shelter_details_prints_the_shared_accent(): void {
+		\ShelterKit_Profile::save( array( 'brand_color' => '#7b2cbf' ) );
+		\ShelterKit_Profile::enqueue_accent_style();
+
+		$this->assertTrue( version_compare( \ShelterKit_Profile::VERSION, '1.6.0', '>=' ) );
+		$this->assertSame(
+			array( ':root{--shelterkit-accent:#7b2cbf;--shelterkit-on-accent:#ffffff;--shelterkit-accent-hover:#8f4cc9;}' ),
+			wp_styles()->get_data( \ShelterKit_Profile::ACCENT_STYLE, 'after' )
+		);
+	}
+
+	// ─── The Adopt card (#233) ─────────────────────────────────────────────
+
+	public function test_the_adopt_card_has_no_fixed_colors(): void {
+		$template = $this->css( 'templates/single-vcps_pet.php' );
+		$editor   = $this->css( 'assets/js/blocks-editor.js' );
+
+		$this->assertMatchesRegularExpression( '/<!-- wp:group \{"className":"pet-adoption-cta__card"\} -->/', $template );
+		$this->assertStringNotContainsString( 'linear-gradient', $template );
+		$this->assertStringNotContainsString( '#1e3a5f', $editor, 'the editor\'s template for a new card' );
+	}
+
+	public function test_the_adopt_card_follows_the_accent_unless_staff_color_it(): void {
+		$css = $this->css( 'blocks/pet-adoption-cta/style.css' );
+
+		$this->assertMatchesRegularExpression( '/:where\(\.pet-adoption-cta__card\)\s*\{[^}]*--petsync-accent/', $css );
+		$this->assertMatchesRegularExpression( '/:where\(\.pet-adoption-cta__card\)\s*\{[^}]*color:\s*var\(--petsync-on-accent/', $css );
+		$this->assertMatchesRegularExpression( '/:where\(\.pet-adoption-cta__card\)\s*\{[^}]*#1e3a5f[^}]*#2d5a87/', $css, 'navy with no accent at all, as before' );
+	}
+
+	public function test_the_adopt_button_reverses_the_cards_colors(): void {
+		$css = $this->css( 'blocks/adoption-action/style.css' );
+
+		$this->assertMatchesRegularExpression( '/\.pet-adoption-cta__action-btn\s*\{[^}]*background:\s*var\(--petsync-on-accent/', $css );
+		$this->assertMatchesRegularExpression( '/\.pet-adoption-cta__action-btn\s*\{[^}]*color:\s*var\(--pet-cta-btn-color,\s*var\(--petsync-accent/', $css );
+	}
+
+	// ─── Deprecated ────────────────────────────────────────────────────────
+
+	public function test_the_deprecated_helpers_hand_over_to_shelter_details(): void {
+		\ShelterKit_Profile::save( array( 'brand_color' => '#7B2CBF' ) );
+
+		$this->assertSame( '#7b2cbf', \Petsync_Blocks::brand_color() );
+		$this->assertSame( \ShelterKit_Profile::block_color( 'vividRed', null ), \Petsync_Blocks::block_color( 'vividRed', null ) );
+	}
 
 	public function test_no_brand_color_adds_no_stylesheet(): void {
 		$this->assertSame( '', \Petsync_Blocks::brand_color_css() );
@@ -177,5 +296,10 @@ final class AccentColorTest extends PetTestCase {
 		update_option( \ShelterKit_Profile::OPTION, array( 'brand_color' => 'red}body{display:none' ) );
 
 		$this->assertSame( '', \Petsync_Blocks::brand_color_css() );
+	}
+
+	private function css( string $file ): string {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a file inside this plugin.
+		return (string) file_get_contents( PETSYNC_DIR . $file );
 	}
 }

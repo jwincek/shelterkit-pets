@@ -455,7 +455,7 @@
 
 /* Compare active — blue translucent */
 .pet-actions--overlay .pet-actions__button--compare.is-active {
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	background: color-mix(in srgb, var(--petsync-accent, var(--petsync-accent-theme, #2271b1)) 85%, transparent);
 }
 

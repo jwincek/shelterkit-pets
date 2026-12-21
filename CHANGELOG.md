@@ -5,6 +5,42 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **Pet blocks share one accent with every ShelterKit block.** Shelter
+  Details 1.6.0 prints it: the shelter's Brand color, or with none, the
+  theme's own button colors (shelterkit-profile#12). Pets no longer prints
+  its own Brand color style. A block's own Accent still wins inside it.
+  - **Without a Brand color the blocks change color** on a theme with a
+    `theme.json`: they take its button colors instead of its "primary"
+    color or the blue. On Twenty Twenty-Five and Twenty Twenty-Four that is
+    near-black, on Twenty Twenty-Three lime with black text, on Ipsum dark
+    grey. A classic theme keeps the blue.
+- **The Adopt card on a pet's page follows the accent** instead of its fixed
+  navy gradient, and its button reverses the card's colors. With no accent
+  at all it stays navy. A pet template edited in the Site Editor keeps the
+  navy gradient in its saved copy until the template is reset or the card
+  is recolored. (#233)
+- Shelter Details is now 1.6.0.
+
+### Fixed
+- **Text on the accent is readable on any Brand color.** Buttons, selected
+  filters and badges on the accent put white text on a dark color and black
+  text on a light one, chosen to reach 4.5:1 on the color and on its hover
+  shade. They were always white, which a light Brand color or a light theme
+  color such as Twenty Twenty-Three's lime made unreadable. A block's own
+  Accent keeps white text. (#216, the white-text half; accent-colored
+  text on dark styles is still open)
+
+### Deprecated
+- **`Petsync_Blocks::block_color()`, `hex_color()`, `brand_color()` and
+  `brand_color_css()`.** Use `ShelterKit_Profile::block_color()` and
+  `ShelterKit_Profile::brand_color()`, shared by every ShelterKit plugin.
+  Pets no longer calls them, and nothing prints `brand_color_css()` any
+  more. They stay until the next major release, with
+  `Petsync_Blocks::NAMESPACE` (#240).
+
 ## [3.4.0] - 2026-12-21
 
 ### Added

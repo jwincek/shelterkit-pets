@@ -116,9 +116,9 @@ On a classic theme, some things still work: pet blocks placed on a page, includi
 
 = Can the blocks use my shelter's colors? =
 
-Yes. Set a **Brand color** under **Settings → Shelter Details**, and every pet block uses it for buttons, links, selected filters and highlights. To give one block a different color, select it and choose **Accent** on the block's **Styles** tab; a color from your theme's palette follows the theme if the palette changes later. With neither set, the blocks use your theme's "primary" color if it has one, and otherwise a blue.
+Yes. Set a **Brand color** under **Settings → Shelter Details**, and every pet block uses it for buttons, links, selected filters and highlights, as other ShelterKit plugins do. To give one block a different color, select it and choose **Accent** on the block's **Styles** tab; a color from your theme's palette follows the theme if the palette changes later. With neither set, the blocks use your theme's button colors, and on a classic theme a blue.
 
-Buttons print white text on this color, so pick a shade dark enough to read: Shelter Details warns you when white text on your color falls below the usual contrast guideline, and the block's Accent panel does the same.
+Text on buttons in your Brand color is white or black, whichever is easier to read on it. A block's own Accent always gets white text, so pick a shade dark enough to read: its Accent panel warns you when white text on it falls below the usual contrast guideline.
 
 = Can I make the text in a block bigger or smaller? =
 

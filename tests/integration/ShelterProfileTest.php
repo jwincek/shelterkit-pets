@@ -216,7 +216,7 @@ final class ShelterProfileTest extends PetTestCase {
 	 * it and keep the fields 1.3.0 (Tax ID) and 1.4.0 (Brand color) added.
 	 */
 	public function test_this_plugin_carries_the_copy_with_the_brand_color(): void {
-		$this->assertSame( '1.5.0', \ShelterKit_Profile::VERSION );
+		$this->assertSame( '1.6.0', \ShelterKit_Profile::VERSION );
 		$this->assertTrue( version_compare( \ShelterKit_Profile::VERSION, '1.4.0', '>' ), 'must outrank the copy in ShelterKit Donations' );
 		$this->assertArrayHasKey( 'tax_id', \ShelterKit_Profile::fields(), "1.3.0's Tax ID must not be lost" );
 		$this->assertSame(

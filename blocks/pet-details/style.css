@@ -640,7 +640,7 @@ a.pet-details__breadcrumb-item:hover {
 .pet-details .pet-adopt-button .wp-block-button__link,
 .pet-details .wp-block-button.pet-adopt-button .wp-block-button__link {
 	background: linear-gradient(135deg, var(--petsync-accent, var(--petsync-accent-theme, #2271b1)) 0%, var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96)) 100%);
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	padding: 0.875rem 1.5rem;
 	font-weight: 600;
 	border-radius: 8px;

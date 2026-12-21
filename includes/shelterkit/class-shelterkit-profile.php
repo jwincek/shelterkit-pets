@@ -32,8 +32,12 @@
  * that loads registers both, and shelterkit-profile-bindings.js beside this
  * file gives the editor the values.
  *
+ * Since 1.6.0 the Brand color is one accent for every plugin and the theme.
+ * The copy that loads prints it as custom properties, with a text color that
+ * reads on it, and falls back to the theme's own button colors.
+ *
  * @package ShelterKit
- * @version 1.5.0
+ * @version 1.6.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -46,7 +50,7 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 	 */
 	class ShelterKit_Profile {
 
-		public const VERSION = '1.5.0';
+		public const VERSION = '1.6.0';
 
 		/**
 		 * The block bindings source. Stored in post content by every block
@@ -62,6 +66,32 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 		 * @since 1.5.0
 		 */
 		public const EDITOR_SCRIPT = 'shelterkit-profile-bindings';
+
+		/**
+		 * The style handle that prints the accent's custom properties. It has
+		 * no file: the properties are its inline style, printed only when
+		 * there is an accent. A plugin's stylesheet needs no dependency on it,
+		 * because custom properties apply whichever stylesheet prints first.
+		 *
+		 * @since 1.6.0
+		 */
+		public const ACCENT_STYLE = 'shelterkit-accent';
+
+		/**
+		 * How far the hover shade moves from the accent: the other color's
+		 * share, as in color-mix().
+		 *
+		 * @since 1.6.0
+		 */
+		private const HOVER_MIX = 0.15;
+
+		/**
+		 * The WCAG contrast that text on the accent must reach: the guideline
+		 * for ordinary text.
+		 *
+		 * @since 1.6.0
+		 */
+		private const TEXT_CONTRAST = 4.5;
 
 		/**
 		 * The blocks a link field fills in: the attribute is their url.
@@ -203,16 +233,8 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 		 * @param string $hex A color sanitize_color() accepted.
 		 */
 		public static function white_text_contrast( string $hex ): float {
-			$hex = ltrim( $hex, '#' );
-			if ( 3 === strlen( $hex ) ) {
-				$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
-			}
-			$luminance = 0.0;
-			foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $weight ) {
-				$c          = hexdec( substr( $hex, $i * 2, 2 ) ) / 255;
-				$luminance += $weight * ( $c <= 0.03928 ? $c / 12.92 : ( ( $c + 0.055 ) / 1.055 ) ** 2.4 );
-			}
-			return 1.05 / ( $luminance + 0.05 );
+			$color = self::parse_hex( $hex );
+			return 1.05 / ( ( null === $color ? 0.0 : self::luminance( $color ) ) + 0.05 );
 		}
 
 		/**
@@ -484,18 +506,16 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 									<?php if ( 'name' === $field ) : ?>
 										<p class="description"><?php esc_html_e( 'Leave blank to use the site title.', 'shelterkit-pets' ); ?></p>
 									<?php elseif ( 'brand_color' === $field ) : ?>
-										<p class="description" id="shelterkit_brand_color_help"><?php esc_html_e( 'Buttons, links and highlights in ShelterKit blocks. A block\'s own Accent color, under Styles, wins over it. Leave blank to keep the colors the blocks have now.', 'shelterkit-pets' ); ?></p>
-										<?php if ( '' !== $profile[ $field ] && self::white_text_contrast( $profile[ $field ] ) < 4.5 ) : ?>
+										<p class="description" id="shelterkit_brand_color_help"><?php esc_html_e( 'Buttons, links and highlights in ShelterKit blocks. A block\'s own Accent color, under Styles, wins over it. Leave blank to use the theme\'s button colors, or the blocks\' own colors where the theme has none.', 'shelterkit-pets' ); ?></p>
+										<?php if ( '' !== $profile[ $field ] && self::white_text_contrast( $profile[ $field ] ) < self::TEXT_CONTRAST ) : ?>
 											<p class="description">
-												<strong>
-													<?php
-													printf(
-														/* translators: %s: contrast ratio, such as 3.2 */
-														esc_html__( 'White text on this color is %s:1, below the 4.5:1 guideline, so text on buttons may be hard to read. A darker shade is easier.', 'shelterkit-pets' ),
-														esc_html( number_format_i18n( self::white_text_contrast( $profile[ $field ] ), 1 ) )
-													);
-													?>
-												</strong>
+												<?php
+												printf(
+													/* translators: %s: contrast ratio, such as 3.2 */
+													esc_html__( 'White text on this color is %s:1, below the 4.5:1 guideline, so ShelterKit blocks put black text on it.', 'shelterkit-pets' ),
+													esc_html( number_format_i18n( self::white_text_contrast( $profile[ $field ] ), 1 ) )
+												);
+												?>
 											</p>
 										<?php endif; ?>
 									<?php endif; ?>
@@ -528,7 +548,7 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 
 		/**
 		 * Hook the Shelter Details screen, the bindings source, the editor
-		 * script and the patterns in.
+		 * script, the patterns and the accent in.
 		 *
 		 * Runs when this file is loaded. The registry loads only the winning
 		 * copy, so whichever plugin carries the newest profile registers them,
@@ -540,6 +560,8 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 			add_action( 'init', array( self::class, 'register_block_bindings' ) );
 			add_action( 'init', array( self::class, 'register_patterns' ) );
 			add_action( 'enqueue_block_editor_assets', array( self::class, 'enqueue_editor_script' ) );
+			// The front end and, since WordPress 6.3, the editor's canvas.
+			add_action( 'enqueue_block_assets', array( self::class, 'enqueue_accent_style' ) );
 			add_filter( 'render_block', array( self::class, 'hide_blocks_bound_to_blank_fields' ), 10, 2 );
 			add_action( 'admin_menu', array( self::class, 'register_settings_page' ) );
 			// Old addresses: 7.2 reports a page that does not exist under the
@@ -1034,6 +1056,253 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 				);
 			}
 			return self::block( 'core/buttons', array(), '<div class="wp-block-buttons">', $inner, '</div>' );
+		}
+
+		// ─── The accent ─────────────────────────────────────────────────────
+
+		/**
+		 * The shelter's Brand color, or ''.
+		 *
+		 * Checked again here, not only when saved: the option can be written
+		 * by other means, and the value is printed into stylesheets.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @return string A lowercase hex color, or '' when none is set.
+		 */
+		public static function brand_color(): string {
+			return self::sanitize_color( self::get( 'brand_color' ) );
+		}
+
+		/**
+		 * The accent every ShelterKit block uses, the text on it, and its hover
+		 * shade.
+		 *
+		 * The accent is the Brand color. Without one, it is the theme's own
+		 * button background, with the theme's button text when that reads on
+		 * it. Palette colors such as primary or accent-1 are often too light
+		 * to carry text, but a theme's button colors are chosen as a pair, and
+		 * they include changes made in the Site Editor. Only a theme with a
+		 * theme.json counts: a classic theme styles its buttons in its own CSS,
+		 * and global styles would give WordPress's default button color.
+		 *
+		 * The text is white when it reaches 4.5:1 on the accent, and black
+		 * otherwise: black always does when white does not. The hover shade is
+		 * the accent moved 15% toward the text, or 15% away from it when that
+		 * would take the text below 4.5:1, so the text reads on both.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @return array<string, string> `accent`, `on_accent` and `accent_hover`
+		 *                               as lowercase six-digit hex colors, and
+		 *                               `source`, 'brand' or 'theme'. Empty when
+		 *                               there is neither.
+		 */
+		public static function accent_colors(): array {
+			$brand = self::parse_hex( self::brand_color() );
+			if ( null !== $brand ) {
+				return self::accent_set( $brand, null, 'brand' );
+			}
+			return self::theme_accent();
+		}
+
+		/**
+		 * A color chosen in a block attribute, as a CSS value.
+		 *
+		 * A palette color is stored as its slug and written as the palette's
+		 * custom property, so the block follows the theme when the palette
+		 * changes. A custom color must be a hex color, with or without alpha,
+		 * since the editor's color picker can store either. The value goes
+		 * into a style attribute, where a `;` would add declarations of its own.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param mixed $slug   Palette slug, as withColors() stores it.
+		 * @param mixed $custom Custom color.
+		 * @return string A CSS color, or '' when neither is one.
+		 */
+		public static function block_color( $slug, $custom ): string {
+			if ( is_string( $slug ) && '' !== $slug ) {
+				$slug = _wp_to_kebab_case( $slug );
+				if ( 1 === preg_match( '/^[a-z0-9-]+$/', $slug ) ) {
+					return 'var(--wp--preset--color--' . $slug . ')';
+				}
+			}
+			return is_string( $custom ) && 1 === preg_match( '/^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $custom ) ? $custom : '';
+		}
+
+		/**
+		 * Print the accent's custom properties, when there is an accent.
+		 *
+		 * @since 1.6.0
+		 */
+		public static function enqueue_accent_style(): void {
+			$colors = self::accent_colors();
+			if ( ! $colors ) {
+				return;
+			}
+			wp_register_style( self::ACCENT_STYLE, false, array(), self::VERSION );
+			wp_enqueue_style( self::ACCENT_STYLE );
+			wp_add_inline_style(
+				self::ACCENT_STYLE,
+				':root{--shelterkit-accent:' . $colors['accent'] . ';--shelterkit-on-accent:' . $colors['on_accent'] . ';--shelterkit-accent-hover:' . $colors['accent_hover'] . ';}'
+			);
+		}
+
+		/**
+		 * The accent from the theme's button colors, or nothing.
+		 *
+		 * A background with transparency is flattened onto the page's, and
+		 * text with transparency onto the background. With no background, a
+		 * fully transparent one, or one that is not a hex color (a gradient,
+		 * currentColor), there is no accent and each plugin keeps its own.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @return array<string, string>
+		 */
+		private static function theme_accent(): array {
+			if ( ! wp_theme_has_theme_json() ) {
+				return array();
+			}
+
+			$resolve    = array( 'transforms' => array( 'resolve-variables' ) );
+			$button     = wp_get_global_styles( array( 'elements', 'button', 'color' ), $resolve );
+			$button     = is_array( $button ) ? $button : array();
+			$background = self::parse_hex( $button['background'] ?? null );
+			if ( null === $background || 0.0 === $background[3] ) {
+				return array();
+			}
+			if ( $background[3] < 1.0 ) {
+				$page = self::parse_hex( wp_get_global_styles( array( 'color', 'background' ), $resolve ) );
+				if ( null === $page || $page[3] < 1.0 ) {
+					return array();
+				}
+				$background = self::mix( $page, $background, $background[3] );
+			}
+
+			$text = self::parse_hex( $button['text'] ?? null );
+			if ( null !== $text ) {
+				$text = self::mix( $background, $text, $text[3] );
+			}
+
+			return self::accent_set( $background, $text, 'theme' );
+		}
+
+		/**
+		 * The accent, its text and its hover shade, as accent_colors() returns
+		 * them.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param array<int, float|int>      $accent Opaque accent.
+		 * @param array<int, float|int>|null $text   Opaque text to keep if it
+		 *                                           reads on the accent.
+		 * @param string                     $source 'brand' or 'theme'.
+		 * @return array<string, string>
+		 */
+		private static function accent_set( array $accent, ?array $text, string $source ): array {
+			$white = array( 255, 255, 255, 1.0 );
+			$black = array( 0, 0, 0, 1.0 );
+
+			if ( null === $text || self::contrast( $text, $accent ) < self::TEXT_CONTRAST ) {
+				$text = self::contrast( $white, $accent ) >= self::TEXT_CONTRAST ? $white : $black;
+			}
+
+			$hover = self::mix( $accent, $text, self::HOVER_MIX );
+			if ( self::contrast( $text, $hover ) < self::TEXT_CONTRAST ) {
+				$away  = self::luminance( $accent ) < self::luminance( $text ) ? $black : $white;
+				$hover = self::mix( $accent, $away, self::HOVER_MIX );
+			}
+
+			return array(
+				'accent'       => self::hex( $accent ),
+				'on_accent'    => self::hex( $text ),
+				'accent_hover' => self::hex( $hover ),
+				'source'       => $source,
+			);
+		}
+
+		/**
+		 * A 3-, 4-, 6- or 8-digit hex color as red, green, blue (0–255) and
+		 * alpha (0–1), or null.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param mixed $value Candidate.
+		 * @return array<int, float|int>|null
+		 */
+		private static function parse_hex( $value ): ?array {
+			if ( ! is_string( $value ) || 1 !== preg_match( '/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', trim( $value ), $match ) ) {
+				return null;
+			}
+			$hex = $match[1];
+			if ( strlen( $hex ) <= 4 ) {
+				$hex = implode( '', array_map( static fn( string $digit ): string => $digit . $digit, str_split( $hex ) ) );
+			}
+			$alpha = 8 === strlen( $hex ) ? hexdec( substr( $hex, 6, 2 ) ) / 255 : 1.0;
+			return array( hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ), (float) $alpha );
+		}
+
+		/**
+		 * Two colors mixed in sRGB, as color-mix() does, rounded to whole
+		 * channels so that what is measured is what is printed.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param array<int, float|int> $base  The first color.
+		 * @param array<int, float|int> $other The second color.
+		 * @param float                 $share The second color's share, 0–1.
+		 * @return array<int, float|int> An opaque color.
+		 */
+		private static function mix( array $base, array $other, float $share ): array {
+			$out = array();
+			for ( $i = 0; $i < 3; $i++ ) {
+				$out[] = (int) round( $base[ $i ] * ( 1 - $share ) + $other[ $i ] * $share );
+			}
+			$out[] = 1.0;
+			return $out;
+		}
+
+		/**
+		 * A color's relative luminance, by the WCAG formula.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param array<int, float|int> $color Opaque color.
+		 */
+		private static function luminance( array $color ): float {
+			$luminance = 0.0;
+			foreach ( array( 0.2126, 0.7152, 0.0722 ) as $i => $weight ) {
+				$c          = $color[ $i ] / 255;
+				$luminance += $weight * ( $c <= 0.03928 ? $c / 12.92 : ( ( $c + 0.055 ) / 1.055 ) ** 2.4 );
+			}
+			return $luminance;
+		}
+
+		/**
+		 * The WCAG contrast ratio of two opaque colors.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param array<int, float|int> $first  A color.
+		 * @param array<int, float|int> $second Another.
+		 */
+		private static function contrast( array $first, array $second ): float {
+			$a = self::luminance( $first );
+			$b = self::luminance( $second );
+			return ( max( $a, $b ) + 0.05 ) / ( min( $a, $b ) + 0.05 );
+		}
+
+		/**
+		 * An opaque color as a lowercase six-digit hex color.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param array<int, float|int> $color Opaque color.
+		 */
+		private static function hex( array $color ): string {
+			return sprintf( '#%02x%02x%02x', (int) round( $color[0] ), (int) round( $color[1] ), (int) round( $color[2] ) );
 		}
 	}
 

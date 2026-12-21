@@ -460,12 +460,10 @@ class Petsync_Blocks {
 		// the editor canvas and the kennel card sheet.
 		wp_register_style( self::TOKENS_STYLE, PETSYNC_URL . 'assets/css/tokens.css', array(), PETSYNC_VERSION );
 
-		// The shelter's Brand color, from Shelter Details, is the accent of
-		// every pet block that has no Accent of its own (#168).
-		$brand_css = self::brand_color_css();
-		if ( '' !== $brand_css ) {
-			wp_add_inline_style( self::TOKENS_STYLE, $brand_css );
-		}
+		// A block with no Accent of its own takes the accent every ShelterKit
+		// block shares, which Shelter Details prints on :root: the Brand
+		// color, else the theme's button colors (shelterkit-profile#12).
+		// tokens.css reads it; nothing is added here.
 
 		// Each block's own Accent, written on its wrapper by
 		// get_block_wrapper_attributes(), as core writes a block's colors.
@@ -513,27 +511,23 @@ class Petsync_Blocks {
 	/**
 	 * A color chosen in a block attribute, as a CSS value.
 	 *
-	 * A palette color is stored as its slug and written as the palette's
-	 * custom property, so the block follows the theme when the palette
-	 * changes. A custom color must be a hex color. The value goes into a
-	 * style attribute, and a `;` in it would add declarations of its own.
+	 * @deprecated 3.5.0 Use ShelterKit_Profile::block_color(), the same
+	 *                   function, shared by every ShelterKit plugin. Kept
+	 *                   until the next major release.
 	 *
 	 * @param mixed $slug   Palette slug, as withColors() stores it.
 	 * @param mixed $custom Custom color.
 	 * @return string A CSS color, or '' when neither is one.
 	 */
 	public static function block_color( $slug, $custom ): string {
-		if ( is_string( $slug ) && '' !== $slug ) {
-			$slug = _wp_to_kebab_case( $slug );
-			if ( 1 === preg_match( '/^[a-z0-9-]+$/', $slug ) ) {
-				return 'var(--wp--preset--color--' . $slug . ')';
-			}
-		}
-		return self::hex_color( $custom );
+		return \ShelterKit_Profile::block_color( $slug, $custom );
 	}
 
 	/**
 	 * A hex color, or '' for anything else.
+	 *
+	 * @deprecated 3.5.0 Use ShelterKit_Profile::block_color( null, $color ).
+	 *                   Kept until the next major release.
 	 *
 	 * @param mixed $color Candidate.
 	 */
@@ -549,7 +543,7 @@ class Petsync_Blocks {
 	 *                joined with a bare space, or '' when none is chosen.
 	 */
 	public static function accent_style( array $attributes ): string {
-		$color = self::block_color( $attributes['accentColor'] ?? null, $attributes['customAccentColor'] ?? null );
+		$color = \ShelterKit_Profile::block_color( $attributes['accentColor'] ?? null, $attributes['customAccentColor'] ?? null );
 		return '' === $color ? '' : '--petsync-accent:' . $color . ';';
 	}
 
@@ -581,21 +575,19 @@ class Petsync_Blocks {
 	/**
 	 * The shelter's Brand color from Shelter Details, or ''.
 	 *
-	 * Checked again here, not only when saved: it is printed into a
-	 * stylesheet, and the option is shared with other plugins.
+	 * @deprecated 3.5.0 Use ShelterKit_Profile::brand_color(). Kept until the
+	 *                   next major release.
 	 */
 	public static function brand_color(): string {
-		if ( ! class_exists( 'ShelterKit_Profile' ) ) {
-			return '';
-		}
-		return self::hex_color( \ShelterKit_Profile::get( 'brand_color' ) );
+		return \ShelterKit_Profile::brand_color();
 	}
 
 	/**
-	 * The stylesheet that makes the Brand color the accent, or ''.
+	 * The stylesheet that made the Brand color the accent, or ''.
 	 *
-	 * Sets the darker shade too: on :root there is no wrapper style for
-	 * tokens.css to work it out from.
+	 * @deprecated 3.5.0 Nothing prints it any more: Shelter Details prints the
+	 *                   accent every ShelterKit block shares, which tokens.css
+	 *                   reads. Kept, unchanged, until the next major release.
 	 */
 	public static function brand_color_css(): string {
 		$brand = self::brand_color();

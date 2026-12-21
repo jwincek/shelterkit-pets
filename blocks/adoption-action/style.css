@@ -11,7 +11,9 @@
 	gap: 0.75rem;
 }
 
-/* Primary action button — shared between Petstablished link and PDF download */
+/* Primary action button — shared between Petstablished link and PDF download.
+ * The card's colors reversed: the text color as the button, the accent as its
+ * text, which reach 4.5:1 together. With no accent, white and navy as before. */
 .pet-adoption-cta__action-btn {
 	display: inline-flex;
 	align-items: center;
@@ -21,8 +23,8 @@
 	font-size: var(--petsync-base-size);
 	font-weight: 600;
 	font-family: inherit;
-	color: var(--pet-cta-btn-color, #1e3a5f);
-	background: #fff;
+	color: var(--pet-cta-btn-color, var(--petsync-accent, var(--petsync-accent-theme, #1e3a5f)));
+	background: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	border: none;
 	border-radius: var(--wp--custom--border-radius, 8px);
 	text-decoration: none;
@@ -34,11 +36,11 @@
 .pet-adoption-cta__action-btn:hover {
 	transform: translateY(-2px);
 	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-	color: var(--pet-cta-btn-color, #1e3a5f);
+	color: var(--pet-cta-btn-color, var(--petsync-accent, var(--petsync-accent-theme, #1e3a5f)));
 }
 
 .pet-adoption-cta__action-btn:focus-visible {
-	outline: 3px solid rgba(255, 255, 255, 0.8);
+	outline: 3px solid color-mix(in srgb, var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff)) 80%, transparent);
 	outline-offset: 2px;
 }
 

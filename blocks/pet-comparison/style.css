@@ -51,7 +51,7 @@
 
 .pet-comparison__action-btn--share {
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 }
 
 .pet-comparison__action-btn--share:hover {
@@ -207,12 +207,12 @@
 .pet-comparison__card-btn--primary {
 	flex: 1;
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 }
 
 .pet-comparison__card-btn--primary:hover {
 	background: var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 }
 
 .pet-comparison__card-btn--favorite {
@@ -389,7 +389,7 @@
 	margin-right: 0.5rem;
 	font-size: calc(0.8125 * var(--petsync-base-size));
 	font-weight: 500;
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-radius: 6px;
 	text-decoration: none;
@@ -398,7 +398,7 @@
 
 .pet-comparison__btn-view:hover {
 	background: var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 }
 
 .pet-comparison__btn-fav {
@@ -530,7 +530,7 @@
 	display: inline-block;
 	padding: 0.75rem 1.5rem;
 	font-weight: 500;
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 	background: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
 	border-radius: 8px;
 	text-decoration: none;
@@ -539,7 +539,7 @@
 
 .pet-comparison__browse-btn:hover {
 	background: var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96));
-	color: #fff;
+	color: var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff));
 }
 
 /* === Responsive: Switch to table on larger screens === */
