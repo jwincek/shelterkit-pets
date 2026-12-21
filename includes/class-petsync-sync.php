@@ -1393,9 +1393,9 @@ class Petsync_Sync {
 	 * Most pages of adopted pets one sync reads.
 	 *
 	 * Petstablished lists every pet a shelter has ever placed, 100 to a page:
-	 * 3,739 for VCHS in December 2026. A sync reads a handful of them, and
-	 * this caps the rest. A sync that stops here has still settled every pet
-	 * on the pages it read, so the next sync picks up where it left off.
+	 * 3,739 for one shelter in December 2026. A sync reads a handful of them,
+	 * and this caps the rest. A sync that stops here has still settled every
+	 * pet on the pages it read, so the next sync picks up where it left off.
 	 */
 	private const ADOPTION_PAGES = 20;
 

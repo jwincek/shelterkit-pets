@@ -2,8 +2,8 @@
 /**
  * What the sync learns about the pets that left Petstablished's feed.
  *
- * The feed sends only Available pets, so an adopted pet drops out of it
- * exactly as a returned, transferred or euthanized one does. On vcpahumane.org
+ * The feed sends only Available pets, so an adopted pet drops out of it exactly
+ * as a returned, transferred or euthanized one does. On one shelter's site
  * every draft therefore still said Available, and the found-a-home page never
  * appeared. Petstablished does answer, for the same endpoint, with every pet it
  * has marked Adopted: thousands of them, sorted by ID, each carrying the
@@ -676,8 +676,8 @@ final class SyncAdoptionsTest extends PetTestCase {
 	// ─── A few pages, not all of them ───────────────────────────────────────
 
 	/**
-	 * VCHS's list in December 2026: 3,739 adopted pets, 38 pages. The pets
-	 * that just left the feed are among the newest records.
+	 * One shelter's list in December 2026: 3,739 adopted pets, 38 pages. The
+	 * pets that just left the feed are among the newest records.
 	 */
 	public function test_pets_that_just_left_are_found_in_a_few_pages(): void {
 		$this->adopted = array();

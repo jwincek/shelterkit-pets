@@ -2,10 +2,10 @@
 /**
  * What a visitor gets at the address of a pet the site no longer lists.
  *
- * A pet that leaves the listings becomes a draft, and its address answered
- * with the theme's "page not found". VCHS's access logs, over about two and a
- * half months, show some 390 such addresses requested about 930 times by
- * search engines and about 150 times by people, many from shared links.
+ * A pet that leaves the listings becomes a draft, and its address answered with
+ * the theme's "page not found". One shelter's access logs, over about two and a
+ * half months, show some 390 such addresses requested about 930 times by search
+ * engines and about 150 times by people, many from shared links.
  *
  * Now an adopted pet's address says it found a home, every other pet the site
  * has shown gets one neutral page that says nothing about why it left, and

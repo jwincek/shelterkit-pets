@@ -2,9 +2,9 @@
 /**
  * An export that can include every pet, and a status that survives the trip.
  *
- * Export took published pets only, so it was not a backup: drafts, pending
- * and private pets were left out. Including them is only safe if their status
- * comes back too, because an import publishes every new pet. VCHS keeps 220
+ * Export took published pets only, so it was not a backup: drafts, pending and
+ * private pets were left out. Including them is only safe if their status comes
+ * back too, because an import publishes every new pet. One shelter keeps 220
  * drafts, mostly animals already adopted, and a restore that published them
  * would put them all back up for adoption.
  *
@@ -111,10 +111,10 @@ final class ExportUnpublishedTest extends PetTestCase {
 	}
 
 	/**
-	 * VCHS has 50 animals with two records under one microchip: an old draft
-	 * copy and the listed pet. A backup carries both, each with its own id, and
-	 * a restore must bring back both, not refuse one as a duplicate row or
-	 * overwrite the first with the second.
+	 * One shelter has 50 animals with two records under one microchip: an old
+	 * draft copy and the listed pet. A backup carries both, each with its own
+	 * id, and a restore must bring back both, not refuse one as a duplicate row
+	 * or overwrite the first with the second.
 	 */
 	public function test_a_backup_with_two_records_for_one_microchip_restores_both(): void {
 		$old = $this->pet( 'Bramble (2024)', 'draft' );

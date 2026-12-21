@@ -380,7 +380,7 @@
           "args": [
             "_self"
           ],
-          "description": "One sentence naming the bonded partners (e.g. 'Bonded with Val: adopt together.'), or empty when the pet is not bonded. For text-only places such as the kennel card."
+          "description": "One sentence naming the bonded partners (e.g. 'Bonded with Marlow: adopt together.'), or empty when the pet is not bonded. For text-only places such as the kennel card."
         },
         "special_needs_summary": {
           "args": [

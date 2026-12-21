@@ -939,10 +939,11 @@ class Pet_Hydrator {
 	 * that record, unlinked, since the pet has no public page. A member with
 	 * neither is left out.
 	 *
-	 * Siblings outside the group are never partners. On the VCHS install,
-	 * Chong's siblings include Cheech, who is not in Chong's group, and Patch,
-	 * Lefty, Nico and Roxy are siblings but two separate pairs. The old code fell
-	 * back to the whole siblings list whenever no partner was listed.
+	 * Siblings outside the group are never partners. In one shelter's data,
+	 * Noodle's siblings include Pickles, who is not in Noodle's group, and
+	 * Dottie, Rocket, Mango and Basil are siblings but two separate pairs. The
+	 * old code fell back to the whole siblings list whenever no partner was
+	 * listed.
 	 *
 	 * @return array<int, array{id: int|null, name: string, url: string}>
 	 */
@@ -992,7 +993,7 @@ class Pet_Hydrator {
 	 *
 	 * Read from the snapshot rather than the entity, because the entity's
 	 * bonded_names is rebuilt from the group and no longer holds them.
-	 * Petstablished writes each entry as "Lefty PS2795284". An entry without a
+	 * Petstablished writes each entry as "Rocket PS9100002". An entry without a
 	 * record ID cannot be matched to a group member, so it is skipped rather than
 	 * guessed at.
 	 *
@@ -1053,7 +1054,7 @@ class Pet_Hydrator {
 		}
 
 		return sprintf(
-			/* translators: %s: the partners' names as a list, e.g. "Val" or "Lefty and Nico". Keep it short: it has one line beside the photo on a 4x6 kennel card. */
+			/* translators: %s: the partners' names as a list, e.g. "Marlow" or "Rocket and Mango". Keep it short: it has one line beside the photo on a 4x6 kennel card. */
 			__( 'Bonded with %s: adopt together.', 'shelterkit-pets' ),
 			wp_sprintf( '%l', $names )
 		);

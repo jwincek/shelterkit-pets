@@ -17,12 +17,12 @@
  * downloading those again on every sync would churn the whole library.
  *
  * Found only on real data: WordPress files a sideloaded photo under the pet
- * post's date and the address's file name, so the download lands on exactly
- * the path the stale record names, which is free because its file is gone.
- * Deleting the stale record then deleted the new photo with it. 41 of 52
- * VCHS pets lost their photo again that way, and every later sync downloaded
- * them once more. Each test therefore uses a photo address of its own: a name
- * left over from another test would hide the collision.
+ * post's date and the address's file name, so the download lands on exactly the
+ * path the stale record names, which is free because its file is gone. Deleting
+ * the stale record then deleted the new photo with it. 41 of 52 pets at one
+ * shelter lost their photo again that way, and every later sync downloaded them
+ * once more. Each test therefore uses a photo address of its own: a name left
+ * over from another test would hide the collision.
  *
  * @package ShelterKit_Pets
  */

@@ -5,16 +5,17 @@
  * Petstablished sends two different things, and #42 treated them as one:
  *
  *   - the bonded group, `group_id` plus `grouped_pet_ids`;
- *   - `siblings_names`, "Lefty PS2795284, Nico PS2795285, …", which on the
- *     VCHS install lists littermates who are NOT in the group (Chong's
- *     siblings include Cheech; Patch, Lefty, Nico and Roxy are two pairs).
+ *   - `siblings_names`, "Rocket PS9100002, Mango PS9100003, …", which in one
+ *     shelter's data lists littermates who are NOT in the group (Noodle's
+ *     siblings include Pickles; Dottie, Rocket, Mango and Basil are two pairs).
  *
  * Partners therefore come from the group's IDs, and a siblings entry is used
  * only to name a member of that group. And because `bonded_group_id` has no
  * manual equivalent, a hand-entered pet's "Bonded with" names must make it
  * bonded on their own, or a shelter not on Petstablished cannot mark one.
  *
- * The fixtures are shaped on real VCHS records.
+ * The fixtures follow the shape of real Petstablished records, with invented
+ * names and IDs.
  *
  * @package ShelterKit_Pets
  */
@@ -63,15 +64,15 @@ final class BondedPairsTest extends PetTestCase {
 	}
 
 	/**
-	 * Patch's siblings are Lefty, Nico and Roxy, but his group is Lefty alone.
-	 * Lefty is unlisted, so no partner resolves to a published post — which is
-	 * exactly when the old code fell back to the whole siblings list.
+	 * Dottie's siblings are Rocket, Mango and Basil, but his group is Rocket
+	 * alone. Rocket is unlisted, so no partner resolves to a published post —
+	 * which is exactly when the old code fell back to the whole siblings list.
 	 */
 	public function test_siblings_outside_the_group_are_never_partners(): void {
-		$patch = $this->grouped( 'Patch', 2795283, array( 2795283, 2795284 ), 'Lefty PS2795284, Nico PS2795285, Roxy PS2795286' );
-		$this->grouped( 'Lefty', 2795284, array( 2795283, 2795284 ), 'Patch PS2795283, Nico PS2795285, Roxy PS2795286', 'draft' );
+		$dottie = $this->grouped( 'Dottie', 9100001, array( 9100001, 9100002 ), 'Rocket PS9100002, Mango PS9100003, Basil PS9100004' );
+		$this->grouped( 'Rocket', 9100002, array( 9100001, 9100002 ), 'Dottie PS9100001, Mango PS9100003, Basil PS9100004', 'draft' );
 
-		$this->assertSame( array( 'Lefty' ), $this->partner_names( $patch ) );
+		$this->assertSame( array( 'Rocket' ), $this->partner_names( $dottie ) );
 	}
 
 	/**
@@ -80,8 +81,8 @@ final class BondedPairsTest extends PetTestCase {
 	 * right; naming the siblings puts the wrong animals on the card.
 	 */
 	public function test_an_unnameable_partner_is_not_replaced_by_other_siblings(): void {
-		$patch = $this->grouped( 'Patch', 2795283, array( 2795283, 2795284 ), 'Nico PS2795285, Roxy PS2795286' );
-		$pet   = Pet_Hydrator::get_any_status( $patch );
+		$dottie = $this->grouped( 'Dottie', 9100001, array( 9100001, 9100002 ), 'Mango PS9100003, Basil PS9100004' );
+		$pet    = Pet_Hydrator::get_any_status( $dottie );
 
 		$this->assertSame( array(), $pet['bonded_pair_names'] );
 		$this->assertTrue( $pet['is_bonded_pair'], 'still bonded, just without a name' );
@@ -92,10 +93,10 @@ final class BondedPairsTest extends PetTestCase {
 	 * An unlisted partner is named but not linked: its page would 404.
 	 */
 	public function test_an_unlisted_partner_is_named_without_a_link(): void {
-		$patch = $this->grouped( 'Patch', 2795283, array( 2795283, 2795284 ), 'Lefty PS2795284, Nico PS2795285' );
-		$this->grouped( 'Lefty', 2795284, array( 2795283, 2795284 ), '', 'draft' );
+		$dottie = $this->grouped( 'Dottie', 9100001, array( 9100001, 9100002 ), 'Rocket PS9100002, Mango PS9100003' );
+		$this->grouped( 'Rocket', 9100002, array( 9100001, 9100002 ), '', 'draft' );
 
-		$partners = Pet_Hydrator::get_any_status( $patch )['bonded_pair_names'];
+		$partners = Pet_Hydrator::get_any_status( $dottie )['bonded_pair_names'];
 
 		$this->assertCount( 1, $partners );
 		$this->assertNull( $partners[0]['id'] );
@@ -103,14 +104,14 @@ final class BondedPairsTest extends PetTestCase {
 	}
 
 	public function test_a_listed_partner_links_and_a_sibling_outside_the_group_is_dropped(): void {
-		$chong = $this->grouped( 'Chong', 2602082, array( 2602082, 2602083 ), 'Cheech PS2591864, Val PS2602083' );
-		$val   = $this->grouped( 'Val', 2602083, array( 2602082, 2602083 ), 'Cheech PS2591864, Chong PS2602082' );
+		$noodle = $this->grouped( 'Noodle', 9100011, array( 9100011, 9100012 ), 'Pickles PS9100013, Marlow PS9100012' );
+		$marlow = $this->grouped( 'Marlow', 9100012, array( 9100011, 9100012 ), 'Pickles PS9100013, Noodle PS9100011' );
 
-		$partners = Pet_Hydrator::get_any_status( $chong )['bonded_pair_names'];
+		$partners = Pet_Hydrator::get_any_status( $noodle )['bonded_pair_names'];
 
-		$this->assertSame( array( 'Val' ), array_column( $partners, 'name' ) );
-		$this->assertSame( $val, $partners[0]['id'] );
-		$this->assertSame( get_permalink( $val ), $partners[0]['url'] );
+		$this->assertSame( array( 'Marlow' ), array_column( $partners, 'name' ) );
+		$this->assertSame( $marlow, $partners[0]['id'] );
+		$this->assertSame( get_permalink( $marlow ), $partners[0]['url'] );
 	}
 
 	/**
@@ -126,11 +127,11 @@ final class BondedPairsTest extends PetTestCase {
 	}
 
 	/**
-	 * Spike: four siblings, no group. Siblings are not a bond.
+	 * Tater: four siblings, no group. Siblings are not a bond.
 	 */
 	public function test_siblings_without_a_group_are_not_a_bond(): void {
-		$spike = $this->grouped( 'Spike', 1821817, array(), 'Bart PS1821818, Rookie PS1821819' );
-		$pet   = Pet_Hydrator::get_any_status( $spike );
+		$tater = $this->grouped( 'Tater', 9100020, array(), 'Wren PS9100021, Pebble PS9100022' );
+		$pet   = Pet_Hydrator::get_any_status( $tater );
 
 		$this->assertFalse( $pet['is_bonded_pair'] );
 		$this->assertSame( array(), $pet['bonded_pair_names'] );
@@ -139,14 +140,14 @@ final class BondedPairsTest extends PetTestCase {
 	}
 
 	/**
-	 * Some groups arrive with no siblings string at all (Em and Hayes on VCHS).
+	 * Some groups arrive with no siblings string at all (Fern and Otis below).
 	 * The partner's name then comes from the listed partner itself.
 	 */
 	public function test_a_group_without_a_siblings_string_still_names_a_listed_partner(): void {
-		$em = $this->grouped( 'Em', 2059580, array( 2059580, 2059581 ) );
-		$this->grouped( 'Hayes', 2059581, array( 2059580, 2059581 ) );
+		$fern = $this->grouped( 'Fern', 9100031, array( 9100031, 9100032 ) );
+		$this->grouped( 'Otis', 9100032, array( 9100031, 9100032 ) );
 
-		$this->assertSame( array( 'Hayes' ), $this->partner_names( $em ) );
+		$this->assertSame( array( 'Otis' ), $this->partner_names( $fern ) );
 	}
 
 	/**
@@ -154,8 +155,8 @@ final class BondedPairsTest extends PetTestCase {
 	 * lose its badge because a name is missing.
 	 */
 	public function test_a_group_with_no_nameable_partner_is_still_bonded(): void {
-		$ruthie = $this->grouped( 'Ruthie', 2309389, array( 2309389, 2309390 ) );
-		$pet    = Pet_Hydrator::get_any_status( $ruthie );
+		$quill = $this->grouped( 'Quill', 9100041, array( 9100041, 9100042 ) );
+		$pet   = Pet_Hydrator::get_any_status( $quill );
 
 		$this->assertTrue( $pet['is_bonded_pair'] );
 		$this->assertSame( array(), $pet['bonded_pair_names'] );
@@ -168,14 +169,14 @@ final class BondedPairsTest extends PetTestCase {
 	 * moving off Petstablished re-imports every litter as a bonded group.
 	 */
 	public function test_a_synced_pets_bonded_names_are_its_partners_not_its_siblings(): void {
-		$chong = $this->grouped( 'Chong', 2602082, array( 2602082, 2602083 ), 'Cheech PS2591864, Val PS2602083' );
-		$this->grouped( 'Val', 2602083, array( 2602082, 2602083 ), 'Cheech PS2591864, Chong PS2602082' );
+		$noodle = $this->grouped( 'Noodle', 9100011, array( 9100011, 9100012 ), 'Pickles PS9100013, Marlow PS9100012' );
+		$this->grouped( 'Marlow', 9100012, array( 9100011, 9100012 ), 'Pickles PS9100013, Noodle PS9100011' );
 
 		Pet_Hydrator::flush_cache();
-		$this->assertSame( 'Val', Pet_Hydrator::get_any_status( $chong )['bonded_names'] );
+		$this->assertSame( 'Marlow', Pet_Hydrator::get_any_status( $noodle )['bonded_names'] );
 
-		$rows = Exporter::rows( array( $chong ) );
-		$this->assertSame( 'Val', $rows[0]['bonded_names'] );
+		$rows = Exporter::rows( array( $noodle ) );
+		$this->assertSame( 'Marlow', $rows[0]['bonded_names'] );
 	}
 
 	// ── Hand entry ───────────────────────────────────────────────────────────
@@ -236,19 +237,19 @@ final class BondedPairsTest extends PetTestCase {
 
 	public function test_the_summary_names_one_partner(): void {
 		$id = $this->make_manual_pet();
-		update_post_meta( $id, $this->prefix . 'bonded_names', 'Val' );
+		update_post_meta( $id, $this->prefix . 'bonded_names', 'Marlow' );
 		Pet_Hydrator::flush_cache();
 
-		$this->assertSame( 'Bonded with Val: adopt together.', Pet_Hydrator::get( $id )['bonded_pair_summary'] );
+		$this->assertSame( 'Bonded with Marlow: adopt together.', Pet_Hydrator::get( $id )['bonded_pair_summary'] );
 	}
 
 	public function test_the_summary_lists_several_partners(): void {
 		$id = $this->make_manual_pet();
-		update_post_meta( $id, $this->prefix . 'bonded_names', 'Lefty, Nico, Roxy' );
+		update_post_meta( $id, $this->prefix . 'bonded_names', 'Rocket, Mango, Basil' );
 		Pet_Hydrator::flush_cache();
 
 		$this->assertSame(
-			'Bonded with Lefty, Nico, and Roxy: adopt together.',
+			'Bonded with Rocket, Mango, and Basil: adopt together.',
 			Pet_Hydrator::get( $id )['bonded_pair_summary']
 		);
 	}
@@ -278,22 +279,22 @@ final class BondedPairsTest extends PetTestCase {
 	 */
 	public function test_bonded_pair_names_binds_as_a_list_of_names(): void {
 		$id = $this->make_manual_pet();
-		update_post_meta( $id, $this->prefix . 'bonded_names', 'Lefty, Nico' );
+		update_post_meta( $id, $this->prefix . 'bonded_names', 'Rocket, Mango' );
 		Pet_Hydrator::flush_cache();
 
 		$html = $this->render_bound_paragraph( 'bonded_pair_names', $id );
 
-		$this->assertStringContainsString( 'Lefty and Nico', $html );
+		$this->assertStringContainsString( 'Rocket and Mango', $html );
 		$this->assertStringNotContainsString( 'SAVED', $html );
 	}
 
 	public function test_bonded_pair_summary_binds(): void {
 		$id = $this->make_manual_pet();
-		update_post_meta( $id, $this->prefix . 'bonded_names', 'Val' );
+		update_post_meta( $id, $this->prefix . 'bonded_names', 'Marlow' );
 		Pet_Hydrator::flush_cache();
 
 		$this->assertStringContainsString(
-			'Bonded with Val: adopt together.',
+			'Bonded with Marlow: adopt together.',
 			$this->render_bound_paragraph( 'bonded_pair_summary', $id )
 		);
 	}
@@ -309,16 +310,16 @@ final class BondedPairsTest extends PetTestCase {
 	}
 
 	public function test_the_shipped_card_says_who_a_pet_is_bonded_with(): void {
-		$chong = $this->grouped( 'Chong', 2602082, array( 2602082, 2602083 ), 'Cheech PS2591864, Val PS2602083' );
-		$this->grouped( 'Val', 2602083, array( 2602082, 2602083 ) );
+		$noodle = $this->grouped( 'Noodle', 9100011, array( 9100011, 9100012 ), 'Pickles PS9100013, Marlow PS9100012' );
+		$this->grouped( 'Marlow', 9100012, array( 9100011, 9100012 ) );
 
-		$html = $this->card( $chong );
+		$html = $this->card( $noodle );
 
 		$this->assertMatchesRegularExpression(
-			'#<p class="kennel-card__bonded[^"]*">Bonded with Val: adopt together\.</p>#',
+			'#<p class="kennel-card__bonded[^"]*">Bonded with Marlow: adopt together\.</p>#',
 			$html
 		);
-		$this->assertStringNotContainsString( 'Cheech', $html );
+		$this->assertStringNotContainsString( 'Pickles', $html );
 	}
 
 	/**

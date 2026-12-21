@@ -589,9 +589,9 @@
 	font-size: 1.5em;
 }
 
-/* About 15px is free beside the photo at this size: one line at this size, not
-   two. Measured against the VCHS listings, a second line pushed the tightest
-   card 2px past its cell. */
+/* About 15px is free beside the photo at this size: one line at this size,
+   not two. Measured against one shelter's listings, a second line pushed the
+   tightest card 2px past its cell. */
 .petsync-cards--index .kennel-card__bonded {
 	font-size: 0.85em;
 	line-height: 1.2;

@@ -414,10 +414,10 @@ class Importer {
 	 * every time its file was re-imported. A file from another site still
 	 * matches pets here by id, which is why the caller notes a name mismatch.
 	 *
-	 * Otherwise the microchip, the only field genuinely unique per animal.
-	 * Name is not: shelters have several Lunas. But a microchip is not unique
-	 * per post: a re-listed animal can have an old draft copy, as 50 animals
-	 * at VCHS do. So every pet with the number is found, a listed one is
+	 * Otherwise the microchip, the only field genuinely unique per animal. Name
+	 * is not: shelters have several Lunas. But a microchip is not unique per
+	 * post: a re-listed animal can have an old draft copy, as 50 animals at one
+	 * shelter do. So every pet with the number is found, a listed one is
 	 * preferred, then the most recently changed, and the count is reported.
 	 *
 	 * @param array<string, string> $data    Canonical column => value.
@@ -635,7 +635,8 @@ class Importer {
 			// "2 to add", then the import added the first and overwrote it with
 			// the second. A record is its exported id when it has one, since a
 			// backup can hold two records for one microchip, such as a
-			// re-listed animal's old draft (50 at VCHS); otherwise its microchip.
+			// re-listed animal's old draft (50 at one shelter); otherwise its
+			// microchip.
 			$id   = trim( $data['id'] ?? '' );
 			$chip = trim( $data['microchip_id'] ?? '' );
 			$key  = '' !== $id ? 'id:' . $id : ( '' !== $chip ? 'chip:' . $chip : '' );

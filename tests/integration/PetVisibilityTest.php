@@ -3,10 +3,10 @@
  * Which pets the site shows, and what staff are told about the rest.
  *
  * The sync published every pet in the feed unless Petstablished flagged it
- * hidden. The feed is not filtered by status, and VCHS's synced pets carry
- * Adopted, Euthanized and Returned to Owner, so such a pet had a public page
- * with its status as a badge and a "Start Adoption Application" button. The
- * status names themselves were public too, through the REST API.
+ * hidden. The feed is not filtered by status, and one shelter's synced pets
+ * carry Adopted, Euthanized and Returned to Owner, so such a pet had a public
+ * page with its status as a badge and a "Start Adoption Application" button.
+ * The status names themselves were public too, through the REST API.
  *
  * Now a synced pet is published only if its status is one the site shows
  * (Available, Adoption Pending and On Hold unless a shelter chooses
