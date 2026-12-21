@@ -41,8 +41,8 @@ release gathers them under the version number. On a branch named
    all WordPress.org displays. Put whatever a shelter must act on first.
 
 5. **Check `Tested up to`.** `bin/versions.php check` requires it to match
-   the newest WordPress in the CI matrix, so claiming a new version means adding it
-   to the matrix in `.github/workflows/ci.yml` and seeing the suite pass there.
+   the newest WordPress CI tests, so claiming a new version means adding it to
+   `wp-versions` in `.github/workflows/ci.yml` and seeing the suite pass there.
 
 6. **Run every check against the build:** the commands in
    [CONTRIBUTING.md](CONTRIBUTING.md#quality-checks), then Plugin Check

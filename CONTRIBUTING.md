@@ -37,17 +37,21 @@ Docker.
 ## Quality checks
 
 Run these before opening a pull request. CI runs all of them on every one.
+Most come from shelterkit-dev's shared workflow, so their CI jobs are named
+"Shared CI / ..."; the Config Contract Validator is Pets' own. Branch
+protection requires only "CI passed", which fails when any of them fails.
 
 | Command | CI job | Catches |
 | --- | --- | --- |
-| `composer lint` | PHP Coding Standards | WordPress coding standards, every `WordPress.Security.*` sniff included |
-| `npm run lint:js` / `npm run lint:css` | JS & CSS Lint | `@wordpress/scripts` ESLint and Stylelint rules |
+| `composer lint` | Shared CI / PHP Coding Standards | WordPress coding standards, every `WordPress.Security.*` sniff included |
+| `php -l` on each file | Shared CI / PHP 8.1 syntax, and each PHP version up to 8.6 | A file that doesn't parse on a PHP version Pets runs on |
+| `npm run lint:js` / `npm run lint:css` | Shared CI / JS & CSS Lint | `@wordpress/scripts` ESLint and Stylelint rules |
 | `php bin/validate-config.php` | Config Contract Validator | Config and code disagreeing; its checks are listed below |
-| `bin/versions.php check` | Version consistency | A version declaration disagreeing with the plugin header, or the readme's requirements disagreeing with `composer.json` and the WordPress versions CI tests |
-| `composer test:unit` | PHPUnit | Pure logic, no WordPress |
-| `composer test:integration` | PHPUnit (WP 6.9, WP 7.1, WP 7.2) | Behaviour against a real WordPress and database; see [tests/README.md](tests/README.md) |
-| `bin/build-dist.sh` | Build distribution zip | A file reaching the package that git doesn't track or `build-allow` doesn't list, a PHP file without its direct-access guard, or a required file missing |
-| Plugin Check on the build | Plugin Check | What WordPress.org's own review tooling reports |
+| `bin/versions.php check` | Shared CI / Version consistency | A version declaration disagreeing with the plugin header, or the readme's requirements disagreeing with `composer.json` and the WordPress versions CI tests |
+| `composer test:unit` | Shared CI / PHPUnit (each run) | Pure logic, no WordPress |
+| `composer test:integration` | Shared CI / PHPUnit (PHP 8.1, WP 6.9), and on WP 7.1 and 7.2; PHPUnit (PHP 8.6, WP 7.2) | Behaviour against a real WordPress and database; see [tests/README.md](tests/README.md) |
+| `bin/build-dist.sh` | Shared CI / Build and Plugin Check | A file reaching the package that git doesn't track or `build-allow` doesn't list, a PHP file without its direct-access guard, or a required file missing |
+| Plugin Check on the build | Shared CI / Build and Plugin Check | What WordPress.org's own review tooling reports |
 
 ### Coding standards
 
