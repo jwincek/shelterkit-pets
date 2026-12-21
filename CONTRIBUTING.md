@@ -349,7 +349,7 @@ the `ShelterKit` prefix for that directory alone.
 `bin/sync-shelter-profile.sh` makes the copy from a tagged release:
 
 ```sh
-bin/sync-shelter-profile.sh v1.4.0   # take a release, then regenerate the POT
+bin/sync-shelter-profile.sh v1.4.0   # take a release
 bin/sync-shelter-profile.sh --check  # what CI runs
 ```
 
