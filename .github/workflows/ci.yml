@@ -60,8 +60,8 @@ jobs:
     # "Tested up to" was drifting behind releases; "Requires at least" was worse
     # — nothing had ever run against 6.9, so the floor was asserted rather than
     # tested, and it is the claim that breaks real users rather than just search
-    # ranking. validate-config check 12 keeps the lowest and highest versions
-    # here in step with the readme headers.
+    # ranking. bin/versions.php keeps the lowest and highest versions here in
+    # step with the readme headers.
     #
     # 7.1 runs too: it is the release before the ceiling, which many sites stay
     # on for weeks after a new one, and branch protection requires its check
@@ -124,12 +124,31 @@ jobs:
         with:
           php-version: '8.1'
 
-      # Also enforces version consistency (check 8): the plugin header, the
-      # version constant, readme.txt's Stable tag, package.json and every
-      # block.json must agree. A Stable tag that doesn't match the tagged
-      # release makes WordPress.org serve the wrong code.
       - name: Validate config contracts
         run: php bin/validate-config.php
+
+  # The plugin header, the version constant, readme.txt's Stable tag,
+  # package.json, every block.json and the Live Preview blueprint must agree,
+  # and the readme's requirements must match composer.json and the WordPress
+  # versions CI tests. A Stable tag that doesn't match the tagged release makes
+  # WordPress.org serve the wrong code. bin/versions.php is shared from
+  # shelterkit-dev; its settings are in composer.json.
+  versions:
+    name: Version consistency
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+
+      - name: Check version metadata
+        run: bin/versions.php check
 
   js-lint:
     name: JS & CSS Lint

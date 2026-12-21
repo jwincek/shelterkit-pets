@@ -10,16 +10,19 @@ written for the people who run the plugin, while the details are fresh. The
 release gathers them under the version number. On a branch named
 `chore/vX.Y.Z`:
 
-1. **Bump every version declaration:**
+1. **Set every version declaration:**
 
    ```sh
-   php bin/bump-version.php X.Y.Z
+   bin/versions.php set X.Y.Z --dry-run   # what it would change
+   bin/versions.php set X.Y.Z
    ```
 
    That rewrites the plugin header, `PETSYNC_VERSION`, `readme.txt`'s
-   `Stable tag`, `package.json`, all 21 `block.json` files and the release
-   tag in the Live Preview blueprint. Validator check 8 fails the build if
-   any of them disagree.
+   `Stable tag`, `package.json` and `package-lock.json`, all 21 `block.json`
+   files and the release tag in the Live Preview blueprint. It also renames
+   `CHANGELOG.md`'s `[Unreleased]` to `[X.Y.Z] - date` and updates its link
+   references. Its check, which CI runs as "Version consistency", fails until
+   `readme.txt` has the `= X.Y.Z =` entry from step 4.
 
 2. **Decide whether the release needs a "What's new" note.** Most do not.
    Add one to `Petsync_Whats_New::notes()`, keyed by the version, only when
@@ -28,8 +31,8 @@ release gathers them under the version number. On a branch named
    A note can also land with its feature, keyed to the coming version; it
    stays hidden until the version is bumped.
 
-3. **Finish `CHANGELOG.md`.** Rename `[Unreleased]` to `[X.Y.Z] - date`,
-   check it is grouped as Security, Added, Changed, Deprecated and Fixed, and
+3. **Finish `CHANGELOG.md`.** Step 1 has renamed `[Unreleased]`; check it
+   is grouped as Security, Added, Changed, Deprecated and Fixed, and
    read it through once as a whole: entries written one pull request at a time
    can repeat or contradict each other.
 
@@ -37,8 +40,8 @@ release gathers them under the version number. On a branch named
    entry under `== Upgrade Notice ==` of **300 characters or fewer**, which is
    all WordPress.org displays. Put whatever a shelter must act on first.
 
-5. **Check `Tested up to`.** Validator check 12 requires it to match the
-   newest WordPress in the CI matrix, so claiming a new version means adding it
+5. **Check `Tested up to`.** `bin/versions.php check` requires it to match
+   the newest WordPress in the CI matrix, so claiming a new version means adding it
    to the matrix in `.github/workflows/ci.yml` and seeing the suite pass there.
 
 6. **Run every check against the build:** the commands in
@@ -152,7 +155,7 @@ any error; validator check 9 reports a mismatch.
 Preview** button opens in WordPress Playground. It installs ShelterKit Pets
 from WordPress.org, logs in, loads the demo shelter, and opens on the Pets
 list. The demo shelter and its loader come from GitHub at the tag named in
-the blueprint, which `bin/bump-version.php` sets to this release's tag, so
+the blueprint, which `bin/versions.php set` sets to this release's tag, so
 the preview always pairs the plugin WordPress.org serves with the loader from
 the same commit. A change to `bin/demo-site.php` or `assets-src/demo/` reaches
 the preview only at the next release. **Never delete or move a release tag:**

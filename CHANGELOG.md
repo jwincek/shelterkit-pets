@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Internal
+- `bin/bump-version.php` and the config validator's version checks (8 and 12)
+  are replaced by `bin/versions.php`, the version script the ShelterKit
+  plugins share from jwincek/shelterkit-dev v1.2.0. A new "Version
+  consistency" CI job and the release run `bin/versions.php check`, which
+  covers what checks 8 and 12 did. It also checks that `Requires at least` and
+  `Requires PHP` agree between the plugin header, `readme.txt` and
+  `composer.json`, that Plugin Check runs on `Tested up to`, that
+  `CHANGELOG.md` and `readme.txt` have an entry for the version, and that no
+  `.asset.php` hard-codes one. `bin/versions.php set X.Y.Z` writes the same
+  files the old script did, and also dates `CHANGELOG.md`.
 - The release steps are now shared with the other ShelterKit plugins, in
   `release-plugin.yml` from jwincek/shelterkit-dev, which `release.yml` calls
   at a pinned version. They run as before: tag on `main`, version checks, the
