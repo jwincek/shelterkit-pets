@@ -2,114 +2,48 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  # includes/shelterkit is a copy of a shelterkit-profile release, made by
-  # bin/sync-shelter-profile.sh. Re-make it from the release it claims to be
-  # and fail on any difference: a hand edit, a wrong text domain, or a
-  # register() version that differs from the copy.
-  shared-profile:
-    name: Shared profile matches its release
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: bin/sync-shelter-profile.sh --check
+  # The checks every ShelterKit plugin runs come from shelterkit-dev's
+  # ci-plugin.yml, at the release release.yml pins; bin/sync-shelterkit-dev.sh
+  # moves both pins. Its checks are named "Shared CI / ...":
+  #
+  # - the copies of shelterkit-dev's scripts and of the Shelter Details code
+  #   match their releases;
+  # - bin/versions.php check (its settings are in composer.json);
+  # - composer lint, and php -l on every PHP version from Requires PHP to the
+  #   newest;
+  # - PHPUnit on Requires PHP with each WordPress version below, and on the
+  #   newest PHP with the newest WordPress;
+  # - the JavaScript and CSS lint;
+  # - the build, its zip as an artifact, and Plugin Check.
+  #
+  # wp-versions is also what bin/versions.php holds to "Requires at least" and
+  # "Tested up to".
+  shared:
+    name: Shared CI
+    permissions:
+      contents: read
+      pull-requests: write   # Plugin Check comments on the pull request
+    uses: jwincek/shelterkit-dev/.github/workflows/ci-plugin.yml@8eef8243c5bec3f424f0595113350bd1b3c644ee
+    with:
+      slug: shelterkit-pets
+      wp-versions: '["6.9", "7.1", "7.2"]'
+      unit-command: composer test:unit
+      shared-profile: true
+      js-lint: true
+      plugin-check-ignore-warnings: true
 
-  # bin/install-wp-tests.sh, bin/check-screenshots.sh and
-  # bin/sync-shelterkit-dev.sh are copies from jwincek/shelterkit-dev, from the
-  # release that release.yml pins. Fail on any difference: a hand edit, a lost
-  # executable bit, or copies from a different release than the pins.
-  shared-scripts:
-    name: Shared scripts match shelterkit-dev
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: bin/sync-shelterkit-dev.sh --check
-
-  php-lint:
-    name: PHP Coding Standards
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.1'
-          tools: composer
-
-      - name: Install Composer dependencies
-        run: composer install --no-interaction --prefer-dist
-
-      - name: Run PHPCS
-        run: composer lint
-
-  tests:
-    name: PHPUnit (WP ${{ matrix.wp }})
-    runs-on: ubuntu-latest
-
-    # Both ends of the supported range, because both are CLAIMS in readme.txt.
-    # "Tested up to" was drifting behind releases; "Requires at least" was worse
-    # — nothing had ever run against 6.9, so the floor was asserted rather than
-    # tested, and it is the claim that breaks real users rather than just search
-    # ranking. bin/versions.php keeps the lowest and highest versions here in
-    # step with the readme headers.
-    #
-    # 7.1 runs too: it is the release before the ceiling, which many sites stay
-    # on for weeks after a new one, and branch protection requires its check
-    # by name.
-    strategy:
-      fail-fast: false
-      matrix:
-        wp: [ '6.9', '7.1', '7.2' ]
-
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: root
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -proot"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=10
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.1'
-          tools: composer
-          extensions: mysqli
-
-      - name: Install Composer dependencies
-        run: composer install --no-interaction --prefer-dist
-
-      # The unit suite loads no WordPress, so it can run before the test
-      # library exists and fails fast on pure-logic regressions.
-      - name: Unit suite
-        run: composer test:unit
-
-      # An explicit version, not "latest": the test library comes from the
-      # wordpress-develop repository, where "latest" is not a tag.
-      - name: Install the WordPress test library
-        run: bin/install-wp-tests.sh wordpress_test root root 127.0.0.1:3306 ${{ matrix.wp }}
-
-      - name: Integration suite
-        run: composer test:integration
+  # Pets' own checks.
 
   validate-config:
     name: Config Contract Validator
@@ -127,102 +61,15 @@ jobs:
       - name: Validate config contracts
         run: php bin/validate-config.php
 
-  # The plugin header, the version constant, readme.txt's Stable tag,
-  # package.json, every block.json and the Live Preview blueprint must agree,
-  # and the readme's requirements must match composer.json and the WordPress
-  # versions CI tests. A Stable tag that doesn't match the tagged release makes
-  # WordPress.org serve the wrong code. bin/versions.php is shared from
-  # shelterkit-dev; its settings are in composer.json.
-  versions:
-    name: Version consistency
+  # Branch protection requires only this job. The shared checks' names follow
+  # Requires PHP and wp-versions, so requiring them by name would block every
+  # pull request the day either changes. A new job goes in needs.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [shared, validate-config]
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.1'
-          coverage: none
-
-      - name: Check version metadata
-        run: bin/versions.php check
-
-  js-lint:
-    name: JS & CSS Lint
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint JavaScript
-        run: npm run lint:js
-
-      - name: Lint CSS
-        run: npm run lint:css
-
-  build:
-    name: Build distribution zip
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      # The script fails if a dev file leaks into the build or a runtime file
-      # goes missing, so this job is a release-packaging regression test and
-      # not merely an artifact producer.
-      - name: Build distribution
-        id: build
-        run: |
-          # pipefail matters: the runner's default shell sets -e but not
-          # pipefail, so without it a failing build would be masked by tail's
-          # exit 0 and this job would report green on a broken package.
-          set -euo pipefail
-          VERSION="$(./bin/build-dist.sh --zip | tail -1)"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Upload zip
-        uses: actions/upload-artifact@v7
-        with:
-          name: shelterkit-pets-${{ steps.build.outputs.version }}
-          path: build/*.zip
-          if-no-files-found: error
-
-  plugin-check:
-    name: Plugin Check (WordPress.org review suite)
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      # Checked against the BUILT output, not the repo. The repo carries dev
-      # files (bin/, phpcs.xml.dist, dotfiles) that never ship; running the
-      # checks there reports errors users would never hit while missing
-      # whatever the packaging step actually produces.
-      - name: Build distribution
-        run: ./bin/build-dist.sh
-
-      - name: Run Plugin Check
-        uses: WordPress/plugin-check-action@v1
-        with:
-          build-dir: ./build/shelterkit-pets
-          # Warnings are dominated by PHPCS treating block render.php
-          # template-scope variables as globals — WordPress includes those
-          # files inside a function scope, so they are not. phpcs.xml.dist
-          # already excludes /blocks/* for that sniff; Plugin Check runs its
-          # own ruleset and cannot see that config.
-          ignore-warnings: true
+      - name: Every job passed or was skipped
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
