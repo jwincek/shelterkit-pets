@@ -23,7 +23,26 @@
     },
     "extra": {
         "shelterkit-dev": {
-            "block-versions": "plugin"
+            "block-versions": "plugin",
+            "build-allow": [
+                "uninstall.php",
+                "LICENSE",
+                "assets",
+                "blocks",
+                "config",
+                "includes",
+                "languages",
+                "parts",
+                "patterns",
+                "templates"
+            ],
+            "build-require": [
+                "uninstall.php",
+                "LICENSE",
+                "config",
+                "includes",
+                "blocks"
+            ]
         }
     },
     "scripts": {

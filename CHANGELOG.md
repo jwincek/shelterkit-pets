@@ -31,6 +31,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `bin/check-screenshots.sh`. The test installer's default WordPress version
   is now 7.2; CI always names one. The release workflow's pin moves to
   v1.1.0, which changes nothing in it.
+- `bin/build-dist.sh` is now the build script shared in jwincek/shelterkit-dev
+  v1.3.0. It builds the same files as before. The top-level allowlist and the
+  required files move to `build-allow` and `build-require` in
+  `composer.json`. A failed build now lists every problem at once, and the
+  build also fails when a block's `block.json` is missing from it. The
+  release workflow's pin moves to v1.3.0.
 
 ## [3.3.0] - 2026-12-18
 

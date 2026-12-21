@@ -46,7 +46,7 @@ Run these before opening a pull request. CI runs all of them on every one.
 | `bin/versions.php check` | Version consistency | A version declaration disagreeing with the plugin header, or the readme's requirements disagreeing with `composer.json` and the WordPress versions CI tests |
 | `composer test:unit` | PHPUnit | Pure logic, no WordPress |
 | `composer test:integration` | PHPUnit (WP 6.9, WP 7.1, WP 7.2) | Behaviour against a real WordPress and database; see [tests/README.md](tests/README.md) |
-| `bin/build-dist.sh` | Build distribution zip | A development file reaching the package, or a runtime file missing from it |
+| `bin/build-dist.sh` | Build distribution zip | A file reaching the package that git doesn't track or `build-allow` doesn't list, a PHP file without its direct-access guard, or a required file missing |
 | Plugin Check on the build | Plugin Check | What WordPress.org's own review tooling reports |
 
 ### Coding standards
@@ -376,9 +376,9 @@ bindings source and the Shelter patterns. 1.4.0 added the Brand color (#168).
 
 ### The shared scripts
 
-`bin/install-wp-tests.sh`, `bin/check-screenshots.sh`, `bin/versions.php` and
-`bin/sync-shelterkit-dev.sh` are copies of the scripts in
-[shelterkit-dev](https://github.com/jwincek/shelterkit-dev), taken from the
+`bin/install-wp-tests.sh`, `bin/check-screenshots.sh`, `bin/versions.php`,
+`bin/build-dist.sh` and `bin/sync-shelterkit-dev.sh` are copies of the scripts
+in [shelterkit-dev](https://github.com/jwincek/shelterkit-dev), taken from the
 release that `release.yml` pins. **Never edit them here either**: change
 shelterkit-dev, tag a release, then sync it:
 
@@ -396,3 +396,8 @@ Each shared script starts with a notice saying where it lives; a script in
 
 Pets carries `bin/check-screenshots.sh` with the others, but its release
 doesn't run it: validator check 9 already covers the screenshots.
+
+`bin/build-dist.sh` reads its settings from `extra.shelterkit-dev` in
+`composer.json`: `build-allow` lists the top-level files and folders the
+package may contain, and `build-require` the paths it must contain. A new
+top-level runtime folder needs adding to `build-allow`, or the build fails.
