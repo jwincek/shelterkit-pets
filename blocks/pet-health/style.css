@@ -89,12 +89,15 @@
 	letter-spacing: 0.025em;
 }
 
+/* The status text sits on the theme's own background, light or dark, so a
+ * fixed color can't reach 4.5:1 on both. Mixing it toward the text color
+ * keeps the hue and passes on either (#217). */
 .pet-health__item--yes .pet-health__status {
-	color: #059669;
+	color: color-mix(in srgb, #059669 70%, currentcolor);
 }
 
 .pet-health__item--no .pet-health__status {
-	color: #dc2626;
+	color: color-mix(in srgb, #dc2626 70%, currentcolor);
 }
 
 .pet-health__item--unknown .pet-health__status {
