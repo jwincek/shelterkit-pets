@@ -19,6 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   request that loads the block class. Pets no longer reads it, but code
   outside Pets may, so it stays until the next major release (#240).
 
+### Fixed
+- **Pet Card shows its pet in the editor.** In a Query Loop of pets on a
+  page or post, every Pet Card previewed as "Block rendered as empty",
+  because the preview asked for the page rather than the pet. It now
+  previews the pet, and where there is no pet to show it says what the
+  card needs. Pet Slider's similar pets mode previews against the pet it is
+  placed with in the same way. (#219)
+
 ### Internal
 - `bin/bump-version.php` and the config validator's version checks (8 and 12)
   are replaced by `bin/versions.php`, the version script the ShelterKit

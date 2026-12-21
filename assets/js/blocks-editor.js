@@ -30,6 +30,20 @@
 	const { __ } = wp.i18n;
 	const ServerSideRender = wp.serverSideRender;
 
+	/**
+	 * The pet a block previews: the Query Loop's pet, or the pet being edited.
+	 *
+	 * A server-side preview request names no post unless it is given one as
+	 * `post_id`, so a block that shows "this pet" rendered nothing (#219).
+	 *
+	 * @param {Object} context The block's context.
+	 * @return {number|null} The pet's post ID, or null outside a pet.
+	 */
+	const contextPetId = ( context ) =>
+		context?.postId && context?.postType === 'vcps_pet'
+			? context.postId
+			: null;
+
 	// === SVG Icon Library ===
 	const icons = {
 		dog: el(
@@ -209,10 +223,33 @@
 	 */
 
 	// === Pet Card ===
+	// Shown in place of "Block rendered as empty" when there is no pet to show:
+	// in a page's own content, outside a Query Loop. In the Site Editor a
+	// stand-in pet fills the preview instead (Editor_Preview).
+	const PetCardPlaceholder = () =>
+		el(
+			'div',
+			{ className: 'components-placeholder' },
+			el(
+				'div',
+				{ className: 'components-placeholder__label' },
+				__( 'Pet Card', 'shelterkit-pets' )
+			),
+			el(
+				'div',
+				{ className: 'components-placeholder__instructions' },
+				__(
+					'Shows the pet it is placed with. Put it in a Query Loop of pets to see the card here.',
+					'shelterkit-pets'
+				)
+			)
+		);
+
 	registerBlockType( 'petsync/pet-card', {
 		edit( props ) {
-			const { attributes, setAttributes } = props;
+			const { attributes, setAttributes, context } = props;
 			const blockProps = useBlockProps();
+			const petId = contextPetId( context );
 
 			return el(
 				'div',
@@ -254,6 +291,8 @@
 				el( ServerSideRender, {
 					block: 'petsync/pet-card',
 					attributes,
+					urlQueryArgs: petId ? { post_id: petId } : {},
+					EmptyResponsePlaceholder: PetCardPlaceholder,
 				} )
 			);
 		},
@@ -545,8 +584,10 @@
 	// === Pet Slider ===
 	registerBlockType( 'petsync/pet-slider', {
 		edit( props ) {
-			const { attributes, setAttributes } = props;
+			const { attributes, setAttributes, context } = props;
 			const blockProps = useBlockProps();
+			// Similar pets mode reads the current pet, as on the page.
+			const petId = contextPetId( context );
 
 			return el(
 				'div',
@@ -865,6 +906,7 @@
 				el( ServerSideRender, {
 					block: 'petsync/pet-slider',
 					attributes,
+					urlQueryArgs: petId ? { post_id: petId } : {},
 				} )
 			);
 		},
