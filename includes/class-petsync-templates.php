@@ -34,6 +34,20 @@ class Petsync_Templates {
 	 */
 	public const THEME_NAMESPACE = 'shelterkit-pets';
 
+	/**
+	 * The gradient every release before 3.5.0 gave the Adopt card.
+	 *
+	 * The pet template and the editor's Adopt block both wrote it, with white
+	 * text, into the card's group as colors of its own. Migration 15 removes
+	 * it from saved copies. It names what was written, so never change it.
+	 */
+	public const OLD_ADOPT_CARD_GRADIENT = 'linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%)';
+
+	/**
+	 * The text color written with it.
+	 */
+	private const OLD_ADOPT_CARD_TEXT = '#ffffff';
+
 	public function __construct() {
 		add_filter( 'get_block_templates', array( $this, 'add_templates' ), 10, 3 );
 		add_filter( 'pre_get_block_file_template', array( $this, 'get_template' ), 10, 3 );
@@ -240,5 +254,191 @@ class Petsync_Templates {
 		}
 
 		return $template;
+	}
+
+	/**
+	 * Take the old default colors off every saved Adopt card.
+	 *
+	 * Migration 15. Before 3.5.0, the pet template and the editor's Adopt block
+	 * wrote the card's navy gradient and white text into its markup, as colors
+	 * of the card's own. Since 3.5.0 the card takes the shared accent (#233),
+	 * but colors staff picked for it win, and a saved copy of the old default
+	 * looks just like a pick. So a pet template saved in the Site Editor, or an
+	 * Adopt block in a post, stayed navy.
+	 *
+	 * Only that exact default goes: the gradient, and the text color if it is
+	 * still white. A card whose colors staff changed keeps them. Where there is
+	 * no accent the card falls back to the same navy, so nothing changes there.
+	 *
+	 * Writes the posts table directly. wp_update_post() would add a revision,
+	 * fire save hooks, change the modified date, and filter the whole post
+	 * through KSES whenever the visitor who sets off the rail cannot post
+	 * unfiltered HTML. Revisions are left as they are.
+	 *
+	 * Idempotent: a card without the old default is not written again.
+	 *
+	 * @since 3.5.0
+	 *
+	 * @return bool False if a post could not be saved, so the migration rail
+	 *              runs this again.
+	 */
+	public static function drop_old_adopt_card_colors(): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a one-time migration, not a request-path query.
+		$post_ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT ID FROM {$wpdb->posts} WHERE post_type <> 'revision' AND post_content LIKE %s AND post_content LIKE %s ORDER BY ID",
+				'%' . $wpdb->esc_like( 'pet-adoption-cta__card' ) . '%',
+				'%' . $wpdb->esc_like( self::OLD_ADOPT_CARD_GRADIENT ) . '%'
+			)
+		);
+
+		$saved = true;
+
+		foreach ( $post_ids as $post_id ) {
+			$post_id = (int) $post_id;
+			$content = (string) get_post_field( 'post_content', $post_id, 'raw' );
+			$updated = self::without_old_adopt_card_colors( $content );
+
+			if ( $updated === $content ) {
+				continue;
+			}
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a one-time migration; the post's cache is cleared below.
+			if ( false === $wpdb->update( $wpdb->posts, array( 'post_content' => $updated ), array( 'ID' => $post_id ) ) ) {
+				$saved = false;
+				continue;
+			}
+
+			clean_post_cache( $post_id );
+		}
+
+		return $saved;
+	}
+
+	/**
+	 * Block markup with the old default colors taken off each Adopt card in it.
+	 *
+	 * An Adopt card is a group block whose classes include
+	 * pet-adoption-cta__card. Where its own gradient is the old default, that
+	 * gradient goes from the block's comment, and so does its text color if it
+	 * is still white. The matching classes and inline declarations go from its
+	 * opening tag, so the block still matches what the editor saves for it.
+	 * Everything else stays byte for byte.
+	 *
+	 * @since 3.5.0
+	 *
+	 * @param string $content Block markup.
+	 * @return string The markup, changed only where an Adopt card had the old colors.
+	 */
+	public static function without_old_adopt_card_colors( string $content ): string {
+		if ( ! str_contains( $content, self::OLD_ADOPT_CARD_GRADIENT ) ) {
+			return $content;
+		}
+
+		// A group's comment, the whitespace after it, and the opening tag of
+		// its wrapper. A comment's attributes cannot contain "-->": the editor
+		// writes "--" as --.
+		return (string) preg_replace_callback(
+			'/(<!--\s+wp:group\s+)(\{(?:[^}]|\}(?!\s+\/?-->))*+\})(\s+-->\s*)(<[a-z][a-z0-9-]*\b[^>]*>)/',
+			array( self::class, 'drop_old_colors_from_card' ),
+			$content
+		);
+	}
+
+	/**
+	 * One group block, with the old default colors taken off if it is an
+	 * Adopt card that has them.
+	 *
+	 * @param array<int, string> $matches The comment's opening, its attributes,
+	 *                                    the text up to the wrapper, and the
+	 *                                    wrapper's opening tag.
+	 * @return string The same four, changed or not.
+	 */
+	private static function drop_old_colors_from_card( array $matches ): string {
+		// Objects, not arrays, so an empty {} in the attributes is written
+		// back as {} and not as [].
+		$attrs = json_decode( $matches[2] );
+		if ( ! $attrs instanceof stdClass ) {
+			return $matches[0];
+		}
+
+		// Block attributes are camelCase. Read them by name.
+		$named   = get_object_vars( $attrs );
+		$classes = isset( $named['className'] ) && is_string( $named['className'] ) ? preg_split( '/\s+/', $named['className'] ) : array();
+
+		if ( ! in_array( 'pet-adoption-cta__card', $classes, true )
+			|| ! isset( $attrs->style->color ) || ! $attrs->style->color instanceof stdClass
+			|| self::OLD_ADOPT_CARD_GRADIENT !== ( $attrs->style->color->gradient ?? null ) ) {
+			return $matches[0];
+		}
+
+		$tag = new WP_HTML_Tag_Processor( $matches[4] );
+		if ( ! $tag->next_tag() || ! $tag->has_class( 'pet-adoption-cta__card' ) ) {
+			return $matches[0];
+		}
+
+		$color     = $attrs->style->color;
+		$drop_text = isset( $color->text ) && is_string( $color->text )
+			&& self::OLD_ADOPT_CARD_TEXT === strtolower( $color->text );
+
+		unset( $color->gradient );
+		if ( $drop_text ) {
+			unset( $color->text );
+		}
+		if ( ! get_object_vars( $color ) ) {
+			unset( $attrs->style->color );
+		}
+		if ( ! get_object_vars( $attrs->style ) ) {
+			unset( $attrs->style );
+		}
+
+		// has-background stays for any other background the card has: a
+		// preset color or gradient, or a custom color. has-text-color stays
+		// for a text color staff picked.
+		if ( ! isset( $named['backgroundColor'] ) && ! isset( $named['gradient'] ) && ! isset( $attrs->style->color->background ) ) {
+			$tag->remove_class( 'has-background' );
+		}
+		if ( $drop_text && ! isset( $named['textColor'] ) ) {
+			$tag->remove_class( 'has-text-color' );
+		}
+
+		$gone = array( self::squeeze( 'background:' . self::OLD_ADOPT_CARD_GRADIENT ) );
+		if ( $drop_text ) {
+			$gone[] = self::squeeze( 'color:' . self::OLD_ADOPT_CARD_TEXT );
+		}
+
+		$style = $tag->get_attribute( 'style' );
+		if ( is_string( $style ) ) {
+			$kept = array();
+			foreach ( explode( ';', $style ) as $declaration ) {
+				$declaration = trim( $declaration );
+				if ( '' !== $declaration && ! in_array( self::squeeze( $declaration ), $gone, true ) ) {
+					$kept[] = $declaration;
+				}
+			}
+
+			if ( $kept ) {
+				$tag->set_attribute( 'style', implode( ';', $kept ) );
+			} else {
+				$tag->remove_attribute( 'style' );
+			}
+		}
+
+		// Removing the last attribute leaves the space before it behind.
+		$opening = (string) preg_replace( '/\s+(\/?>)$/', '$1', $tag->get_updated_html() );
+
+		return $matches[1] . serialize_block_attributes( $attrs ) . $matches[3] . $opening;
+	}
+
+	/**
+	 * A CSS declaration in lower case without whitespace, for comparing.
+	 *
+	 * @param string $declaration A declaration such as "color: #FFF".
+	 * @return string The same, such as "color:#fff".
+	 */
+	private static function squeeze( string $declaration ): string {
+		return strtolower( (string) preg_replace( '/\s+/', '', $declaration ) );
 	}
 }
