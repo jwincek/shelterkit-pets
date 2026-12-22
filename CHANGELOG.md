@@ -40,11 +40,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   takes the shared accent and the text chosen for it, like the pet blocks,
   instead of the theme's "primary" color with white text, which was
   unreadable on Twenty Twenty-Three's lime. With no accent it stays teal.
-- **Field edges are a little stronger.** Text fields and selects draw
-  their edge at 64% of the text color instead of 60%, so it reaches the
-  3:1 WCAG asks for controls on Ipsum's After Hours and Blue Hour and
-  Twenty Twenty-Four's Rust, where it read at 2.85-2.95:1. That matches
-  ShelterKit Donations' field edges. (#252)
+- **Field edges are stronger.** Text fields and selects draw their edge at
+  70% of the text color instead of 60%, so it reaches the 3:1 WCAG asks for
+  controls in 23 of the 25 color variations of Twenty Twenty-Four, Twenty
+  Twenty-Five and Ipsum, up from 17. Twenty Twenty-Five's Afternoon and
+  Morning stay just short, because their own body text is low-contrast.
+  ShelterKit Donations' field edges use the same share. (#252)
 
 ### Deprecated
 - **`Petsync_Blocks::block_color()`, `hex_color()`, `brand_color()` and

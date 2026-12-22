@@ -35,14 +35,16 @@
 	/*
 	 * The edge of a text field or select, which is what shows it is a field,
 	 * and a border darkening on hover. WCAG asks for 3:1 between a control's
-	 * edge and what is around it. At 60%, Ipsum's After Hours and Blue Hour
-	 * and Twenty Twenty-Four's Rust fell just short (2.85-2.95:1 on the
-	 * page); at 64% they reach 3.1-3.2:1, as ShelterKit Donations' field
-	 * edges do (#252). Some color variations need more: Ipsum's Sunrise and
-	 * Morning 66%, and Twenty Twenty-Five's Noon, Afternoon and Morning,
-	 * whose body text itself reads at only 4.7-6:1, 70-78%.
+	 * edge and what is around it. 70% keeps that on the page and on a 4%
+	 * surface in 23 of the 25 color variations of Twenty Twenty-Four, Twenty
+	 * Twenty-Five and Ipsum; Twenty Twenty-Five's Noon is the closest, at
+	 * 3.02:1 (#252). Its Afternoon and Morning stay short, at 2.85 and
+	 * 2.64:1: their body text itself reads at only 5.3 and 4.7:1, and a share
+	 * of the text can't be stronger than the text. Reaching them would take
+	 * 78%, much darker than Twenty Twenty-Five draws its own fields.
+	 * ShelterKit Donations' field edges use the same share.
 	 */
-	--petsync-border-strong: color-mix(in srgb, currentcolor 64%, transparent);
+	--petsync-border-strong: color-mix(in srgb, currentcolor 70%, transparent);
 
 	/* A panel or row set off from the page. */
 	--petsync-surface: color-mix(in srgb, currentcolor 4%, transparent);
