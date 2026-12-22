@@ -267,6 +267,36 @@ final class AccentColorTest extends PetTestCase {
 		$this->assertMatchesRegularExpression( '/\.pet-adoption-cta__action-btn\s*\{[^}]*color:\s*var\(--pet-cta-btn-color,\s*var\(--petsync-accent/', $css );
 	}
 
+	// ─── Kennel cards ──────────────────────────────────────────────────────
+
+	/**
+	 * The "Adopt me!" banner took the theme's "primary" color with white
+	 * text, which is unreadable on Twenty Twenty-Three's lime.
+	 */
+	public function test_the_kennel_card_banner_takes_the_shared_accent(): void {
+		$css = $this->css( 'assets/css/kennel-cards.css' );
+
+		$this->assertMatchesRegularExpression(
+			'/\.kennel-card__banner \{[^}]*background: var\( --shelterkit-accent, #0e7e76 \);\s*color: var\( --shelterkit-on-accent, #fff \);/',
+			$css
+		);
+		$this->assertStringNotContainsString( '--wp--preset--color--primary', $css );
+	}
+
+	public function test_the_kennel_cards_screen_prints_the_shared_accent(): void {
+		\ShelterKit_Profile::save( array( 'brand_color' => '#7b2cbf' ) );
+		wp_styles()->remove( \ShelterKit_Profile::ACCENT_STYLE );
+
+		( new \Petsync_Kennel_Cards() )->enqueue( 'vcps_pet_page_' . \Petsync_Kennel_Cards::PAGE_SLUG );
+
+		$this->assertTrue( wp_style_is( \ShelterKit_Profile::ACCENT_STYLE, 'enqueued' ) );
+		$this->assertSame(
+			array( ':root{--shelterkit-accent:#7b2cbf;--shelterkit-on-accent:#ffffff;--shelterkit-accent-hover:#8f4cc9;}' ),
+			wp_styles()->get_data( \ShelterKit_Profile::ACCENT_STYLE, 'after' )
+		);
+		$this->assertTrue( wp_style_is( 'petsync-kennel-cards', 'enqueued' ), 'the card styles still load, accent or not' );
+	}
+
 	// ─── Deprecated ────────────────────────────────────────────────────────
 
 	public function test_the_deprecated_helpers_hand_over_to_shelter_details(): void {
