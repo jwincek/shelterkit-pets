@@ -194,8 +194,8 @@ final class SnapshotTrimMigrationTest extends PetTestCase {
 
 		$result = petsync_run_migrations();
 
-		$this->assertSame( array( 14 ), $result['ran'] );
-		$this->assertSame( 14, (int) get_option( 'petsync_db_version' ) );
+		$this->assertSame( range( 14, PETSYNC_DB_VERSION ), $result['ran'] );
+		$this->assertSame( PETSYNC_DB_VERSION, (int) get_option( 'petsync_db_version' ) );
 
 		foreach ( $pets as $record_id => $id ) {
 			$this->assertGreaterThan( 10, count( $this->retained( $record_id ) ), 'the fixture keeps enough to show a pet' );
@@ -239,7 +239,7 @@ final class SnapshotTrimMigrationTest extends PetTestCase {
 		$modified     = get_post( $manual )->post_modified_gmt;
 		$this->writes = array();
 
-		$this->assertSame( array( 14 ), petsync_run_migrations()['ran'] );
+		$this->assertSame( range( 14, PETSYNC_DB_VERSION ), petsync_run_migrations()['ran'] );
 
 		$this->assertSame( array( $synced ), $this->writes, 'the synced pet is trimmed, and nothing is written for the other' );
 		$this->assertSame( $meta, get_post_meta( $manual ) );
@@ -307,7 +307,7 @@ final class SnapshotTrimMigrationTest extends PetTestCase {
 		$this->assertSame( 13, (int) get_option( 'petsync_db_version' ), 'recorded as done, it would never run again' );
 		$this->assertArrayHasKey( 'internal_notes', $this->snapshot( $pet ) );
 
-		$this->assertSame( array( 14 ), petsync_run_migrations()['ran'] );
+		$this->assertSame( range( 14, PETSYNC_DB_VERSION ), petsync_run_migrations()['ran'] );
 		$this->assertSame( $this->retained( 1400041 ), $this->snapshot( $pet ) );
 	}
 }

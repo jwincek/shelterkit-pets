@@ -361,7 +361,7 @@ add_action( 'plugins_loaded', 'petsync_init' );
  * plugin's DATA version and is deliberately independent of the release version
  * in the plugin header — most releases change no stored data at all.
  */
-define( 'PETSYNC_DB_VERSION', 14 );
+define( 'PETSYNC_DB_VERSION', 15 );
 
 /**
  * The oldest stored-data version this build can upgrade from.
@@ -397,12 +397,18 @@ define( 'PETSYNC_DB_VERSION_MIN', 12 );
  * plugin reads. Those written before 1.0.0 held the whole record, adopters'
  * contact details and internal notes included. A new install has none.
  *
+ * 15 (3.5.0): saved Adopt cards lose the navy gradient and white text that
+ * every release before 3.5.0 wrote into them, so they take the shared accent
+ * like the bundled template (#233). A card whose colors staff changed keeps
+ * them. A new install has no saved copy.
+ *
  * @return array<int, callable> Migration callables keyed by target version.
  */
 function petsync_get_migrations(): array {
 	return array(
 		13 => array( \Petsync\Core\Capabilities::class, 'install' ),
 		14 => array( Petsync_Sync::class, 'trim_stored_snapshots' ),
+		15 => array( Petsync_Templates::class, 'drop_old_adopt_card_colors' ),
 	);
 }
 

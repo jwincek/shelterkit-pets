@@ -19,9 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     grey. A classic theme keeps the blue.
 - **The Adopt card on a pet's page follows the accent** instead of its fixed
   navy gradient, and its button reverses the card's colors. With no accent
-  at all it stays navy. A pet template edited in the Site Editor keeps the
-  navy gradient in its saved copy until the template is reset or the card
-  is recolored. (#233)
+  at all it stays navy. (#233)
+  - **Saved Adopt cards follow it too.** Every release before 3.5.0 wrote
+    the navy gradient and white text into the card, so a pet template
+    saved in the Site Editor, or an Adopt block in a post, kept them.
+    Migration 15 takes exactly those colors off, in templates, patterns
+    and posts. A card whose colors staff changed keeps them, and
+    revisions are left alone.
 - Shelter Details is now 1.6.0.
 
 ### Fixed
