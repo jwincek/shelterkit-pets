@@ -154,12 +154,16 @@
 	line-height: 1.05;
 }
 
+/* The accent every ShelterKit block shares, which Shelter Details prints on
+   this screen: the Brand color, or the theme's button colors. Its text is
+   white or black, whichever reads on it. Teal and white where there is none,
+   on a classic theme with no Brand color. */
 .kennel-card__banner {
 	display: inline-block;
 	margin: 0 0 6px;
 	padding: 4px 16px;
-	background: var( --wp--preset--color--primary, #0e7e76 );
-	color: #fff;
+	background: var( --shelterkit-accent, #0e7e76 );
+	color: var( --shelterkit-on-accent, #fff );
 	font-weight: 700;
 	font-size: 1.05em;
 	letter-spacing: 0.02em;

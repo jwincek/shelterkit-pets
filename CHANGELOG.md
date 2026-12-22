@@ -32,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   color such as Twenty Twenty-Three's lime made unreadable. A block's own
   Accent keeps white text. (#216, the white-text half; accent-colored
   text on dark styles is still open)
+- **The "Adopt me!" banner on kennel cards is readable on any theme.** It
+  takes the shared accent and the text chosen for it, like the pet blocks,
+  instead of the theme's "primary" color with white text, which was
+  unreadable on Twenty Twenty-Three's lime. With no accent it stays teal.
 
 ### Deprecated
 - **`Petsync_Blocks::block_color()`, `hex_color()`, `brand_color()` and

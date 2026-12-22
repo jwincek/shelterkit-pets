@@ -313,6 +313,11 @@ class Petsync_Kennel_Cards {
 		// Nothing catches this but looking: the markup is correct either way.
 		wp_enqueue_style( 'wp-block-library' );
 
+		// The accent the "Adopt me!" banner takes. Shelter Details prints it on
+		// the front end and in the editor, but this is an admin screen. Not a
+		// dependency of the card styles: with no accent nothing is registered.
+		\ShelterKit_Profile::enqueue_accent_style();
+
 		// The theme's styles, so a card prints the way it previewed in the Site
 		// Editor (#30), kept to the cards (#163).
 		wp_register_style( 'petsync-kennel-cards-theme', false, array( 'wp-block-library' ), PETSYNC_VERSION );
