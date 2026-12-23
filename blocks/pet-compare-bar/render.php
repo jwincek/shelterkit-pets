@@ -12,7 +12,8 @@
  * compareBarSlots getter is a client-only derived value that the WP 6.9
  * server-side directive processor cannot evaluate. Instead, we render 4
  * fixed slots with data-wp-bind directives that reference indexed state.
- * The global store's comparison array + pets cache drive the reactivity.
+ * The global store's comparison array + pets cache drive the reactivity,
+ * and Derived_State gives the server the same slot getters (#261).
  *
  * @package ShelterKit_Pets
  */
@@ -66,10 +67,8 @@ $context = array(
 	'fromPetId'  => is_singular( 'vcps_pet' ) ? get_queried_object_id() : 0,
 );
 
-// Merge compared pet data into the global interactivity state so that
-// WP 6.9's server-side directive processor can resolve state.slotImage
-// and state.slotName. Without this, pets not rendered elsewhere on the
-// current page would have empty src/alt attributes until JS hydrates.
+// Merge compared pet data into the global interactivity state, which the
+// script's slot getters read from.
 //
 // Uses string keys so array_replace_recursive merges additively with
 // pets from other blocks (slider, grid) rather than replacing them.
@@ -85,6 +84,11 @@ if ( ! empty( $compared_pets ) ) {
 		)
 	);
 }
+
+// The slot getters exist only in the script, so the server works them out
+// too: otherwise it sends every slot empty and the counts blank (#261).
+wp_interactivity_state( 'petsync/compare-bar', \Petsync\Blocks\Derived_State::compare_bar( $comparison, $compared_pets ) );
+wp_interactivity_state( 'petsync', \Petsync\Blocks\Derived_State::comparison_count( $comparison ) );
 
 // Router region with attachTo — injected into <body> on pages that
 // include this block, removed on navigation to pages that don't.

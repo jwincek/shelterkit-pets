@@ -20,6 +20,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   hand could show "Health" or "Meet Biscuit" over empty space. A section with
   only its heading is now left out. A section someone added their own text
   or image to stays, also in an edited template. (#258)
+- **Pet Slider's hero arrives filled in, before its script runs.** The page
+  came with no photo, no pet name or details, a counter reading " / 2" and
+  "Meet Me" buttons that linked nowhere, until the script filled them in.
+  So a slow connection showed an empty hero first, and visitors without
+  JavaScript, and link previews, never saw the pet. The slider's cards came
+  without their favorite and compare buttons' pressed state, and the
+  compare bar with every slot empty. The server now works out the same
+  values the scripts do, so all of it arrives as the script would show it.
+  (#261)
 
 ## [3.5.0] - 2026-12-23
 

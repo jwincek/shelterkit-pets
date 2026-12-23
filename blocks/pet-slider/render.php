@@ -200,6 +200,14 @@ wp_interactivity_state(
 	)
 );
 
+// The server works out the store's getters too, so the photo, name, links
+// and pressed buttons it sends are the first pet's and the visitor's, not
+// emptied until the script runs (#261).
+wp_interactivity_state(
+	'petsync/slider',
+	\Petsync\Blocks\Derived_State::slider( Petsync_Helpers::get_favorites(), Petsync_Helpers::get_comparison() )
+);
+
 $wrapper_classes = array(
 	'pet-slider',
 	'pet-slider--' . $card_style,
