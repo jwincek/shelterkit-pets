@@ -198,11 +198,25 @@ final class SiteHealthTest extends PetTestCase {
 
 	// ── Which tests run ──────────────────────────────────────────────────────
 
-	public function test_the_contact_test_runs_once_there_are_pets_under_the_shared_id(): void {
-		$this->assertNotContains( Petsync_Site_Health::PROFILE_TEST, $this->direct_ids( $this->health()->add_tests( array() ) ) );
-
+	public function test_the_contact_test_is_the_profiles(): void {
 		$this->make_manual_pet();
-		$this->assertContains( 'shelterkit_profile_contact_details', $this->direct_ids( $this->health()->add_tests( array() ) ), 'every ShelterKit plugin uses this ID, so the test shows once' );
+		$this->assertNotContains( ShelterKit_Profile::SITE_HEALTH_TEST, $this->direct_ids( $this->health()->add_tests( array() ) ), 'Shelter Details adds it since 1.7.0' );
+
+		$tests = apply_filters( 'site_status_tests', array() );
+		$this->assertArrayHasKey( ShelterKit_Profile::SITE_HEALTH_TEST, $tests['direct'] );
+		$this->assertSame( ShelterKit_Profile::class, $tests['direct'][ ShelterKit_Profile::SITE_HEALTH_TEST ]['test'][0] ?? null, "the profile's test, not one of Pets'" );
+	}
+
+	/**
+	 * Code written for 3.4.0 that reads the old ID or calls the old method
+	 * gets Shelter Details' test.
+	 */
+	public function test_the_old_contact_test_hands_over(): void {
+		$this->assertSame( ShelterKit_Profile::SITE_HEALTH_TEST, Petsync_Site_Health::PROFILE_TEST );
+
+		ShelterKit_Profile::save( array( 'phone' => '202-555-0142' ) );
+		$this->assertSame( ShelterKit_Profile::site_health_contact_details(), $this->health()->test_contact_details() );
+		$this->assertSame( 'good', $this->health()->test_contact_details()['status'] );
 	}
 
 	public function test_the_sync_test_runs_only_with_a_key(): void {
@@ -224,13 +238,6 @@ final class SiteHealthTest extends PetTestCase {
 	}
 
 	// ── Results ──────────────────────────────────────────────────────────────
-
-	public function test_contact_details(): void {
-		$this->assertSame( 'recommended', $this->health()->test_contact_details()['status'] );
-
-		ShelterKit_Profile::save( array( 'phone' => '555-0100' ) );
-		$this->assertSame( 'good', $this->health()->test_contact_details()['status'] );
-	}
 
 	public function test_a_failed_sync_is_reported_with_its_error(): void {
 		$this->save_settings( array( 'public_key' => 'abc' ) );
@@ -312,7 +319,7 @@ final class SiteHealthTest extends PetTestCase {
 		Petsync_Sync_Log::record( Petsync_Sync_Log::build_entry( time(), time(), 'cron', 'error', array(), array( 'x' ) ) );
 		update_post_meta( $this->edit_design(), Petsync_Kennel_Cards::SHIPPED_DESIGN_META, 'old' );
 
-		foreach ( array( 'test_contact_details', 'test_sync', 'test_card_design', 'test_block_theme' ) as $test ) {
+		foreach ( array( 'test_sync', 'test_card_design', 'test_block_theme' ) as $test ) {
 			$this->assertNotSame( 'critical', $this->health()->{$test}()['status'], $test );
 		}
 	}
@@ -335,9 +342,10 @@ final class SiteHealthTest extends PetTestCase {
 		$this->assertArrayHasKey( 'wp-core', $fields, 'core\'s sections are kept' );
 
 		$fields = $fields[ Petsync_Site_Health::INFO_SECTION ]['fields'];
-		foreach ( array( 'version', 'schema', 'pets', 'pet_statuses', 'petstablished', 'scheduled_sync', 'last_sync', 'card_design', 'shelter_contact', 'block_theme' ) as $key ) {
+		foreach ( array( 'version', 'schema', 'pets', 'pet_statuses', 'petstablished', 'scheduled_sync', 'last_sync', 'card_design', 'block_theme' ) as $key ) {
 			$this->assertArrayHasKey( $key, $fields );
 		}
+		$this->assertArrayNotHasKey( 'shelter_contact', $fields, "Shelter Details' own section says which details are filled in" );
 		$this->assertSame( PETSYNC_VERSION, $fields['version']['value'] );
 		$this->assertSame( 'shipped', $fields['card_design']['debug'] );
 	}

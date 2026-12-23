@@ -138,7 +138,6 @@ includes/abilities/  → ability callbacks, registered through Provider
 includes/import/     → CSV import: heading matching, validation, preview
 includes/export/     → CSV and JSON export, sharing one column schema with import
 includes/cli/        → WP-CLI commands
-includes/schema/     → AnimalShelter JSON-LD and the per-SEO-plugin adapters
 includes/shelterkit/ → files shared with the other ShelterKit plugins
 blocks/              → 21 server-rendered blocks
 templates/, parts/   → block templates, the kennel card, the floating UI
@@ -378,8 +377,14 @@ loads puts it at Settings → Shelter Details itself, so it no longer moves
 between plugins' menus. `ShelterKit_Profile::add_settings_page()` still
 exists for plugins written for 1.4.0, and ignores the menu it is given.
 
-Pets carries release v1.5.0, which added the `shelterkit/profile` block
-bindings source and the Shelter patterns. 1.4.0 added the Brand color (#168).
+Pets carries release v1.7.0. Since that release Shelter Details, not Pets,
+has the Site Health test for missing contact details, the `AnimalShelter`
+structured data and its "Search engines" setting, and the kennel card's
+contact line (the `address_phone` binding key). Pets' `petsync/shelter`
+bindings source only hands over to `shelterkit/profile`. 1.7.0 also added
+the accent as text (`--shelterkit-accent-text`), 1.6.0 the shared accent,
+1.5.0 the `shelterkit/profile` source and the Shelter patterns, and 1.4.0
+the Brand color (#168).
 
 ### The shared scripts
 

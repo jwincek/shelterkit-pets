@@ -251,12 +251,11 @@ function petsync_init(): void {
 	// plugin's block preview is affected.
 	\Petsync\Core\Editor_Preview::register();
 
-	// Structured data. Off unless switched on — this changes what search engines
-	// are told about a site, and where an SEO plugin already describes the
-	// organisation, this refines that rather than emitting a second one.
-	\Petsync\Schema\Animal_Shelter::register();
-	add_action( 'shelterkit_profile_settings', 'petsync_render_schema_setting' );
-	add_action( 'shelterkit_profile_saved', 'petsync_save_schema_setting' );
+	// Structured data is not registered here. Since 3.5.0 the copy of Shelter
+	// Details that loads describes the site as an AnimalShelter itself, with
+	// the "Search engines" checkbox on its screen (profile 1.7.0, #13), on
+	// every site with a ShelterKit plugin. Migration 16 carried the setting
+	// over.
 
 	// Export and import. Petsync\Export\* and Petsync\Import\* resolve through
 	// the autoloader above — includes/export/class-schema.php and friends — so
@@ -297,59 +296,7 @@ function petsync_init(): void {
 // picks the highest on plugins_loaded. Nothing here depends on a sibling plugin
 // being installed: alone, this copy simply wins.
 require_once PETSYNC_DIR . 'includes/shelterkit/class-shelterkit-profile-versions.php';
-ShelterKit_Profile_Versions::register( '1.6.0', PETSYNC_DIR . 'includes/shelterkit/class-shelterkit-profile.php' );
-
-/**
- * The structured-data toggle, rendered inside the shared Shelter Details form.
- *
- * Lives beside the address it describes rather than on a sync-settings screen,
- * and says which SEO plugin it detected so the behaviour is not a mystery.
- */
-function petsync_render_schema_setting(): void {
-	$adapter = \Petsync\Schema\Animal_Shelter::active_adapter();
-	$unknown = \Petsync\Schema\Animal_Shelter::unknown_seo_plugin_active();
-	?>
-	<table class="form-table" role="presentation">
-		<tr>
-			<th scope="row"><?php esc_html_e( 'Search engines', 'shelterkit-pets' ); ?></th>
-			<td>
-				<label>
-					<input type="checkbox" name="petsync_schema_enabled" value="1" <?php checked( \Petsync\Schema\Animal_Shelter::is_enabled() ); ?>>
-					<?php esc_html_e( 'Describe this site as an animal shelter in its structured data', 'shelterkit-pets' ); ?>
-				</label>
-				<p class="description">
-					<?php
-					if ( null !== $adapter ) {
-						printf(
-							/* translators: %s: the SEO plugin's name. */
-							esc_html__( '%s is active, so this refines the organisation it already describes. Nothing extra is added to your pages.', 'shelterkit-pets' ),
-							esc_html( $adapter['label'] )
-						);
-					} elseif ( $unknown ) {
-						esc_html_e( 'An SEO plugin is active that this cannot work with, so nothing will be added — two descriptions of the same organisation are worse than one.', 'shelterkit-pets' );
-					} else {
-						esc_html_e( 'No SEO plugin was detected, so your shelter details will be described on pet pages. Requires an address or phone number above.', 'shelterkit-pets' );
-					}
-					?>
-				</p>
-			</td>
-		</tr>
-	</table>
-	<?php
-}
-
-/**
- * Save the toggle. The nonce was verified by the profile screen before this runs.
- */
-function petsync_save_schema_setting(): void {
-	$settings = get_option( 'petsync_settings', array() );
-	$settings = is_array( $settings ) ? $settings : array();
-
-	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by ShelterKit_Profile::render_page() before this action fires.
-	$settings[ \Petsync\Schema\Animal_Shelter::SETTING ] = ! empty( $_POST['petsync_schema_enabled'] );
-
-	update_option( 'petsync_settings', $settings );
-}
+ShelterKit_Profile_Versions::register( '1.7.0', PETSYNC_DIR . 'includes/shelterkit/class-shelterkit-profile.php' );
 
 add_action( 'plugins_loaded', 'petsync_init' );
 
@@ -361,7 +308,7 @@ add_action( 'plugins_loaded', 'petsync_init' );
  * plugin's DATA version and is deliberately independent of the release version
  * in the plugin header — most releases change no stored data at all.
  */
-define( 'PETSYNC_DB_VERSION', 15 );
+define( 'PETSYNC_DB_VERSION', 16 );
 
 /**
  * The oldest stored-data version this build can upgrade from.
@@ -402,6 +349,10 @@ define( 'PETSYNC_DB_VERSION_MIN', 12 );
  * like the bundled template (#233). A card whose colors staff changed keeps
  * them. A new install has no saved copy.
  *
+ * 16 (3.5.0): the "Search engines" setting moves to Shelter Details, which
+ * describes the site as an AnimalShelter itself since profile 1.7.0 (#13).
+ * A site that had it on keeps it on. A new install has no setting to carry.
+ *
  * @return array<int, callable> Migration callables keyed by target version.
  */
 function petsync_get_migrations(): array {
@@ -409,6 +360,7 @@ function petsync_get_migrations(): array {
 		13 => array( \Petsync\Core\Capabilities::class, 'install' ),
 		14 => array( Petsync_Sync::class, 'trim_stored_snapshots' ),
 		15 => array( Petsync_Templates::class, 'drop_old_adopt_card_colors' ),
+		16 => array( Petsync_Admin::class, 'carry_structured_data_setting_over' ),
 	);
 }
 

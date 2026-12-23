@@ -26,7 +26,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     Migration 15 takes exactly those colors off, in templates, patterns
     and posts. A card whose colors staff changed keeps them, and
     revisions are left alone.
-- Shelter Details is now 1.6.0.
+- **Structured data comes from Shelter Details.** The optional
+  `AnimalShelter` description for search engines is now Shelter Details'
+  own (shelterkit-profile#13), so a site with only ShelterKit Donations or
+  Events can have it too. Its setting moves from Pets' settings to
+  **Settings → Shelter Details**. It prints what it did, plus the
+  shelter's social media profiles once they are filled in there.
+  Migration 16 carries the setting over: a site that had it on keeps it
+  on.
+- **The contact details check in Site Health is Shelter Details' own**
+  (shelterkit-profile#15). It says the same on every site with a
+  ShelterKit plugin, and Shelter Details adds its own section to Site
+  Health → Info, so Pets' section no longer lists the contact details.
+- **The kennel card's contact line comes from Shelter Details**, with the
+  same text: the address and phone on one line (shelterkit-profile#14).
+  - **An edited kennel card design shows the "behind" notice once.** The
+    shipped design changed, so Pets → Kennel Cards and Site Health offer
+    to restore it. An edited card keeps working as it is, because Pets'
+    older binding source still prints the same line.
+- **Pets' `petsync/shelter` binding source hands over to Shelter
+  Details.** Blocks already bound to it keep their text. It is now listed
+  as "Shelter Details (older)" in the editor, and differs in three small
+  ways:
+  - its `contact` key becomes `address_phone`, which also shows a town
+    without a street address;
+  - a button whose link is bound to the phone, email or website calls,
+    writes or opens it;
+  - an unknown key keeps the block's saved text.
+- Shelter Details is now 1.7.0.
 
 ### Fixed
 - **Text on the accent is readable on any Brand color.** Buttons, selected
@@ -34,8 +61,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   text on a light one, chosen to reach 4.5:1 on the color and on its hover
   shade. They were always white, which a light Brand color or a light theme
   color such as Twenty Twenty-Three's lime made unreadable. A block's own
-  Accent keeps white text. (#216, the white-text half; accent-colored
-  text on dark styles is still open)
+  Accent keeps white text. (#216)
+- **Text in the accent color is readable.** Links, back links, hovered
+  names and outline buttons in the accent take the text color Shelter
+  Details 1.7.0 works out for the page (shelterkit-profile#21). Without one,
+  they mix 70% of the accent with the text around them, as ShelterKit
+  Donations does. A dark style's light text no longer sits in a dark accent,
+  and a light Brand color no longer turns links pale on white. A block's own
+  Accent gets a text color worked out for it too. The active compare
+  buttons keep the accent, because they set a light blue background of
+  their own. (#216)
 - **The "Adopt me!" banner on kennel cards is readable on any theme.** It
   takes the shared accent and the text chosen for it, like the pet blocks,
   instead of the theme's "primary" color with white text, which was
@@ -54,6 +89,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Pets no longer calls them, and nothing prints `brand_color_css()` any
   more. They stay until the next major release, with
   `Petsync_Blocks::NAMESPACE` (#240).
+- **`Petsync_Site_Health::PROFILE_TEST` and `test_contact_details()`.**
+  Use `ShelterKit_Profile::SITE_HEALTH_TEST` and
+  `ShelterKit_Profile::site_health_contact_details()`. Pets no longer
+  registers the test, and the method returns Shelter Details' result.
+
+### Removed
+- **`Petsync\Schema\Animal_Shelter`.** Shelter Details steps aside while
+  a class by that name exists, so it could not stay as a deprecated alias.
+  Its setting key in Pets' settings stays, unused, so a downgrade finds it.
 
 ## [3.4.0] - 2026-12-21
 

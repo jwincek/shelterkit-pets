@@ -76,7 +76,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 	text-decoration: none;
 	font-size: calc(0.9375 * var(--petsync-base-size));
 	font-weight: 500;
@@ -102,7 +102,7 @@
 }
 
 a.pet-details__breadcrumb-item:hover {
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
@@ -141,7 +141,7 @@ a.pet-details__breadcrumb-item:hover {
 }
 
 .pet-details__tagline-link:hover {
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 	text-decoration: underline;
 	text-underline-offset: 2px;
 }
@@ -649,7 +649,7 @@ a.pet-details__breadcrumb-item:hover {
 .pet-details .pet-details-button .wp-block-button__link,
 .pet-details .wp-block-button.pet-details-button .wp-block-button__link {
 	background: transparent;
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 	border: 2px solid currentcolor;
 	padding: 0.75rem 1.25rem;
 	font-weight: 500;

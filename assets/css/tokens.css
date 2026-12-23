@@ -54,11 +54,14 @@
 
 	/*
 	 * The accent (#168): buttons, links, selected filters and highlights.
-	 * Rules read it, its hover shade and the text on it as
+	 * Rules read it, its hover shade, the text on it, and the accent as text
+	 * on the page (#216) as
 	 *
 	 *     var(--petsync-accent, var(--petsync-accent-theme, #2271b1))
 	 *     var(--petsync-accent-dark, var(--petsync-accent-theme-dark, #135e96))
 	 *     var(--petsync-on-accent, var(--petsync-on-accent-theme, #fff))
+	 *     var(--petsync-accent-text, var(--petsync-accent-text-theme,
+	 *         color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)))
 	 *
 	 * --petsync-accent is set on a block's wrapper from that block's
 	 * Styles → Accent, which wins inside it. Otherwise the accent is the one
@@ -66,14 +69,22 @@
 	 * (#12): the shelter's Brand color, else the theme's own button colors.
 	 * Its text color is chosen to read on it and on its hover shade.
 	 *
-	 * The three below have no fallback on purpose. When Shelter Details
+	 * The accent as text is a version of it that reaches 4.5:1 on the page,
+	 * worked out by Shelter Details (profile 1.7.0): usually a share of the
+	 * accent mixed with the text color around it, so it is darker on a light
+	 * page and lighter on a dark one. It is only for text on the page, not
+	 * on a background of its own.
+	 *
+	 * The four below have no fallback on purpose. When Shelter Details
 	 * prints no accent, as on a classic theme with no Brand color, they are
 	 * invalid, so a rule's own fallback applies: the blue and white text, or
-	 * currentColor for focus outlines.
+	 * currentColor for focus outlines, or 70% of the accent mixed with the
+	 * text color around it for the accent as text.
 	 */
 	--petsync-accent-theme: var(--shelterkit-accent);
 	--petsync-accent-theme-dark: var(--shelterkit-accent-hover);
 	--petsync-on-accent-theme: var(--shelterkit-on-accent);
+	--petsync-accent-text-theme: var(--shelterkit-accent-text);
 }
 
 /*
@@ -81,10 +92,16 @@
  * set, in the wrapper's style attribute, and its text. The text stays white,
  * as before: the shared text color was chosen for the shared accent, not
  * for this one.
+ *
+ * Its color as text, too, for the same reason. On the front end the wrapper
+ * also gets the one Shelter Details works out for this accent, which wins
+ * (Petsync_Blocks::accent_style()). This is for where it can't be worked
+ * out, and for the editor.
  */
 [style*="--petsync-accent"] {
 	--petsync-accent-dark: color-mix(in srgb, var(--petsync-accent) 85%, #000);
 	--petsync-on-accent: #fff;
+	--petsync-accent-text: color-mix(in srgb, var(--petsync-accent) 70%, currentcolor);
 }
 
 /*

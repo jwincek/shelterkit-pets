@@ -25,8 +25,20 @@ final class CardShelterDetailsTest extends PetTestCase {
 		parent::tear_down();
 	}
 
-	private function binding( string $key ): string {
+	private function binding( string $key ): ?string {
 		return ( new \Petsync_Blocks() )->get_shelter_binding_value( array( 'key' => $key ) );
+	}
+
+	/**
+	 * The shipped card's contact line, rendered as WordPress renders the card.
+	 */
+	private function render_contact_line( string $source = 'shelterkit/profile', string $key = 'address_phone' ): string {
+		return trim(
+			do_blocks(
+				'<!-- wp:paragraph {"className":"kennel-card__contact","metadata":{"bindings":{"content":{"source":"' . $source . '","args":{"key":"' . $key . '"}}}}} -->'
+				. '<p class="kennel-card__contact"></p><!-- /wp:paragraph -->'
+			)
+		);
 	}
 
 	/**
@@ -37,10 +49,62 @@ final class CardShelterDetailsTest extends PetTestCase {
 
 		$this->assertStringNotContainsString( 'Add your shelter', $card, 'the card must not instruct the public' );
 		$this->assertStringContainsString(
-			'"source":"petsync/shelter"',
+			'"bindings":{"content":{"source":"shelterkit/profile","args":{"key":"address_phone"}}}',
 			$card,
-			'the contact line must be bound, not typed'
+			"the contact line must be bound, not typed, to Shelter Details' own source"
 		);
+		$this->assertStringNotContainsString( 'petsync/shelter', $card, 'the older source is only for designs that still name it' );
+	}
+
+	/**
+	 * The profile's source leaves the block out when its field is blank, so an
+	 * unfilled profile prints no empty paragraph on the card.
+	 */
+	public function test_the_shipped_line_is_left_out_until_there_is_an_address_or_phone(): void {
+		$this->assertSame( '', $this->render_contact_line() );
+
+		\ShelterKit_Profile::save( array( 'email' => 'adopt@example.org' ) );
+		$this->assertSame( '', $this->render_contact_line(), 'the email is not part of the line' );
+
+		\ShelterKit_Profile::save( array( 'phone' => '202-555-0142' ) );
+		$this->assertMatchesRegularExpression( '#^<p class="kennel-card__contact[^"]*">202-555-0142</p>$#', $this->render_contact_line() );
+	}
+
+	/**
+	 * Edited designs keep the older source. It prints what the shipped card
+	 * prints, through the profile, but a blank field leaves an empty block.
+	 */
+	public function test_a_design_that_still_names_the_older_source_prints_the_same_line(): void {
+		\ShelterKit_Profile::save(
+			array(
+				'street_address' => '120 Mill Street',
+				'locality'       => 'Riverbend',
+				'region'         => 'PA',
+				'postal_code'    => '16000',
+				'phone'          => '202-555-0142',
+			)
+		);
+
+		$this->assertSame( $this->render_contact_line(), $this->render_contact_line( 'petsync/shelter', 'contact' ) );
+		$this->assertStringContainsString( '120 Mill Street, Riverbend, PA 16000 · 202-555-0142', $this->render_contact_line( 'petsync/shelter', 'contact' ) );
+	}
+
+	public function test_the_older_source_says_it_is_the_older_one(): void {
+		$source = get_block_bindings_source( 'petsync/shelter' );
+
+		$this->assertNotNull( $source, 'saved content names it, so it stays registered' );
+		$this->assertNotSame( get_block_bindings_source( 'shelterkit/profile' )->label, $source->label, 'two sources with one name could not be told apart in the editor' );
+	}
+
+	/**
+	 * A link bound to the older source behaves as the profile's does.
+	 */
+	public function test_a_link_bound_to_the_older_source_calls_the_phone(): void {
+		\ShelterKit_Profile::save( array( 'phone' => '202-555-0142' ) );
+
+		$html = do_blocks( '<!-- wp:buttons --><div class="wp-block-buttons"><!-- wp:button {"metadata":{"bindings":{"url":{"source":"petsync/shelter","args":{"key":"phone"}}}}} --><div class="wp-block-button"><a class="wp-block-button__link wp-element-button">Call us</a></div><!-- /wp:button --></div><!-- /wp:buttons -->' );
+
+		$this->assertStringContainsString( 'href="tel:2025550142"', $html );
 	}
 
 	/**
@@ -93,13 +157,13 @@ final class CardShelterDetailsTest extends PetTestCase {
 	}
 
 	/**
-	 * The binding must survive the profile class being absent — the shared file
-	 * is loaded by version negotiation, and a sibling plugin could in principle
-	 * win with a copy that has not loaded yet.
+	 * A key Shelter Details doesn't know keeps the block's saved text, as
+	 * WordPress does for any binding it can't resolve, and raises no notice.
 	 */
-	public function test_an_unknown_key_returns_a_string_not_a_notice(): void {
-		$this->assertSame( '', $this->binding( 'no_such_field' ) );
-		$this->assertSame( '', ( new \Petsync_Blocks() )->get_shelter_binding_value( array() ) );
+	public function test_an_unknown_key_keeps_the_saved_text(): void {
+		$this->assertNull( $this->binding( 'no_such_field' ) );
+		$this->assertNull( ( new \Petsync_Blocks() )->get_shelter_binding_value( array() ) );
+		$this->assertMatchesRegularExpression( '#^<p[^>]*>Saved text</p>$#', trim( do_blocks( '<!-- wp:paragraph {"metadata":{"bindings":{"content":{"source":"petsync/shelter","args":{"key":"no_such_field"}}}}} --><p>Saved text</p><!-- /wp:paragraph -->' ) ) );
 	}
 
 	/**

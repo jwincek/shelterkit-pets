@@ -70,7 +70,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 				<!-- wp:site-title {"level":0,"className":"kennel-card__org"} /-->
 
-				<!-- wp:paragraph {"className":"kennel-card__contact","metadata":{"bindings":{"content":{"source":"petsync/shelter","args":{"key":"contact"}}}}} -->
+				<!-- wp:paragraph {"className":"kennel-card__contact","metadata":{"bindings":{"content":{"source":"shelterkit/profile","args":{"key":"address_phone"}}}}} -->
 				<p class="kennel-card__contact"></p>
 				<!-- /wp:paragraph -->
 

@@ -210,8 +210,12 @@ function petsync_uninstall_site(): bool {
 	// blank the contact details on another's output. It is also the kind of
 	// thing someone retypes from memory and gets wrong.
 	//
-	// A shelter removing every ShelterKit plugin leaves one option row behind.
-	// That is the right trade.
+	// Nor shelterkit_structured_data, Shelter Details' "Search engines"
+	// setting since 3.5.0, which describes the site for every ShelterKit
+	// plugin.
+	//
+	// A shelter removing every ShelterKit plugin leaves two option rows
+	// behind. That is the right trade.
 
 	return true;
 }

@@ -54,7 +54,7 @@
 	gap: 0.375rem;
 	font-size: calc(0.875 * var(--petsync-base-size));
 	font-weight: 500;
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 	text-decoration: none;
 }
 
@@ -796,7 +796,7 @@
 }
 
 .pet-slider__hero-name a:hover {
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 }
 
 .pet-slider__hero-meta {
