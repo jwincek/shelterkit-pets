@@ -45,7 +45,7 @@
  * its own service.
  *
  * @package ShelterKit
- * @version 1.7.0
+ * @version 1.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -58,7 +58,7 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 	 */
 	class ShelterKit_Profile {
 
-		public const VERSION = '1.7.0';
+		public const VERSION = '1.8.0';
 
 		/**
 		 * The block bindings source. Stored in post content by every block
@@ -619,7 +619,7 @@ if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 				<h1><?php esc_html_e( 'Shelter Details', 'shelterkit-pets' ); ?></h1>
 
 				<p class="description">
-					<?php esc_html_e( 'Entered once and used everywhere the shelter identifies itself — printed kennel cards, and anything else in the ShelterKit family that needs an address.', 'shelterkit-pets' ); ?>
+					<?php esc_html_e( 'Entered once and used everywhere the shelter identifies itself: in blocks and patterns on your site, and in every ShelterKit plugin.', 'shelterkit-pets' ); ?>
 				</p>
 
 				<?php if ( $saved ) : ?>
