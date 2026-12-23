@@ -8,7 +8,12 @@
  */
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
-import { actions as globalActions, state as globalState } from 'petsync-store';
+import {
+	actions as globalActions,
+	state as globalState,
+	doToggleFavorite,
+	doToggleComparison,
+} from 'petsync-store';
 
 /* === Autoplay Controller === */
 
@@ -267,55 +272,34 @@ const { state, actions } = store( 'petsync/slider', {
 			getElement().ref?._autoplay?.resume();
 		},
 
-		// Card-mode: petId already in context.
-		toggleFavorite() {
-			globalActions.toggleFavorite();
+		/*
+		 * Favorite and compare pass the pet to the global store's
+		 * doToggleFavorite() and doToggleComparison(), as its notes ask of
+		 * blocks in their own namespace. Its toggleFavorite() and
+		 * toggleComparison() actions look for the pet in the petsync
+		 * namespace's context, which never holds this block's pets, so the
+		 * hero's buttons did nothing through them (#263).
+		 */
+
+		// Card mode: each card's context holds its pet.
+		*toggleFavorite() {
+			const { petId, petName } = getContext();
+			yield* doToggleFavorite( petId, petName );
 		},
-		toggleComparison() {
-			globalActions.toggleComparison();
+		*toggleComparison() {
+			const { petId, petName } = getContext();
+			yield* doToggleComparison( petId, petName );
 		},
 
-		// Current-slide mode: temporarily set context to active slide's pet.
+		// Hero mode: the buttons act on the pet the hero is showing.
 		*toggleCurrentPetFavorite() {
-			const petId = state.currentPetId;
-			if ( ! petId ) {
-				return;
-			}
-
-			const ctx = getContext();
-			const originalPetId = ctx.petId;
-			const originalPetName = ctx.petName;
-
-			ctx.petId = petId;
-			ctx.petName = state.currentPetName;
-
-			try {
-				yield globalActions.toggleFavorite();
-			} finally {
-				ctx.petId = originalPetId;
-				ctx.petName = originalPetName;
-			}
+			yield* doToggleFavorite( state.currentPetId, state.currentPetName );
 		},
-
 		*toggleCurrentPetComparison() {
-			const petId = state.currentPetId;
-			if ( ! petId ) {
-				return;
-			}
-
-			const ctx = getContext();
-			const originalPetId = ctx.petId;
-			const originalPetName = ctx.petName;
-
-			ctx.petId = petId;
-			ctx.petName = state.currentPetName;
-
-			try {
-				yield globalActions.toggleComparison();
-			} finally {
-				ctx.petId = originalPetId;
-				ctx.petName = originalPetName;
-			}
+			yield* doToggleComparison(
+				state.currentPetId,
+				state.currentPetName
+			);
 		},
 
 		// Touch handling.
