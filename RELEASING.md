@@ -111,16 +111,22 @@ among them an editor script that never ran on a clean site.
    other plugins, default settings (plain permalinks), and `WP_DEBUG` and
    `WP_DEBUG_LOG` on.
 2. Install **the built zip**, not the repository, and activate it.
-   `debug.log` should stay empty, and activation should create nothing but the
-   pet status and compatibility terms.
+   `debug.log` should stay empty. Activation should create only the four pet
+   statuses and nine attribute terms; the Pet Staff role, and the pet
+   capabilities on the Administrator, Editor, Author and Contributor roles;
+   the options `petsync_db_version` and `petsync_versions`; and the
+   `default_term_vcps_pet_status` option WordPress adds for the default
+   status.
 3. As an administrator, open every Pets screen and the pet editor, with the
    browser console open. Add a pet by hand, import a CSV, export, print kennel
    cards.
 4. As a logged-out visitor, browse the archive and a pet page, favorite a pet
    from a card, and compare two.
 5. Uninstall twice, once with **Delete all data** off and once with it on, and
-   compare each table with a fresh site. With it on, nothing of the plugin's
-   should remain but the shared `shelterkit_organization` option.
+   compare each table with a fresh site. With it off, the pets, terms, role,
+   capabilities and settings stay. With it on, nothing of the plugin's should
+   remain but Shelter Details' two shared options, `shelterkit_organization`
+   and `shelterkit_structured_data`, if either was saved.
 
 ## WordPress.org
 
