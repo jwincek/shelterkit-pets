@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- **A pet with no photo shows a paw, not a broken image.** The compare bar
+  drew an image with no source for such a pet, which browsers showed as a
+  broken image with the pet's name squeezed inside its circle. Pet Slider
+  did the same on its cards, its large hero photo and the hero's thumbnail
+  strip. Both now show a paw in the photo's place, as the pet listing does.
+  (#257)
+
 ## [3.5.0] - 2026-12-23
 
 ### Added

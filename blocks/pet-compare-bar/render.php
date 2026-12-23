@@ -200,26 +200,40 @@ $wrapper_attributes = get_block_wrapper_attributes(
 							title="<?php echo esc_attr( $pet['name'] ); ?>"<?php endif; ?>
 						data-wp-bind--title="state.slotName"
 					>
-						<?php if ( $pet ) : ?>
-							<img
-								src="<?php echo esc_url( $pet['image'] ); ?>"
-								alt="<?php echo esc_attr( $pet['name'] ); ?>"
-								class="pet-compare-bar__pet-image"
-								data-wp-bind--src="state.slotImage"
-								data-wp-bind--alt="state.slotName"
-								data-wp-bind--hidden="!state.slotHasPet"
-							>
-						<?php else : ?>
-							<img
-								src=""
-								alt=""
-								class="pet-compare-bar__pet-image"
-								data-wp-bind--src="state.slotImage"
-								data-wp-bind--alt="state.slotName"
-								data-wp-bind--hidden="!state.slotHasPet"
-								hidden
-							>
-						<?php endif; ?>
+						<?php
+						// A pet with no photo gets a paw in its circle rather than an
+						// image with no source, which browsers draw as a broken image
+						// with the pet's name squeezed inside (#257).
+						$has_image = $pet && ! empty( $pet['image'] );
+						?>
+						<img
+							<?php
+							if ( $has_image ) :
+								?>
+								src="<?php echo esc_url( $pet['image'] ); ?>"<?php endif; ?>
+							alt="<?php echo $pet ? esc_attr( $pet['name'] ) : ''; ?>"
+							class="pet-compare-bar__pet-image"
+							data-wp-bind--src="state.slotImage"
+							data-wp-bind--alt="state.slotName"
+							data-wp-bind--hidden="!state.slotShowsImage"
+							<?php echo $has_image ? '' : 'hidden'; ?>
+						>
+						<span
+							class="pet-compare-bar__pet-placeholder"
+							aria-hidden="true"
+							data-wp-bind--hidden="!state.slotShowsPlaceholder"
+							<?php echo ( $pet && ! $has_image ) ? '' : 'hidden'; ?>
+						>
+						<?php
+						Petsync_Icons::render(
+							'paw',
+							array(
+								'width'  => 22,
+								'height' => 22,
+							)
+						);
+						?>
+						</span>
 
 						<button
 							type="button"
