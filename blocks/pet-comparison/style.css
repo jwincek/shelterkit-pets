@@ -151,7 +151,7 @@
 }
 
 .pet-comparison__card-name a:hover {
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 }
 
 .pet-comparison__card-attrs {
@@ -453,7 +453,7 @@
 /* Mobile cards: attrs that differ across pets */
 .pet-comparison__card-attr--differs dd {
 	font-weight: 600;
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 }
 
 .pet-comparison__card-attr--differs dt::after {
@@ -483,7 +483,7 @@
 	align-items: center;
 	gap: 0.5rem;
 	font-size: calc(0.9375 * var(--petsync-base-size));
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 	text-decoration: none;
 }
 

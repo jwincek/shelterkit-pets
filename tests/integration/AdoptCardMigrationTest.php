@@ -355,8 +355,8 @@ final class AdoptCardMigrationTest extends PetTestCase {
 
 		$result = petsync_run_migrations();
 
-		$this->assertSame( array( 15 ), $result['ran'] );
-		$this->assertSame( 15, (int) get_option( 'petsync_db_version' ) );
+		$this->assertSame( range( 15, PETSYNC_DB_VERSION ), $result['ran'] );
+		$this->assertSame( PETSYNC_DB_VERSION, (int) get_option( 'petsync_db_version' ) );
 		$this->assertSame( $this->template( self::NEW_CARD ), $this->content( $id ) );
 	}
 
@@ -378,7 +378,7 @@ final class AdoptCardMigrationTest extends PetTestCase {
 		$this->assertSame( 14, (int) get_option( 'petsync_db_version' ), 'recorded as done, it would never run again' );
 		$this->assertSame( $this->template( self::OLD_CARD ), $this->content( $id ) );
 
-		$this->assertSame( array( 15 ), petsync_run_migrations()['ran'] );
+		$this->assertSame( range( 15, PETSYNC_DB_VERSION ), petsync_run_migrations()['ran'] );
 		$this->assertSame( $this->template( self::NEW_CARD ), $this->content( $id ) );
 	}
 }

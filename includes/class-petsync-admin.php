@@ -147,6 +147,37 @@ class Petsync_Admin {
 		return array( self::SCHEDULE_6PM_SKIP_SUNDAY, 'hourly', 'twicedaily', 'daily' );
 	}
 
+	/**
+	 * Carry the "Search engines" setting over to Shelter Details.
+	 *
+	 * Migration 16. Before 3.5.0, Pets described the site as an AnimalShelter
+	 * itself, switched on by a checkbox it added to the Shelter Details screen
+	 * and stored in this option as `animal_shelter_schema`. Since 3.5.0 the
+	 * copy of Shelter Details that loads does it (profile 1.7.0, #13), from an
+	 * option of its own, so a site that had it on keeps it on.
+	 *
+	 * Only "on" is carried: off is the profile's default. A value the profile
+	 * already has stays, since someone chose it on the profile's own checkbox,
+	 * which is drawn only where no Pets with its own copy is active. The old
+	 * key is left where it is, so a site rolled back to 3.4.0 keeps its
+	 * setting; this screen's next save drops it.
+	 *
+	 * Idempotent: once the profile's option exists, nothing is written.
+	 *
+	 * @since 3.5.0
+	 */
+	public static function carry_structured_data_setting_over(): void {
+		$settings = get_option( self::OPTION_NAME, array() );
+		if ( ! is_array( $settings ) || empty( $settings['animal_shelter_schema'] ) ) {
+			return;
+		}
+
+		// The profile's option name never changes (its README, rule 7).
+		if ( false === get_option( 'shelterkit_structured_data', false ) ) {
+			update_option( 'shelterkit_structured_data', '1', true );
+		}
+	}
+
 	public static function get_settings(): array {
 		return wp_parse_args( get_option( self::OPTION_NAME, array() ), self::get_defaults() );
 	}
@@ -161,21 +192,21 @@ class Petsync_Admin {
 		$sanitized['batch_size']               = max( 1, min( 50, $sanitized['batch_size'] ) );
 		$sanitized['delete_data_on_uninstall'] = ! empty( $input['delete_data_on_uninstall'] );
 
-		// Set on the Shelter Details screen, not this one — but it lives in this
-		// option, and register_setting() hooks this callback to
-		// sanitize_option_petsync_settings, so EVERY update_option() for it
-		// passes through here. Rebuilding from a whitelist therefore drops
-		// anything not listed, wherever it was written from.
+		// register_setting() hooks this callback to
+		// sanitize_option_petsync_settings, so EVERY update_option() for this
+		// option passes through here. Rebuilding from a whitelist therefore
+		// drops anything not listed, wherever it was written from.
 		//
-		// That is what made the toggle refuse to save: it was stripped on the
-		// way in, silently, with no error and no failing test — because a test
-		// running outside the admin never registers this callback at all.
+		// That is what once made the "Search engines" toggle refuse to save
+		// (1.3.1): it was stripped on the way in, silently, with no error and
+		// no failing test — because a test running outside the admin never
+		// registers this callback at all. Since 3.5.0 that setting is Shelter
+		// Details' own, in an option of its own.
 		//
 		// Anything added to petsync_settings from anywhere must be preserved
 		// here too.
-		$sanitized[ \Petsync\Schema\Animal_Shelter::SETTING ] = ! empty( $input[ \Petsync\Schema\Animal_Shelter::SETTING ] );
 
-		// Not on any screen, so they were dropped here like the toggle above,
+		// Not on any screen, so they were dropped here as the toggle was,
 		// and every save of this screen reset them to their defaults.
 		$sanitized['stale_notice_days'] = absint( $input['stale_notice_days'] ?? self::get_defaults()['stale_notice_days'] );
 		$sanitized['stale_draft_days']  = absint( $input['stale_draft_days'] ?? self::get_defaults()['stale_draft_days'] );

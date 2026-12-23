@@ -219,8 +219,8 @@ final class ThemeColorTokensTest extends PetTestCase {
 	public function test_every_token_used_is_defined(): void {
 		$tokens = array_merge( $this->variables_set( 'assets/css/tokens.css' ), self::SET_BY_SERVER );
 		// 5 greys and surfaces (#170), 6 accent (#168, and its text for
-		// shelterkit-profile#12), 3 text size (#169).
-		$this->assertCount( 14, $tokens );
+		// shelterkit-profile#12), 2 accent as text (#216), 3 text size (#169).
+		$this->assertCount( 16, $tokens );
 
 		$used = 0;
 		foreach ( $this->stylesheets() as $file ) {

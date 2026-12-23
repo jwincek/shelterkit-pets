@@ -32,6 +32,7 @@ final class AccentColorTest extends PetTestCase {
 
 	public function tear_down(): void {
 		delete_option( \ShelterKit_Profile::OPTION );
+		remove_theme_mod( 'background_color' );
 		parent::tear_down();
 	}
 
@@ -126,6 +127,8 @@ final class AccentColorTest extends PetTestCase {
 		$blocks = $this->accent_blocks();
 		$this->assertCount( 13, $blocks );
 
+		// The suite's classic theme has no background color, so no text color
+		// for the accent is known, and none is written.
 		foreach ( $blocks as $name => $type ) {
 			$this->assertSame(
 				array( 'style' => '--petsync-accent:#123456;' ),
@@ -177,6 +180,7 @@ final class AccentColorTest extends PetTestCase {
 		$this->assertMatchesRegularExpression( '/--petsync-accent-theme:\s*var\(--shelterkit-accent\);/', $tokens );
 		$this->assertMatchesRegularExpression( '/--petsync-accent-theme-dark:\s*var\(--shelterkit-accent-hover\);/', $tokens );
 		$this->assertMatchesRegularExpression( '/--petsync-on-accent-theme:\s*var\(--shelterkit-on-accent\);/', $tokens );
+		$this->assertMatchesRegularExpression( '/--petsync-accent-text-theme:\s*var\(--shelterkit-accent-text\);/', $tokens );
 		$this->assertStringNotContainsString( '--wp--preset--color--primary', $tokens, 'the theme\'s primary is no longer a fallback' );
 	}
 
@@ -214,6 +218,91 @@ final class AccentColorTest extends PetTestCase {
 			}
 		}
 		$this->assertGreaterThanOrEqual( 28, $checked );
+	}
+
+	// ─── The accent as text (#216) ─────────────────────────────────────────
+
+	/**
+	 * A block with its own accent gets a text color for it, which Shelter
+	 * Details works out for the page the block sits on, since 1.7.0
+	 * (shelterkit-profile#21). A yellow can't be text on white, so the text
+	 * is a darker yellow.
+	 */
+	public function test_a_blocks_own_accent_gets_text_that_reads_on_the_page(): void {
+		set_theme_mod( 'background_color', 'ffffff' );
+		$type = WP_Block_Type_Registry::get_instance()->get_registered( 'petsync/pet-compare-bar' );
+
+		$text = \ShelterKit_Profile::accent_text( '#ffd60a' );
+		$this->assertMatchesRegularExpression( '/^#[0-9a-f]{6}$/', $text );
+		$this->assertNotSame( '#ffd60a', $text );
+		$this->assertSame(
+			array( 'style' => '--petsync-accent:#ffd60a;--petsync-accent-text:' . $text . ';' ),
+			\Petsync_Blocks::apply_accent_support( $type, array( 'customAccentColor' => '#ffd60a' ) )
+		);
+	}
+
+	/**
+	 * A block with its own accent and no text worked out for it, as in the
+	 * editor, mixes its accent with the text around it, as the shared
+	 * fallback does.
+	 */
+	public function test_a_blocks_own_accent_has_text_to_fall_back_on(): void {
+		$this->assertMatchesRegularExpression(
+			'/\[style\*="--petsync-accent"\]\s*\{[^}]*--petsync-accent-text:\s*color-mix\(in srgb, var\(--petsync-accent\) 70%, currentcolor\);/',
+			$this->css( 'assets/css/tokens.css' )
+		);
+	}
+
+	/**
+	 * Text in the accent color takes the accent text: the block's own, the
+	 * shared one, or else 70% of the accent mixed with the text around it,
+	 * as ShelterKit Donations does. The accent itself stays only where the
+	 * text sits on a background the rule sets: the Adopt button, which
+	 * reverses the card's colors, and the light blue of an active compare
+	 * button.
+	 */
+	public function test_text_in_the_accent_uses_the_accent_text(): void {
+		$text = 'var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)))';
+		$kept = array(
+			'blocks/adoption-action/style.css' => array( '.pet-adoption-cta__action-btn', '.pet-adoption-cta__action-btn:hover' ),
+			'blocks/pet-actions/style.css'     => array( '.pet-actions__button--compare.is-active' ),
+			'blocks/pet-details/style.css'     => array( '.pet-details__action-btn--compare.is-active' ),
+			'blocks/pet-slider/style.css'      => array(
+				'.pet-slider__action--compare:hover, .pet-slider__action--compare.is-active',
+				'.pet-slider__hero-action--compare.is-active',
+				'.pet-slider--cards .pet-slider__action--compare.is-active',
+			),
+		);
+
+		$checked = 0;
+		$found   = array();
+		$files   = array_merge( glob( PETSYNC_DIR . 'blocks/*/style.css' ), array( PETSYNC_DIR . 'assets/css/frontend.css' ) );
+		foreach ( $files as $path ) {
+			$file = substr( $path, strlen( PETSYNC_DIR ) );
+			$css  = (string) preg_replace( '#/\*.*?\*/#s', '', $this->css( $file ) );
+			preg_match_all( '/([^{}]+)\{([^{}]*)\}/', $css, $rules, PREG_SET_ORDER );
+			foreach ( $rules as $rule ) {
+				if ( ! preg_match( '/(?<![-\w])color\s*:\s*([^;]+);/', $rule[2], $color ) ) {
+					continue;
+				}
+				if ( ! str_contains( $color[1], '--petsync-accent' ) || str_contains( $color[1], 'on-accent' ) ) {
+					continue;
+				}
+				$selector = trim( (string) preg_replace( '/\s+/', ' ', $rule[1] ) );
+				if ( in_array( $selector, $kept[ $file ] ?? array(), true ) ) {
+					// The accent text is worked out for the page, not for
+					// the rule's own background.
+					$this->assertStringNotContainsString( '--petsync-accent-text', $color[1], $file . ': ' . $selector );
+					$found[] = $file . ': ' . $selector;
+					continue;
+				}
+				$this->assertSame( $text, trim( $color[1] ), $file . ': ' . $selector );
+				++$checked;
+			}
+		}
+
+		$this->assertGreaterThanOrEqual( 16, $checked );
+		$this->assertCount( 7, $found, 'every rule listed as keeping the accent still exists' );
 	}
 
 	public function test_the_plugin_adds_no_brand_color_style_of_its_own(): void {

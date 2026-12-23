@@ -144,13 +144,15 @@ class Petsync_Blocks {
 			)
 		);
 
-		// The shelter's own identity. No pet context: this is the same on every
-		// card, which is exactly why it belongs in a setting rather than typed
-		// into the design — see the placeholder that printed on real cards.
+		// The shelter's own details, from before Shelter Details had a binding
+		// source of its own. The shipped card uses that one now, but edited
+		// card designs and content bound by hand still name this one, so it
+		// stays registered for good and hands each binding over.
 		register_block_bindings_source(
 			'petsync/shelter',
 			array(
-				'label'              => __( 'Shelter Details', 'shelterkit-pets' ),
+				/* translators: In the block editor: an older source of the shelter's details, kept for designs that still use it. */
+				'label'              => __( 'Shelter Details (older)', 'shelterkit-pets' ),
 				'get_value_callback' => array( $this, 'get_shelter_binding_value' ),
 				'uses_context'       => array(),
 			)
@@ -180,47 +182,39 @@ class Petsync_Blocks {
 	}
 
 	/**
-	 * Resolve a shelter-details binding.
+	 * Resolve a binding to the older `petsync/shelter` source.
 	 *
-	 * Returns '' rather than a prompt when nothing is filled in. A printed card
-	 * is public — the shipped placeholder that told the reader to enter an
-	 * address went out on real cards, and an empty line is strictly better than
-	 * instructions aimed at someone else. The prompt to fill it in belongs on
-	 * the Kennel Cards screen, where the person who can act on it will see it.
+	 * Shelter Details has done this itself since 1.5.0, so each binding goes
+	 * to ShelterKit_Profile::binding_value(), whose signature never changes.
+	 * The one key Pets named differently, `contact`, is the profile's
+	 * `address_phone`: the address and phone on one line, or whichever is
+	 * filled in, and '' when neither is. The profile's is translatable.
 	 *
-	 * @param array<string, mixed> $args Binding args; `key` selects the field.
-	 * @return string
+	 * What changed in 3.5.0: a key the profile doesn't know keeps the block's
+	 * saved text, as WordPress does for any binding it can't resolve, rather
+	 * than printing nothing. And a button's link bound to the phone, email or
+	 * website calls, writes or opens it, as the profile's source does.
+	 *
+	 * A blank field still prints an empty block here. Only the profile's own
+	 * source leaves the block out, which is why the shipped card uses it.
+	 *
+	 * @since 3.5.0 Hands every binding to Shelter Details.
+	 *
+	 * @param array<string, mixed> $args           Binding args; `key` selects the field.
+	 * @param WP_Block|null        $block_instance The bound block.
+	 * @param string               $attribute_name The bound attribute.
+	 * @return string|null The value, or null to keep the block's saved value.
 	 */
-	public function get_shelter_binding_value( array $args ): string {
+	public function get_shelter_binding_value( array $args, $block_instance = null, string $attribute_name = 'content' ): ?string {
 		if ( ! class_exists( 'ShelterKit_Profile' ) ) {
 			return '';
 		}
 
-		$key = (string) ( $args['key'] ?? '' );
-
-		switch ( $key ) {
-			case 'address':
-				return \ShelterKit_Profile::address_line();
-
-			case 'contact':
-				// One line for a card that has room for one. Nothing is emitted
-				// at all until there is something worth printing, so a shelter
-				// that has not filled this in gets a clean card rather than a
-				// stray separator.
-				if ( ! \ShelterKit_Profile::has_contact_details() ) {
-					return '';
-				}
-
-				$parts = array_filter(
-					array( \ShelterKit_Profile::address_line(), \ShelterKit_Profile::get( 'phone' ) ),
-					static fn( string $p ): bool => '' !== trim( $p )
-				);
-
-				return implode( ' · ', $parts );
-
-			default:
-				return \ShelterKit_Profile::get( $key );
+		if ( 'contact' === ( $args['key'] ?? null ) ) {
+			$args['key'] = 'address_phone';
 		}
+
+		return \ShelterKit_Profile::binding_value( $args, $block_instance, $attribute_name );
 	}
 
 	/**
@@ -538,13 +532,26 @@ class Petsync_Blocks {
 	/**
 	 * The style that gives a block the accent chosen under Styles → Accent.
 	 *
+	 * With it, the accent's color as text on the page, which Shelter Details
+	 * works out for this accent (ShelterKit_Profile::accent_text()), so the
+	 * block's links and selected states follow its own accent, not the shared
+	 * one. Where it can't be worked out, tokens.css mixes 70% of the accent
+	 * with the text color around it.
+	 *
+	 * @since 3.5.0 Adds --petsync-accent-text.
+	 *
 	 * @param array<string, mixed> $attributes Block attributes.
-	 * @return string A declaration ending in `;`, since wrapper styles are
-	 *                joined with a bare space, or '' when none is chosen.
+	 * @return string Declarations, each ending in `;`, since wrapper styles
+	 *                are joined with a bare space, or '' when none is chosen.
 	 */
 	public static function accent_style( array $attributes ): string {
 		$color = \ShelterKit_Profile::block_color( $attributes['accentColor'] ?? null, $attributes['customAccentColor'] ?? null );
-		return '' === $color ? '' : '--petsync-accent:' . $color . ';';
+		if ( '' === $color ) {
+			return '';
+		}
+
+		$text = \ShelterKit_Profile::accent_text( $color );
+		return '--petsync-accent:' . $color . ';' . ( '' === $text ? '' : '--petsync-accent-text:' . $text . ';' );
 	}
 
 	/**

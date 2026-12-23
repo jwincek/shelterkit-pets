@@ -64,7 +64,7 @@
 }
 
 .pet-compat__link:hover {
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 }
 
 .pet-compat__link:focus-visible {

@@ -86,7 +86,7 @@
 }
 
 .pet-filters__compat-toggle:hover {
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 }
 
 .pet-filters__compat-toggle:focus-visible {
@@ -167,7 +167,7 @@
 }
 
 .pet-filters__checkbox-label:hover {
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 }
 
 .pet-filters__checkbox {
@@ -220,7 +220,7 @@
 .pet-filters__chip:hover {
 	background: var(--wp--preset--color--base, #fff);
 	border-color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 }
 
 .pet-filters__chip:focus-within {

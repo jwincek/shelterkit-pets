@@ -2,15 +2,19 @@
 /**
  * Setup problems in Tools → Site Health, and a section in its Info tab.
  *
- * Some problems show up only later, on paper or on the website: cards that
- * print without the shelter's address, a sync that stopped weeks ago, an
- * edited card design that update fixes no longer reach. WordPress shows Site
+ * Some problems show up only later, on paper or on the website: a sync that
+ * stopped weeks ago, an edited card design that update fixes no longer reach,
+ * a classic theme that can't show pet pages. WordPress shows Site
  * Health to the people who can act on it, so each test says what is wrong
  * and links to the screen that fixes it. Each reports "recommended" at most.
  *
  * The Info section answers what a support question would otherwise ask, so
  * a forum reply can ask for "Copy site info to clipboard". It never includes
  * the Petstablished key, not even marked private.
+ *
+ * The shelter's contact details are not tested here. Since Shelter Details
+ * 1.7.0 the copy of the profile that loads adds that test, and a section of
+ * its own to the Info tab, on every site with a ShelterKit plugin.
  *
  * @package ShelterKit_Pets
  * @since   3.2.0
@@ -27,9 +31,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Petsync_Site_Health {
 
 	/**
-	 * The contact details test's ID. The shelter profile is shared by every
-	 * ShelterKit plugin, so they all use this ID and two of them on one site
-	 * show the test once.
+	 * The contact details test's ID.
+	 *
+	 * @deprecated 3.5.0 Use ShelterKit_Profile::SITE_HEALTH_TEST, the same
+	 *             value: Shelter Details adds the test itself since 1.7.0.
+	 *             Kept until the next major release.
 	 */
 	public const PROFILE_TEST = 'shelterkit_profile_contact_details';
 
@@ -57,18 +63,24 @@ class Petsync_Site_Health {
 	}
 
 	/**
+	 * The contact details test's result, as Shelter Details gives it.
+	 *
+	 * @deprecated 3.5.0 Use ShelterKit_Profile::site_health_contact_details():
+	 *             Shelter Details adds the test itself since 1.7.0, and Pets
+	 *             no longer registers this. Kept until the next major release.
+	 *
+	 * @return array<string, mixed> A Site Health result.
+	 */
+	public function test_contact_details(): array {
+		return \ShelterKit_Profile::site_health_contact_details();
+	}
+
+	/**
 	 * @param array<string, array<string, mixed>> $tests Site Health tests.
 	 * @return array<string, array<string, mixed>>
 	 */
 	public function add_tests( $tests ): array {
 		$tests = is_array( $tests ) ? $tests : array();
-
-		if ( Petsync_Getting_Started::site_has_pets() ) {
-			$tests['direct'][ self::PROFILE_TEST ] = array(
-				'label' => __( 'Shelter contact details', 'shelterkit-pets' ),
-				'test'  => array( $this, 'test_contact_details' ),
-			);
-		}
 
 		if ( self::uses_petstablished() ) {
 			$tests['direct'][ self::SYNC_TEST ] = array(
@@ -91,35 +103,6 @@ class Petsync_Site_Health {
 	}
 
 	// ── Tests ────────────────────────────────────────────────────────────────
-
-	/**
-	 * The shelter's address, phone or email, which go on every kennel card.
-	 *
-	 * @return array<string, mixed> A Site Health result.
-	 */
-	public function test_contact_details(): array {
-		$url = Petsync_Getting_Started::page_url( Petsync_Getting_Started::SHELTER_DETAILS_PAGE );
-
-		if ( class_exists( 'ShelterKit_Profile' ) && ShelterKit_Profile::has_contact_details() ) {
-			return self::result(
-				self::PROFILE_TEST,
-				'good',
-				__( 'Your shelter\'s contact details are filled in', 'shelterkit-pets' ),
-				__( 'Kennel cards and your pet pages show how to reach the shelter.', 'shelterkit-pets' ),
-				'',
-				__( 'ShelterKit', 'shelterkit-pets' )
-			);
-		}
-
-		return self::result(
-			self::PROFILE_TEST,
-			'recommended',
-			__( 'Your shelter\'s contact details are missing', 'shelterkit-pets' ),
-			__( 'Kennel cards print without an address, phone number or email, and search engines are not told where your animals are.', 'shelterkit-pets' ),
-			self::action( __( 'Enter your shelter\'s details', 'shelterkit-pets' ), $url ),
-			__( 'ShelterKit', 'shelterkit-pets' )
-		);
-	}
 
 	/**
 	 * A classic theme, which can't show the plugin's pet pages.
@@ -302,16 +285,16 @@ class Petsync_Site_Health {
 		);
 
 		$fields = array(
-			'version'         => array(
+			'version'        => array(
 				'label' => __( 'Version', 'shelterkit-pets' ),
 				'value' => PETSYNC_VERSION,
 			),
-			'schema'          => array(
+			'schema'         => array(
 				'label' => __( 'Database schema', 'shelterkit-pets' ),
 				'value' => sprintf( '%s / %s', (string) get_option( 'petsync_db_version', '0' ), (string) PETSYNC_DB_VERSION ),
 				'debug' => sprintf( 'stored %s, expected %s', (string) get_option( 'petsync_db_version', '0' ), (string) PETSYNC_DB_VERSION ),
 			),
-			'pets'            => array(
+			'pets'           => array(
 				'label' => __( 'Pets', 'shelterkit-pets' ),
 				'value' => sprintf(
 					/* translators: 1: number of pets; 2: how many of them came from Petstablished. */
@@ -321,26 +304,26 @@ class Petsync_Site_Health {
 				),
 				'debug' => sprintf( '%d total, %d synced', $total, $synced ),
 			),
-			'pet_statuses'    => array(
+			'pet_statuses'   => array(
 				'label' => __( 'Published pets by status', 'shelterkit-pets' ),
 				'value' => self::status_counts(),
 			),
-			'petstablished'   => array(
+			'petstablished'  => array(
 				'label' => __( 'Petstablished', 'shelterkit-pets' ),
 				'value' => $key_set ? __( 'Connected', 'shelterkit-pets' ) : __( 'Not set up', 'shelterkit-pets' ),
 				'debug' => $key_set ? 'connected' : 'not set up',
 			),
-			'scheduled_sync'  => array(
+			'scheduled_sync' => array(
 				'label' => __( 'Scheduled sync', 'shelterkit-pets' ),
 				'value' => ! empty( $settings['auto_sync'] ) && $key_set ? (string) $settings['sync_interval'] : __( 'Off', 'shelterkit-pets' ),
 				'debug' => ! empty( $settings['auto_sync'] ) && $key_set ? (string) $settings['sync_interval'] : 'off',
 			),
-			'last_sync'       => array(
+			'last_sync'      => array(
 				'label' => __( 'Last sync', 'shelterkit-pets' ),
 				'value' => $last > 0 ? wp_date( 'Y-m-d H:i', $last ) : __( 'Never', 'shelterkit-pets' ),
 				'debug' => $last > 0 ? gmdate( 'Y-m-d H:i', $last ) . ' UTC' : 'never',
 			),
-			'last_sync_log'   => array(
+			'last_sync_log'  => array(
 				'label' => __( 'Newest Sync Log entry', 'shelterkit-pets' ),
 				'value' => is_array( $latest )
 					? sprintf( '%s, %s, %s', wp_date( 'Y-m-d H:i', (int) ( $latest['started'] ?? 0 ) ), (string) ( $latest['trigger'] ?? '' ), (string) ( $latest['outcome'] ?? '' ) )
@@ -349,17 +332,12 @@ class Petsync_Site_Health {
 					? sprintf( '%s UTC, %s, %s', gmdate( 'Y-m-d H:i', (int) ( $latest['started'] ?? 0 ) ), (string) ( $latest['trigger'] ?? '' ), (string) ( $latest['outcome'] ?? '' ) )
 					: 'none',
 			),
-			'card_design'     => array(
+			'card_design'    => array(
 				'label' => __( 'Kennel card design', 'shelterkit-pets' ),
 				'value' => $designs[ $design ][0],
 				'debug' => $designs[ $design ][1],
 			),
-			'shelter_contact' => array(
-				'label' => __( 'Shelter contact details', 'shelterkit-pets' ),
-				'value' => class_exists( 'ShelterKit_Profile' ) && ShelterKit_Profile::has_contact_details() ? __( 'Filled in', 'shelterkit-pets' ) : __( 'Missing', 'shelterkit-pets' ),
-				'debug' => class_exists( 'ShelterKit_Profile' ) && ShelterKit_Profile::has_contact_details() ? 'filled in' : 'missing',
-			),
-			'block_theme'     => array(
+			'block_theme'    => array(
 				'label' => __( 'Block theme', 'shelterkit-pets' ),
 				'value' => wp_is_block_theme() ? __( 'Yes', 'shelterkit-pets' ) : __( 'No', 'shelterkit-pets' ),
 				'debug' => wp_is_block_theme() ? 'yes' : 'no',

@@ -32,8 +32,9 @@ Add animals by hand, import a spreadsheet, or sync from
   to any role.
 - **Shelter Details:** your shelter's name, address and phone, entered once
   and shared with the other ShelterKit plugins.
-- **Optional `AnimalShelter` structured data** that refines what an SEO plugin
-  already says about your organisation instead of competing with it.
+- **Optional `AnimalShelter` structured data**, from Shelter Details, that
+  refines what an SEO plugin already says about your organisation instead of
+  competing with it.
 - **WP-CLI:** `wp shelterkit-pets export`, `import` and `migrate`.
 - **Other sites can feature your pets** through the REST API, and can ask
   whether a pet that stopped being listed was adopted, so they say it found a

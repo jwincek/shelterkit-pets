@@ -52,6 +52,7 @@ final class UninstallTest extends PetTestCase {
 		update_option( 'petsync_last_sync', time() );
 		update_option( 'petsync_db_version', PETSYNC_DB_VERSION );
 		update_option( 'shelterkit_organization', array( 'name' => 'Shared Shelter' ) );
+		update_option( 'shelterkit_structured_data', '1' );
 
 		$user = self::factory()->user->create();
 		update_user_meta( $user, '_pet_favorites', array( $manual ) );
@@ -95,6 +96,7 @@ final class UninstallTest extends PetTestCase {
 			get_option( 'shelterkit_organization' ),
 			'the shelter profile is shared with the other ShelterKit plugins'
 		);
+		$this->assertSame( '1', get_option( 'shelterkit_structured_data' ), 'so is its "Search engines" setting' );
 
 		// Core re-parents a deleted post's attachments with a raw UPDATE and
 		// leaves the post cache alone, so read the row rather than the cache.

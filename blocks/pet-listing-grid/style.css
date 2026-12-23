@@ -293,7 +293,7 @@
 
 .pet-listing-grid__compat-chip:hover {
 	border-color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 }
 
 .pet-listing-grid__compat-chip:focus-visible {
@@ -350,7 +350,7 @@
 }
 
 .pet-listing-grid__compat-checkbox:hover {
-	color: var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	color: var(--petsync-accent-text, var(--petsync-accent-text-theme, color-mix(in srgb, var(--petsync-accent-theme, #2271b1) 70%, currentcolor)));
 }
 
 .pet-listing-grid__compat-checkbox input {
