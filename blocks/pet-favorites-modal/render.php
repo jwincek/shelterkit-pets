@@ -27,6 +27,12 @@
  *
  * For counts and text, use petsync::state.favorites.length
  * which the SSR evaluates via the array .length handler (6.8+).
+ * The global store's state is registered before the first Pets
+ * block renders, on every theme (#264); before that, a block
+ * theme rendered this count empty.
+ *
+ * A getter can also get a server copy, in Derived_State or as a
+ * plain value here, so its binding resolves on the server.
  *
  * @package ShelterKit_Pets
  * @since 1.0.0
@@ -40,6 +46,9 @@ $position     = $attributes['position'] ?? 'bottom-right';
 $show_compare = $attributes['showCompare'] ?? true;
 $favorites    = Petsync_Helpers::get_favorites();
 $fav_count    = count( $favorites );
+
+// "Clear all" starts unconfirmed (#264).
+wp_interactivity_state( 'petsync/favorites-modal', array( 'clearConfirming' => false ) );
 
 // Hydrate favorited pets for initial server render.
 $favorite_pets = array();

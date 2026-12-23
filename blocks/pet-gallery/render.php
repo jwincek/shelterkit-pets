@@ -210,6 +210,10 @@ $wrapper_attrs = array(
 if ( ! $is_editor ) {
 	$wrapper_attrs['data-wp-interactive'] = 'petsync/gallery';
 	$wrapper_attrs['data-wp-context']     = wp_json_encode( $context );
+
+	// The lightbox's image and counter bind getters that exist only in the
+	// script, so the server works them out too (#264).
+	wp_interactivity_state( 'petsync/gallery', \Petsync\Blocks\Derived_State::gallery() );
 }
 
 $wrapper_attributes = get_block_wrapper_attributes( $wrapper_attrs );

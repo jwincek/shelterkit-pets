@@ -66,6 +66,11 @@ $pets_query = get_posts(
 
 $favorites = Petsync_Helpers::get_favorites();
 
+// The favorite buttons bind a getter that exists only in the script, so the
+// server works it out too: otherwise it sends them without their pressed
+// state (#264). The heading's count comes from the global store's getters.
+wp_interactivity_state( 'petsync/comparison', \Petsync\Blocks\Derived_State::comparison( $favorites ) );
+
 $pets = array_map(
 	function ( $post ) {
 		$data = \Petsync\Core\Pet_Hydrator::hydrate( $post, 'comparison' );

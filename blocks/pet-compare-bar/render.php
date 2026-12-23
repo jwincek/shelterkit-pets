@@ -86,9 +86,9 @@ if ( ! empty( $compared_pets ) ) {
 }
 
 // The slot getters exist only in the script, so the server works them out
-// too: otherwise it sends every slot empty and the counts blank (#261).
+// too: otherwise it sends every slot empty (#261). The counts come from the
+// global store's getters, which register_stores() registers (#264).
 wp_interactivity_state( 'petsync/compare-bar', \Petsync\Blocks\Derived_State::compare_bar( $comparison, $compared_pets ) );
-wp_interactivity_state( 'petsync', \Petsync\Blocks\Derived_State::comparison_count( $comparison ) );
 
 // Router region with attachTo — injected into <body> on pages that
 // include this block, removed on navigation to pages that don't.

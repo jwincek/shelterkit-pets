@@ -1,26 +1,26 @@
 <?php
 /**
- * Server-side copies of the slider's and compare bar's state getters (#261).
+ * Server-side copies of the blocks' state getters (#261, #264).
  *
- * The slider and the compare bar print a pet's photo, name and links, and
- * bind each to a getter in their script so it changes as the visitor moves
- * or edits their comparison. WordPress processes those bindings on the
- * server before the page is sent. A getter that exists only in the script
- * resolves to null there, and WordPress then removes the bound attribute or
- * empties the bound text, overwriting what render.php printed. So the hero
- * arrived with no photo, name or links, and "Meet Me" buttons that went
- * nowhere, until the script ran; visitors without JavaScript never saw them.
+ * Pets' blocks print a pet's photo, name, links and button states, and bind
+ * each to a getter in their script so it changes as the visitor moves or
+ * edits their lists. WordPress processes those bindings on the server before
+ * the page is sent. A getter that exists only in the script resolves to null
+ * there, and WordPress then removes the bound attribute or empties the bound
+ * text, overwriting what render.php printed. So the slider's hero arrived
+ * with no photo, name or links (#261), and Pet Actions' buttons with no text
+ * (#264), until the scripts ran; visitors without JavaScript never saw them.
  *
  * Each closure here works out what the matching getter in the script does,
  * from the same context. WordPress evaluates closures in state during its
  * server-side processing, and since 6.9 tells the browser which values were
  * worked out this way, so the script's own getters take over once it runs.
- * A getter added to the script for a binding in the markup needs a closure
- * here too: DerivedStateTest checks every binding in both blocks resolves.
+ * A getter added to a script for a binding in the markup needs a closure here
+ * too: DerivedStateTest renders every block and checks each binding resolves.
  *
- * The visitor's lists are read once per block, by render.php, and passed in.
- * A closure runs once per bound element, and reading the lists checks each
- * pet is still published.
+ * The visitor's lists are read once, by register_stores() or the block's
+ * render.php, and passed in. A closure runs once per bound element, and
+ * reading the lists checks each pet is still published.
  *
  * @package ShelterKit_Pets
  * @since 3.5.1
@@ -125,15 +125,124 @@ final class Derived_State {
 	}
 
 	/**
-	 * The global store's getters the compare bar binds, from assets/js/store.js.
+	 * The global store's getters, from assets/js/store.js.
 	 *
-	 * @param int[] $comparison The pet IDs the visitor is comparing.
+	 * register_stores() registers these with the store's state, so every
+	 * block's favorite and compare buttons, counts and share menu resolve.
+	 *
+	 * @param int[] $favorites      The visitor's favorite pet IDs.
+	 * @param int[] $comparison     The pet IDs the visitor is comparing.
+	 * @param int   $comparison_max How many pets a comparison holds.
 	 * @return array<string, \Closure> For the `petsync` namespace.
 	 */
-	public static function comparison_count( array $comparison ): array {
-		$count = count( $comparison );
+	public static function store( array $favorites, array $comparison, int $comparison_max = 4 ): array {
+		$favorites  = array_map( 'intval', $favorites );
+		$comparison = array_map( 'intval', $comparison );
+
+		// The script builds its text from the same table, through text().
+		$strings = null;
+		$text    = static function ( string $key, string ...$args ) use ( &$strings ): string {
+			if ( null === $strings ) {
+				require_once __DIR__ . '/register-stores.php';
+				$strings = get_i18n_strings();
+			}
+			$format = (string) ( $strings[ $key ] ?? $key );
+			return $args ? sprintf( $format, ...$args ) : $format;
+		};
+
+		// The pet the element is about, as getPetIdFromContext() finds it.
+		$pet_id   = static fn(): int => (int) ( self::context()['petId'] ?? 0 );
+		$pet_name = static function ( int $id ): string {
+			$name = (string) ( self::context()['petName'] ?? '' );
+			if ( '' === $name && $id ) {
+				$pets = wp_interactivity_state( 'petsync' )['pets'] ?? array();
+				$name = (string) ( $pets[ $id ]['name'] ?? '' );
+			}
+			return $name;
+		};
+
+		$is_favorited = static function () use ( $pet_id, $favorites ): bool {
+			$id = $pet_id();
+			return $id && in_array( $id, $favorites, true );
+		};
+		$is_compared  = static function () use ( $pet_id, $comparison ): bool {
+			$id = $pet_id();
+			return $id && in_array( $id, $comparison, true );
+		};
+		$link_copied  = static fn(): bool => (bool) ( self::context()['_linkCopied'] ?? false );
+
 		return array(
-			'comparisonCount' => static fn(): int => $count,
+			'favoritesCount'     => static fn(): int => count( $favorites ),
+			'comparisonCount'    => static fn(): int => count( $comparison ),
+			'isFavorited'        => $is_favorited,
+			'isInComparison'     => $is_compared,
+			'isCompareDisabled'  => static function () use ( $pet_id, $comparison, $comparison_max ): bool {
+				$id = $pet_id();
+				return ! $id || ( ! in_array( $id, $comparison, true ) && count( $comparison ) >= $comparison_max );
+			},
+			'favoriteLabel'      => static function () use ( $pet_id, $pet_name, $favorites, $text ): string {
+				$id   = $pet_id();
+				$name = $pet_name( $id );
+				if ( in_array( $id, $favorites, true ) ) {
+					return '' !== $name ? $text( 'unfavoritePet', $name ) : $text( 'unfavorite' );
+				}
+				return '' !== $name ? $text( 'favoritePet', $name ) : $text( 'favorite' );
+			},
+			'compareLabel'       => static function () use ( $pet_id, $pet_name, $comparison, $text ): string {
+				$id   = $pet_id();
+				$name = $pet_name( $id );
+				if ( in_array( $id, $comparison, true ) ) {
+					return '' !== $name ? $text( 'removePetFromComparison', $name ) : $text( 'removeFromComparison' );
+				}
+				return '' !== $name ? $text( 'addPetToComparison', $name ) : $text( 'addToComparison' );
+			},
+			'favoriteButtonText' => static fn(): string => $is_favorited() ? $text( 'unfavorite' ) : $text( 'favorite' ),
+			'compareButtonText'  => static fn(): string => $is_compared() ? $text( 'comparing' ) : $text( 'compare' ),
+			'isShareMenuOpen'    => static fn(): bool => (bool) ( self::context()['_shareMenuOpen'] ?? false ),
+			// Only the browser knows whether it can share natively, so the
+			// server leaves that button hidden and the script decides.
+			'hasNativeShare'     => static fn(): bool => false,
+			'isLinkCopied'       => $link_copied,
+			'copyButtonText'     => static fn(): string => $link_copied() ? $text( 'copied' ) : $text( 'copyLink' ),
+		);
+	}
+
+	/**
+	 * Pet Comparison's getters, from assets/js/interactivity/comparison.js.
+	 *
+	 * @param int[] $favorites The visitor's favorite pet IDs.
+	 * @return array<string, \Closure> For the `petsync/comparison` namespace.
+	 */
+	public static function comparison( array $favorites ): array {
+		$favorites = array_map( 'intval', $favorites );
+		return array(
+			'isFavorited' => static function () use ( $favorites ): bool {
+				$id = (int) ( self::context()['petId'] ?? 0 );
+				return $id && in_array( $id, $favorites, true );
+			},
+		);
+	}
+
+	/**
+	 * Pet Gallery's lightbox getters, from assets/js/interactivity/gallery.js.
+	 *
+	 * @return array<string, \Closure> For the `petsync/gallery` namespace.
+	 */
+	public static function gallery(): array {
+		$image = static function ( string $key ): string {
+			$context = self::context();
+			$images  = $context['images'] ?? array();
+			$current = is_array( $images ) ? ( $images[ (int) ( $context['currentIndex'] ?? 0 ) ] ?? null ) : null;
+			return is_array( $current ) ? (string) ( $current[ $key ] ?? '' ) : '';
+		};
+		return array(
+			'currentImageUrl' => static fn(): string => $image( 'url' ),
+			'currentImageAlt' => static fn(): string => $image( 'alt' ),
+			'currentNumber'   => static fn(): int => (int) ( self::context()['currentIndex'] ?? 0 ) + 1,
+			'totalImages'     => static function (): int {
+				$images = self::context()['images'] ?? array();
+				return is_array( $images ) ? count( $images ) : 0;
+			},
 		);
 	}
 

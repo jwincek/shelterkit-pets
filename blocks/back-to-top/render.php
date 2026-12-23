@@ -17,6 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 $position  = $attributes['position'] ?? 'bottom-left';
 $threshold = $attributes['threshold'] ?? 400;
 
+// The button starts hidden; the script shows it once the visitor scrolls.
+// A server value keeps the binding resolving on the server (#264).
+wp_interactivity_state( 'petsync/back-to-top', array( 'isVisible' => false ) );
+
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
 		'class'                     => 'back-to-top back-to-top--' . $position,
