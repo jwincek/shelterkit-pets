@@ -162,6 +162,19 @@
 	transform: scale(1.05);
 }
 
+/* A pet with no photo: a paw filling the photo's space (#257) */
+.pet-slider__image-placeholder,
+.pet-slider__hero-placeholder,
+.pet-slider__hero-thumb-placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	background: var(--petsync-surface-strong);
+	color: var(--petsync-text-muted);
+}
+
 /* Info section */
 .pet-slider__info {
 	padding: 1rem;
@@ -722,7 +735,19 @@
 	transition: opacity 0.3s ease;
 }
 
-.pet-slider__hero-image.is-transitioning {
+.pet-slider__hero-image[hidden],
+.pet-slider__hero-placeholder[hidden] {
+	display: none;
+}
+
+.pet-slider__hero-placeholder {
+	aspect-ratio: 4 / 3;
+	height: auto;
+	transition: opacity 0.3s ease;
+}
+
+.pet-slider__hero-image.is-transitioning,
+.pet-slider__hero-placeholder.is-transitioning {
 	opacity: 0;
 }
 

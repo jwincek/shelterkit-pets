@@ -78,6 +78,20 @@ const { state, actions, callbacks } = store( 'petsync/compare-bar', {
 			return pet?.image || pet?.thumb || '';
 		},
 
+		/**
+		 * Whether this slot shows its pet's photo: only a pet that has one (#257).
+		 */
+		get slotShowsImage() {
+			return state.slotHasPet && state.slotImage !== '';
+		},
+
+		/**
+		 * Whether this slot shows a paw instead: a pet with no photo (#257).
+		 */
+		get slotShowsPlaceholder() {
+			return state.slotHasPet && state.slotImage === '';
+		},
+
 		get slotName() {
 			const pet = state.slotPet;
 			return pet?.name || '';

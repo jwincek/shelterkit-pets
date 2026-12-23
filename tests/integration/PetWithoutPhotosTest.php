@@ -10,6 +10,10 @@
  * mode floated its buttons over a photo that wasn't there, and on a phone
  * they covered the pet's details below.
  *
+ * The compare bar and the slider drew an image with no source for a pet with
+ * no photo, which browsers show as a broken image with the pet's name
+ * squeezed inside (#257). They now show a paw, as the pet listing does.
+ *
  * @package ShelterKit_Pets
  */
 
@@ -139,5 +143,75 @@ final class PetWithoutPhotosTest extends PetTestCase {
 
 		$this->assertStringContainsString( 'pet-actions--inline', $html );
 		$this->assertStringContainsString( 'pet-actions--display-icon-and-text', $html );
+	}
+
+	/**
+	 * A pet with a photo, beside Pepper, who has none.
+	 */
+	private function salt(): int {
+		$pet = $this->make_manual_pet( array( 'post_title' => 'Salt' ) );
+		wp_set_object_terms( $pet, 'available', 'vcps_pet_status' );
+		$this->give_photo( $pet );
+		return $pet;
+	}
+
+	/**
+	 * A stylesheet or script inside the plugin.
+	 */
+	private function source( string $path ): string {
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- a file inside this plugin.
+		return (string) file_get_contents( PETSYNC_DIR . $path );
+	}
+
+	public function test_the_compare_bar_shows_a_paw_for_a_pet_without_photos(): void {
+		$pets = array( $this->pepper(), $this->salt() );
+		wp_set_current_user( 0 );
+		$_COOKIE['pet_comparison'] = wp_slash( (string) wp_json_encode( $pets ) );
+		$html                      = do_blocks( '<!-- wp:petsync/pet-compare-bar /-->' );
+		unset( $_COOKIE['pet_comparison'] );
+
+		// The script decides which shows: the server can't resolve the slot
+		// getters, and the bar stays out of sight until the script runs.
+		$this->assertSame( 4, substr_count( $html, 'class="pet-compare-bar__pet-placeholder"' ), 'every slot has a paw' );
+		$this->assertSame( 4, substr_count( $html, 'data-wp-bind--hidden="!state.slotShowsPlaceholder"' ) );
+		$this->assertSame( 4, substr_count( $html, 'data-wp-bind--hidden="!state.slotShowsImage"' ), 'and its photo only when there is one' );
+		$this->assertStringNotContainsString( 'src=""', $html );
+
+		$script = $this->source( 'assets/js/interactivity/compare-bar.js' );
+		$this->assertMatchesRegularExpression( "/get slotShowsImage\\(\\) \\{\\s*return state\\.slotHasPet && state\\.slotImage !== '';/", $script );
+		$this->assertMatchesRegularExpression( "/get slotShowsPlaceholder\\(\\) \\{\\s*return state\\.slotHasPet && state\\.slotImage === '';/", $script );
+
+		// Its display: flex would otherwise beat the hidden attribute.
+		$this->assertMatchesRegularExpression( '/\\.pet-compare-bar__pet-placeholder\\[hidden\\]\\s*\\{\\s*display:\\s*none;/', $this->source( 'blocks/pet-compare-bar/style.css' ) );
+	}
+
+	public function test_slider_cards_show_a_paw_for_a_pet_without_photos(): void {
+		$this->pepper();
+		$this->salt();
+
+		foreach ( array( 'carousel', 'grid' ) as $mode ) {
+			$html = do_blocks( '<!-- wp:petsync/pet-slider {"displayMode":"' . $mode . '","orderBy":"name"} /-->' );
+
+			$this->assertSame( 1, substr_count( $html, 'class="pet-slider__image-placeholder"' ), "$mode: Pepper's card has a paw" );
+			$this->assertSame( 1, substr_count( $html, 'class="pet-slider__image"' ), "$mode: Salt's card keeps its photo" );
+			$this->assertStringNotContainsString( 'src=""', $html, $mode );
+		}
+	}
+
+	public function test_the_slider_hero_shows_a_paw_for_a_pet_without_photos(): void {
+		$this->pepper();
+		$this->salt();
+		$html = do_blocks( '<!-- wp:petsync/pet-slider {"displayMode":"hero","orderBy":"name"} /-->' );
+
+		$this->assertSame( 1, substr_count( $html, 'class="pet-slider__hero-thumb-placeholder"' ), "Pepper's thumbnail is a paw" );
+		$this->assertMatchesRegularExpression( '/<img\\s+src="[^"]+pepper\\.jpg"\\s+alt="Salt"/', $html, "Salt's thumbnail keeps its photo" );
+		$this->assertStringNotContainsString( 'src=""', $html );
+
+		// The pet shown changes as the visitor moves, so the script switches
+		// the large photo and its paw.
+		$this->assertMatchesRegularExpression( '/class="pet-slider__hero-image"[^>]*data-wp-bind--hidden="state\\.currentPetHasNoImage"/', $html );
+		$this->assertMatchesRegularExpression( '/class="pet-slider__hero-placeholder"[^>]*data-wp-bind--hidden="!state\\.currentPetHasNoImage"/', $html );
+		$this->assertMatchesRegularExpression( "/get currentPetHasNoImage\\(\\) \\{\\s*return state\\.currentPetImage === '';/", $this->source( 'assets/js/interactivity/slider.js' ) );
+		$this->assertMatchesRegularExpression( '/\\.pet-slider__hero-placeholder\\[hidden\\]\\s*\\{\\s*display:\\s*none;/', $this->source( 'blocks/pet-slider/style.css' ) );
 	}
 }

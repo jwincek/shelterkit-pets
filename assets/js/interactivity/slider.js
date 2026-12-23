@@ -144,6 +144,13 @@ const { state, actions } = store( 'petsync/slider', {
 			return state.currentPet?.image || '';
 		},
 
+		/**
+		 * Whether the pet shown has no photo, so the hero shows a paw (#257).
+		 */
+		get currentPetHasNoImage() {
+			return state.currentPetImage === '';
+		},
+
 		get currentPetMeta() {
 			const pet = state.currentPet;
 			if ( ! pet ) {

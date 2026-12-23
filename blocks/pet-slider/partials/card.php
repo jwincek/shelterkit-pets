@@ -86,12 +86,28 @@ $badge_pos = $badge_position ?? 'image-top';
 				</div>
 			<?php endif; ?>
 
-			<img
-				src="<?php echo esc_url( $pet['image'] ); ?>"
-				alt="<?php echo esc_attr( $pet['name'] ); ?>"
-				class="pet-slider__image"
-				loading="<?php echo $index === 0 ? 'eager' : 'lazy'; ?>"
-			>
+			<?php if ( ! empty( $pet['image'] ) ) : ?>
+				<img
+					src="<?php echo esc_url( $pet['image'] ); ?>"
+					alt="<?php echo esc_attr( $pet['name'] ); ?>"
+					class="pet-slider__image"
+					loading="<?php echo $index === 0 ? 'eager' : 'lazy'; ?>"
+				>
+			<?php else : ?>
+				<?php // A pet with no photo gets a paw, not a broken image (#257). ?>
+				<div class="pet-slider__image-placeholder" aria-hidden="true">
+					<?php
+					Petsync_Icons::render(
+						'paw',
+						array(
+							'width'        => 48,
+							'height'       => 48,
+							'stroke-width' => 1,
+						)
+					);
+					?>
+				</div>
+			<?php endif; ?>
 			<?php if ( $card_style === 'overlay' ) : ?>
 				<div class="pet-slider__overlay">
 					<?php if ( ! empty( $badges ) && $badge_pos === 'above-name' ) : ?>

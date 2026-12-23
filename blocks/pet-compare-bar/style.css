@@ -234,6 +234,24 @@
 	display: none;
 }
 
+/* A pet with no photo: a paw in the same ringed circle (#257) */
+.pet-compare-bar__pet-placeholder {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	border: 2px solid var(--petsync-accent, var(--petsync-accent-theme, #2271b1));
+	background: var(--petsync-surface-strong);
+	color: var(--petsync-text-muted);
+}
+
+.pet-compare-bar__pet-placeholder[hidden] {
+	display: none;
+}
+
 /* Pet name label under avatar */
 .pet-compare-bar__pet-name {
 	display: block;

@@ -355,14 +355,43 @@ $archive_url = get_post_type_archive_link( 'vcps_pet' );
 						data-wp-on--touchend="actions.handleTouchEnd"
 						data-wp-watch="callbacks.heroCrossfade"
 					>
-						<img 
-							src="<?php echo esc_url( $pets[0]['image'] ); ?>"
+						<?php
+						// The pet shown changes as the visitor moves through the
+						// slider, so the paw for a pet with no photo (#257) is
+						// switched by the script, like the photo's source.
+						$hero_has_image = ! empty( $pets[0]['image'] );
+						?>
+						<img
+							<?php
+							if ( $hero_has_image ) :
+								?>
+								src="<?php echo esc_url( $pets[0]['image'] ); ?>"<?php endif; ?>
 							alt=""
 							class="pet-slider__hero-image"
 							data-wp-bind--src="state.currentPetImage"
 							data-wp-bind--alt="state.currentPetName"
+							data-wp-bind--hidden="state.currentPetHasNoImage"
 							data-wp-class--is-transitioning="context.isTransitioning"
+							<?php echo $hero_has_image ? '' : 'hidden'; ?>
 						>
+						<div
+							class="pet-slider__hero-placeholder"
+							aria-hidden="true"
+							data-wp-bind--hidden="!state.currentPetHasNoImage"
+							data-wp-class--is-transitioning="context.isTransitioning"
+							<?php echo $hero_has_image ? 'hidden' : ''; ?>
+						>
+							<?php
+							Petsync_Icons::render(
+								'paw',
+								array(
+									'width'        => 64,
+									'height'       => 64,
+									'stroke-width' => 1,
+								)
+							);
+							?>
+						</div>
 						
 						<?php if ( $show_quick_actions ) : ?>
 							<div class="pet-slider__hero-actions">
@@ -491,11 +520,25 @@ $archive_url = get_post_type_archive_link( 'vcps_pet' );
 								<?php echo wp_interactivity_data_wp_context( array( 'dotIndex' => $index ) ); /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() returns an escaped attribute. */ ?>
 								aria-label="<?php echo esc_attr( sprintf( /* translators: %s: pet name */ __( 'View %s', 'shelterkit-pets' ), $pet['name'] ) ); ?>"
 							>
-								<img 
-									src="<?php echo esc_url( $pet['thumb'] ); ?>" 
-									alt="<?php echo esc_attr( $pet['name'] ); ?>"
-									loading="lazy"
-								>
+								<?php if ( ! empty( $pet['thumb'] ) ) : ?>
+									<img
+										src="<?php echo esc_url( $pet['thumb'] ); ?>"
+										alt="<?php echo esc_attr( $pet['name'] ); ?>"
+										loading="lazy"
+									>
+								<?php else : ?>
+									<span class="pet-slider__hero-thumb-placeholder" aria-hidden="true">
+										<?php
+										Petsync_Icons::render(
+											'paw',
+											array(
+												'width'  => 24,
+												'height' => 24,
+											)
+										);
+										?>
+									</span>
+								<?php endif; ?>
 							</button>
 						<?php endforeach; ?>
 					</div>
