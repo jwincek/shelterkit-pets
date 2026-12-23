@@ -72,6 +72,18 @@ class Petsync_Blocks {
 	);
 
 	/**
+	 * Classes of the pet page sections left out when only their heading
+	 * would show (#258): About, Health and Story.
+	 *
+	 * @var string[]
+	 */
+	private const DROPPABLE_SECTIONS = array(
+		'pet-details__about',
+		'pet-details__health-section',
+		'pet-details__story',
+	);
+
+	/**
 	 * Whether a pet block has rendered during this request.
 	 *
 	 * @var bool
@@ -92,6 +104,7 @@ class Petsync_Blocks {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_interactivity' ) );
 		add_action( 'send_headers', array( $this, 'keep_visitor_lists_out_of_page_caches' ) );
 		add_filter( 'render_block_data', array( $this, 'note_pet_block' ) );
+		add_filter( 'render_block_core/group', array( $this, 'drop_empty_pet_section' ), 10, 2 );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_editor_assets' ) );
 		add_action( 'enqueue_block_assets', array( $this, 'enqueue_canvas_styles' ) );
 	}
@@ -844,6 +857,43 @@ class Petsync_Blocks {
 		}
 
 		return $parsed_block;
+	}
+
+	/**
+	 * Leave out a pet page section that has nothing under its heading (#258).
+	 *
+	 * The pet page's About, Health and Story sections are groups holding a
+	 * heading and a block that prints the pet's details. The heading is a
+	 * block of its own, so it printed even when the block beside it printed
+	 * nothing: a pet with no health details showed "Health" over empty space,
+	 * and one with no description showed "Meet Biscuit". This reads the group
+	 * as rendered, so it also covers a site that edited the template or Pet
+	 * Details' inner blocks, and a section someone added text to stays.
+	 *
+	 * @since 3.5.1
+	 *
+	 * @param mixed $block_content The group's HTML.
+	 * @param mixed $block         The parsed group.
+	 * @return mixed The HTML, or '' for a section with only headings.
+	 */
+	public function drop_empty_pet_section( mixed $block_content, mixed $block ): mixed {
+		if ( ! is_string( $block_content ) || ! is_array( $block ) ) {
+			return $block_content;
+		}
+		$classes = preg_split( '/\s+/', (string) ( $block['attrs']['className'] ?? '' ) );
+		if ( ! array_intersect( self::DROPPABLE_SECTIONS, (array) $classes ) ) {
+			return $block_content;
+		}
+
+		$body = (string) preg_replace( '#<h[1-6]\b[^>]*>.*?</h[1-6]>#is', '', $block_content );
+		if ( preg_match( '#<(img|picture|video|audio|iframe|embed|object|svg|input|select|textarea)\b#i', $body ) ) {
+			return $block_content;
+		}
+
+		// Spaces, including the non-breaking ones an emptied paragraph keeps.
+		$text = html_entity_decode( wp_strip_all_tags( $body ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+
+		return '' === (string) preg_replace( '/[\s\x{00A0}]+/u', '', $text ) ? '' : $block_content;
 	}
 
 	private function load_interactivity(): void {

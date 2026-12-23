@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   did the same on its cards, its large hero photo and the hero's thumbnail
   strip. Both now show a paw in the photo's place, as the pet listing does.
   (#257)
+- **A pet's page leaves out sections with nothing under their heading.** The
+  About, Health and Story headings printed even when the pet had no details,
+  health information or description to go under them, so a pet entered by
+  hand could show "Health" or "Meet Biscuit" over empty space. A section with
+  only its heading is now left out. A section someone added their own text
+  or image to stays, also in an edited template. (#258)
 
 ## [3.5.0] - 2026-12-23
 
