@@ -107,6 +107,10 @@ final class GlobalStoreLoadTest extends PetTestCase {
 	/**
 	 * A block theme renders its template before wp_head: the block is noted,
 	 * and the load waits for wp_enqueue_scripts, as it does for pages.
+	 *
+	 * The store's state is registered at once, though: WordPress works out
+	 * the block's directives as it renders, from the state there by then
+	 * (#264).
 	 */
 	public function test_a_block_rendered_before_wp_head_loads_at_enqueue(): void {
 		$this->go_to( get_tag_link( self::factory()->tag->create() ) );
@@ -114,9 +118,28 @@ final class GlobalStoreLoadTest extends PetTestCase {
 
 		$blocks->note_pet_block( array( 'blockName' => 'petsync/pet-slider' ) );
 		$this->assertFalse( $this->loaded(), 'too early: a block theme prints styles and modules in wp_head' );
+		$this->assertArrayHasKey( 'comparisonMax', wp_interactivity_state( 'petsync' ), 'the state is there for the block' );
+		$this->assertArrayHasKey( 'isFavorited', wp_interactivity_state( 'petsync' ), 'with the store getters' );
+		$this->assertArrayHasKey( 'restUrl', wp_interactivity_config( 'petsync' ) );
 
 		$blocks->enqueue_interactivity();
 		$this->assertTrue( $this->loaded() );
+	}
+
+	/**
+	 * The state is registered once, whichever comes first, so a later block
+	 * or the load at wp_enqueue_scripts doesn't merge it in a second time.
+	 */
+	public function test_the_state_is_registered_once(): void {
+		$this->go_to( get_tag_link( self::factory()->tag->create() ) );
+		$blocks = $this->blocks();
+
+		$blocks->note_pet_block( array( 'blockName' => 'petsync/pet-slider' ) );
+		wp_interactivity_state( 'petsync', array( 'comparisonMax' => 99 ) );
+		$blocks->note_pet_block( array( 'blockName' => 'petsync/pet-card' ) );
+		$blocks->enqueue_interactivity();
+
+		$this->assertSame( 99, wp_interactivity_state( 'petsync' )['comparisonMax'] );
 	}
 
 	/**

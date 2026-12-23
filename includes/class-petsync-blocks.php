@@ -844,6 +844,13 @@ class Petsync_Blocks {
 	 * wp_head; it also prints the import map and script modules in the
 	 * footer, so loading while the block renders is still in time.
 	 *
+	 * The store's state is registered at once either way. WordPress works out
+	 * each block's directives as the block renders, from the state registered
+	 * by then, and it prints the state only in the footer. Before #264, a block
+	 * theme's blocks rendered without it, so the favorites count, the compare
+	 * bar's visibility and every shared favorite and compare value came out
+	 * empty until the scripts ran.
+	 *
 	 * @param mixed $parsed_block The block about to render.
 	 * @return mixed The block, unchanged.
 	 */
@@ -853,6 +860,8 @@ class Petsync_Blocks {
 
 			if ( did_action( 'wp_enqueue_scripts' ) ) {
 				$this->load_interactivity();
+			} else {
+				self::register_store_state();
 			}
 		}
 
@@ -902,12 +911,10 @@ class Petsync_Blocks {
 		}
 		$this->interactivity_loaded = true;
 
-		require_once PETSYNC_DIR . 'includes/blocks/register-stores.php';
-
 		// The global store serves blocks with no script of their own, such
 		// as Pet Actions' favorite and compare buttons.
 		wp_enqueue_script_module( 'petsync-store' );
-		\Petsync\Blocks\register_stores();
+		self::register_store_state();
 
 		// Enqueue minimal styles.
 		wp_enqueue_style(
@@ -916,6 +923,22 @@ class Petsync_Blocks {
 			array( self::TOKENS_STYLE ),
 			PETSYNC_VERSION
 		);
+	}
+
+	/**
+	 * Register the global store's state and config, once per request.
+	 *
+	 * Whether it ran is read from the config itself rather than a flag, so a
+	 * fresh WP_Interactivity_API, as the tests make, gets it again.
+	 *
+	 * @since 3.5.1
+	 */
+	private static function register_store_state(): void {
+		if ( isset( wp_interactivity_config( 'petsync' )['restUrl'] ) ) {
+			return;
+		}
+		require_once PETSYNC_DIR . 'includes/blocks/register-stores.php';
+		\Petsync\Blocks\register_stores();
 	}
 
 	private function should_enqueue(): bool {

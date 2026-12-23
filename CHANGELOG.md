@@ -34,6 +34,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   was saved and nothing was added to the comparison. The buttons looked for
   the pet where the slider never puts it. They now pass the pet the hero
   shows, and the card buttons pass their card's pet the same way. (#263)
+- **Favorite and compare buttons arrive with their text and state, before
+  the scripts run.** On a pet's page, the Favorite and Compare buttons came
+  with only their icons: no text, no screen reader label, and no sign that
+  the pet was already saved. Pet Comparison's heading read "Compare Pets
+  ()", the favorites counts came empty, and the gallery's full-size view
+  came without its photo or counter. On block themes the compare bar also
+  showed, empty, at the edge of the page until its script hid it. The
+  server now works out the same values the scripts do for every Pets
+  block, so each arrives as the script would show it. (#264)
 
 ## [3.5.0] - 2026-12-23
 

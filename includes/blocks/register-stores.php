@@ -51,6 +51,7 @@ function register_stores(): void {
 		]
 	);
 
+	$favorites      = \Petsync_Helpers::get_favorites();
 	$comparison     = \Petsync_Helpers::get_comparison();
 	$has_comparison = ! empty( $comparison );
 
@@ -58,7 +59,7 @@ function register_stores(): void {
 	wp_interactivity_state(
 		'petsync',
 		[
-			'favorites'            => \Petsync_Helpers::get_favorites(),
+			'favorites'            => $favorites,
 			'comparison'           => $comparison,
 			// Tells the client that this list came from the URL and is therefore
 			// authoritative. Without it, comparison.js re-fetches over REST — a
@@ -77,12 +78,18 @@ function register_stores(): void {
 		]
 	);
 
+	// The store's getters, for WordPress to work out each block's favorite
+	// and compare buttons as it renders them (#264).
+	wp_interactivity_state( 'petsync', Derived_State::store( $favorites, $comparison ) );
+
 	// === Grid Store State ===
 	wp_interactivity_state(
 		'petsync/grid',
 		[
 			'isNavigating'          => false,
 			'compatFiltersExpanded' => true,
+			// Pet Filters' "Favorites only" button starts off (#264).
+			'showFavoritesOnly'     => false,
 		]
 	);
 }
