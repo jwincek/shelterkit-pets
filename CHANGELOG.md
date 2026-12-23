@@ -5,7 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.5.0] - 2026-12-23
+
+### Added
+- **Social media profiles in Shelter Details.** Settings → Shelter Details
+  has a "Social media" section for nine services. Core's Social Icons block
+  can link to them, and a "Shelter social links" pattern shows an icon for
+  each one filled in (shelterkit-profile#10).
+- **A Shelter Details section in Site Health → Info,** listing which
+  details are filled in, never what they hold, and the accent's colors
+  (shelterkit-profile#15).
+- **The address and phone on one line** for any paragraph, heading or
+  button, from Shelter Details' block bindings (shelterkit-profile#14).
 
 ### Changed
 - **Pet blocks share one accent with every ShelterKit block.** Shelter
@@ -36,8 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on.
 - **The contact details check in Site Health is Shelter Details' own**
   (shelterkit-profile#15). It says the same on every site with a
-  ShelterKit plugin, and Shelter Details adds its own section to Site
-  Health → Info, so Pets' section no longer lists the contact details.
+  ShelterKit plugin. Pets' section of Site Health → Info no longer lists
+  the contact details, which Shelter Details' own section covers.
 - **The kennel card's contact line comes from Shelter Details**, with the
   same text: the address and phone on one line (shelterkit-profile#14).
   - **An edited kennel card design shows the "behind" notice once.** The
@@ -53,7 +64,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - a button whose link is bound to the phone, email or website calls,
     writes or opens it;
   - an unknown key keeps the block's saved text.
-- Shelter Details is now 1.7.0.
+- **Shelter Details is now 1.8.0.** Its screen's introduction no longer
+  mentions kennel cards, since it now also runs without Pets. Pets works
+  beside the ShelterKit Shelter Details plugin too: on a site with both,
+  the newer copy loads.
+
+### Deprecated
+- **`Petsync_Blocks::block_color()`, `hex_color()`, `brand_color()` and
+  `brand_color_css()`.** Use `ShelterKit_Profile::block_color()` and
+  `ShelterKit_Profile::brand_color()`, shared by every ShelterKit plugin.
+  Pets no longer calls them, and nothing prints `brand_color_css()` any
+  more. They stay until the next major release, with
+  `Petsync_Blocks::NAMESPACE` (#240).
+- **`Petsync_Site_Health::PROFILE_TEST` and `test_contact_details()`.**
+  Use `ShelterKit_Profile::SITE_HEALTH_TEST` and
+  `ShelterKit_Profile::site_health_contact_details()`. Pets no longer
+  registers the test, and the method returns Shelter Details' result.
+
+### Removed
+- **`Petsync\Schema\Animal_Shelter`.** Shelter Details steps aside while
+  a class by that name exists, so it could not stay as a deprecated alias.
+  Its setting key in Pets' settings stays, unused, so a downgrade finds it.
 
 ### Fixed
 - **Text on the accent is readable on any Brand color.** Buttons, selected
@@ -81,23 +112,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Twenty-Five and Ipsum, up from 17. Twenty Twenty-Five's Afternoon and
   Morning stay just short, because their own body text is low-contrast.
   ShelterKit Donations' field edges use the same share. (#252)
-
-### Deprecated
-- **`Petsync_Blocks::block_color()`, `hex_color()`, `brand_color()` and
-  `brand_color_css()`.** Use `ShelterKit_Profile::block_color()` and
-  `ShelterKit_Profile::brand_color()`, shared by every ShelterKit plugin.
-  Pets no longer calls them, and nothing prints `brand_color_css()` any
-  more. They stay until the next major release, with
-  `Petsync_Blocks::NAMESPACE` (#240).
-- **`Petsync_Site_Health::PROFILE_TEST` and `test_contact_details()`.**
-  Use `ShelterKit_Profile::SITE_HEALTH_TEST` and
-  `ShelterKit_Profile::site_health_contact_details()`. Pets no longer
-  registers the test, and the method returns Shelter Details' result.
-
-### Removed
-- **`Petsync\Schema\Animal_Shelter`.** Shelter Details steps aside while
-  a class by that name exists, so it could not stay as a deprecated alias.
-  Its setting key in Pets' settings stays, unused, so a downgrade finds it.
 
 ## [3.4.0] - 2026-12-21
 
@@ -1446,7 +1460,8 @@ record is affected.
 - Built on the WordPress Abilities API and Block Bindings; server-rendered blocks with no build step.
 - Uninstall handler with an opt-in "Delete all data when this plugin is deleted" setting (default off, so delete + reinstall loses nothing). Ephemeral state (cron event, transients) is always cleaned up; pets, `pet_*` taxonomy terms, Site Editor template customizations, options, and per-user favorites/comparison meta are removed only when opted in (multisite-aware).
 
-[Unreleased]: https://github.com/jwincek/shelterkit-pets/compare/v3.4.0...HEAD
+[Unreleased]: https://github.com/jwincek/shelterkit-pets/compare/v3.5.0...HEAD
+[3.5.0]: https://github.com/jwincek/shelterkit-pets/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/jwincek/shelterkit-pets/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/jwincek/shelterkit-pets/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/jwincek/shelterkit-pets/compare/v3.1.0...v3.2.0

@@ -25,7 +25,7 @@
 			"filesTree": {
 				"resource": "git:directory",
 				"url": "https://github.com/jwincek/shelterkit-pets",
-				"ref": "v3.4.0",
+				"ref": "v3.5.0",
 				"refType": "tag",
 				"path": "bin"
 			}
@@ -36,7 +36,7 @@
 			"filesTree": {
 				"resource": "git:directory",
 				"url": "https://github.com/jwincek/shelterkit-pets",
-				"ref": "v3.4.0",
+				"ref": "v3.5.0",
 				"refType": "tag",
 				"path": "assets-src/demo"
 			}

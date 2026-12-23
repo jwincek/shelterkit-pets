@@ -3,7 +3,7 @@
  * Plugin Name: ShelterKit Pets
  * Plugin URI: https://github.com/jwincek/shelterkit-pets
  * Description: Adoptable pet listings for animal shelters — blocks for cards, grids, filters, galleries, favorites and comparison, with sync from Petstablished. Needs a block theme.
- * Version: 3.4.0
+ * Version: 3.5.0
  * Requires at least: 6.9
  * Requires PHP: 8.1
  * Author: Jerome Wincek
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants.
-define( 'PETSYNC_VERSION', '3.4.0' );
+define( 'PETSYNC_VERSION', '3.5.0' );
 define( 'PETSYNC_FILE', __FILE__ );
 define( 'PETSYNC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PETSYNC_URL', plugin_dir_url( __FILE__ ) );
@@ -296,7 +296,7 @@ function petsync_init(): void {
 // picks the highest on plugins_loaded. Nothing here depends on a sibling plugin
 // being installed: alone, this copy simply wins.
 require_once PETSYNC_DIR . 'includes/shelterkit/class-shelterkit-profile-versions.php';
-ShelterKit_Profile_Versions::register( '1.7.0', PETSYNC_DIR . 'includes/shelterkit/class-shelterkit-profile.php' );
+ShelterKit_Profile_Versions::register( '1.8.0', PETSYNC_DIR . 'includes/shelterkit/class-shelterkit-profile.php' );
 
 add_action( 'plugins_loaded', 'petsync_init' );
 

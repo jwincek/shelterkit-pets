@@ -4,7 +4,7 @@ Tags: pets, adoption, animal shelter, rescue, animals
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.4.0
+Stable tag: 3.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -219,6 +219,13 @@ Pet photos are kept either way. They are ordinary Media Library items and may be
 
 == Changelog ==
 
+= 3.5.0 =
+* Changed: pet blocks use the accent every ShelterKit plugin shares: your Brand color under Settings → Shelter Details, or with none your theme's button colors. The Adopt card on a pet's page follows it too, including saved cards whose colors nobody changed.
+* Changed: the search engines setting has moved to Settings → Shelter Details, and stays on if it was. Shelter Details also takes your social media profiles now, for core's Social Icons block.
+* Changed: Site Health's contact details check and the kennel card's contact line come from Shelter Details. An edited kennel card design shows a one-time notice that the shipped design changed.
+* Fixed: text on and in the accent color is readable whatever the Brand color, the kennel cards' "Adopt me!" banner included, and form field edges are easier to see.
+* For developers: `Petsync_Blocks`' color helpers and `Petsync_Site_Health`'s contact check are deprecated; use `ShelterKit_Profile`'s. `Petsync\Schema\Animal_Shelter` is removed.
+
 = 3.4.0 =
 * Fixed: in the editor, a Pet Card in a Query Loop of pets said "Block rendered as empty". It now previews its pet, and says what it needs when there is no pet to show. Pet Slider's similar pets mode previews the same way.
 * Fixed: status and species badges were hard to read on most themes. Their text now meets the usual contrast minimum, in darker shades that keep their meaning: Available is still green, Adopted still blue.
@@ -374,6 +381,9 @@ Pet photos are kept either way. They are ordinary Media Library items and may be
 * Built on the WordPress Abilities API and Block Bindings.
 
 == Upgrade Notice ==
+
+= 3.5.0 =
+Without a Brand color, pet blocks now take your theme's button colors; set one under Settings → Shelter Details. The search engines setting has moved there too, and stays on. An edited kennel card design shows a one-time notice. Purge your page cache after updating.
 
 = 3.4.0 =
 Pet Cards preview their pet in the editor, and status badges are easier to read on every theme. For developers: Petsync_Blocks::NAMESPACE is deprecated; use Petsync_Blocks::BLOCK_NAMESPACE.

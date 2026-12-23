@@ -91,6 +91,11 @@ class Petsync_Whats_New {
 	public static function notes(): array {
 		return array(
 			array(
+				'version'    => '3.5.0',
+				'capability' => 'manage_options',
+				'text'       => __( 'The search engines setting has moved to Settings → Shelter Details, and stays on if it was. Shelter Details also takes your shelter\'s social media profiles now, for the Social Icons block.', 'shelterkit-pets' ),
+			),
+			array(
 				'version'    => '3.3.0',
 				'capability' => 'manage_options',
 				'text'       => __( 'Shelter Details has moved to Settings → Shelter Details, where every ShelterKit plugin finds it. It now has a Brand color for the buttons and highlights in pet blocks.', 'shelterkit-pets' ),
