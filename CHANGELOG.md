@@ -29,6 +29,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   compare bar with every slot empty. The server now works out the same
   values the scripts do, so all of it arrives as the script would show it.
   (#261)
+- **Pet Slider's hero favorite and compare buttons work.** Clicking the heart
+  or compare button under the pet the hero showed did nothing: no favorite
+  was saved and nothing was added to the comparison. The buttons looked for
+  the pet where the slider never puts it. They now pass the pet the hero
+  shows, and the card buttons pass their card's pet the same way. (#263)
 
 ## [3.5.0] - 2026-12-23
 
