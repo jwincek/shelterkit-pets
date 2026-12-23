@@ -5,9 +5,11 @@
  *
  * Each slot has a context with { slotIndex, petId }. Derived getters
  * read getGlobalState().comparison[slotIndex] and resolve pet data from the
- * global pets cache. This approach works with WP 6.9 SSR because the
- * server renders real HTML with correct initial state, and the client
- * bindings update reactively when comparison state changes.
+ * global pets cache. The server works out the same getters in
+ * includes/blocks/class-derived-state.php, so it sends real HTML with the
+ * right initial state (#261), and the client bindings update reactively
+ * when comparison state changes. A getter used in the markup needs a
+ * closure there too.
  *
  * @package
  * @since 1.0.0

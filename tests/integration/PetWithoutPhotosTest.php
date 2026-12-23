@@ -156,6 +156,21 @@ final class PetWithoutPhotosTest extends PetTestCase {
 	}
 
 	/**
+	 * Every image with no source is hidden, so none shows as broken.
+	 *
+	 * WordPress sets an empty `src` from a binding whose value is '', as the
+	 * script does, on an image that is hidden at the same time.
+	 */
+	private function assert_no_image_shows_without_a_source( string $html ): void {
+		preg_match_all( '/<img\\b[^>]*>/', $html, $images );
+		foreach ( $images[0] as $image ) {
+			if ( ! preg_match( '/\\ssrc="[^"]+"/', $image ) ) {
+				$this->assertMatchesRegularExpression( '/\\shidden[\\s>]/', $image, "an image with no source is hidden: $image" );
+			}
+		}
+	}
+
+	/**
 	 * A stylesheet or script inside the plugin.
 	 */
 	private function source( string $path ): string {
@@ -170,12 +185,14 @@ final class PetWithoutPhotosTest extends PetTestCase {
 		$html                      = do_blocks( '<!-- wp:petsync/pet-compare-bar /-->' );
 		unset( $_COOKIE['pet_comparison'] );
 
-		// The script decides which shows: the server can't resolve the slot
-		// getters, and the bar stays out of sight until the script runs.
+		// Every slot has both; the script switches them as the comparison
+		// changes, and the server works out the same on arrival (#261).
 		$this->assertSame( 4, substr_count( $html, 'class="pet-compare-bar__pet-placeholder"' ), 'every slot has a paw' );
 		$this->assertSame( 4, substr_count( $html, 'data-wp-bind--hidden="!state.slotShowsPlaceholder"' ) );
 		$this->assertSame( 4, substr_count( $html, 'data-wp-bind--hidden="!state.slotShowsImage"' ), 'and its photo only when there is one' );
-		$this->assertStringNotContainsString( 'src=""', $html );
+		$this->assertSame( 1, preg_match_all( '/<span\\b(?![^>]*\\shidden[\\s>=])[^>]*class="pet-compare-bar__pet-placeholder"/', $html ), "only Pepper's paw shows" );
+		$this->assertSame( 1, preg_match_all( '/<img\\b(?![^>]*\\shidden[\\s>=])[^>]*class="pet-compare-bar__pet-image"/', $html ), "and only Salt's photo" );
+		$this->assert_no_image_shows_without_a_source( $html );
 
 		$script = $this->source( 'assets/js/interactivity/compare-bar.js' );
 		$this->assertMatchesRegularExpression( "/get slotShowsImage\\(\\) \\{\\s*return state\\.slotHasPet && state\\.slotImage !== '';/", $script );
@@ -205,10 +222,12 @@ final class PetWithoutPhotosTest extends PetTestCase {
 
 		$this->assertSame( 1, substr_count( $html, 'class="pet-slider__hero-thumb-placeholder"' ), "Pepper's thumbnail is a paw" );
 		$this->assertMatchesRegularExpression( '/<img\\s+src="[^"]+pepper\\.jpg"\\s+alt="Salt"/', $html, "Salt's thumbnail keeps its photo" );
-		$this->assertStringNotContainsString( 'src=""', $html );
+		$this->assert_no_image_shows_without_a_source( $html );
 
 		// The pet shown changes as the visitor moves, so the script switches
-		// the large photo and its paw.
+		// the large photo and its paw. Pepper comes first, so the server
+		// sends the paw showing (#261).
+		$this->assertMatchesRegularExpression( '/<div\\b(?![^>]*\\shidden[\\s>=])[^>]*class="pet-slider__hero-placeholder"/', $html );
 		$this->assertMatchesRegularExpression( '/class="pet-slider__hero-image"[^>]*data-wp-bind--hidden="state\\.currentPetHasNoImage"/', $html );
 		$this->assertMatchesRegularExpression( '/class="pet-slider__hero-placeholder"[^>]*data-wp-bind--hidden="!state\\.currentPetHasNoImage"/', $html );
 		$this->assertMatchesRegularExpression( "/get currentPetHasNoImage\\(\\) \\{\\s*return state\\.currentPetImage === '';/", $this->source( 'assets/js/interactivity/slider.js' ) );

@@ -124,6 +124,10 @@ class SliderAutoplay {
 
 /* === Store Definition === */
 
+// The server works out the getters the markup binds in
+// includes/blocks/class-derived-state.php, so the page arrives with the
+// first pet's photo, name and links (#261). A getter used in the markup
+// needs a closure there too.
 const { state, actions } = store( 'petsync/slider', {
 	state: {
 		get currentPet() {
