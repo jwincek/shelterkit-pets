@@ -140,6 +140,13 @@
 	color: #1e1e1e;
 }
 
+/* A status with no color of its own, On Hold included, and any status a
+ * shelter adds: opaque, so it reads at 4.5:1 whatever is behind it. The
+ * class comes from the status's slug, not its name (#267). */
+.pet-gallery__badge--status {
+	background: #546e7a;
+}
+
 .pet-gallery__badge--status-available {
 	background: #2e7d32;
 }

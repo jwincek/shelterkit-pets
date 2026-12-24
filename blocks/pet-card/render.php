@@ -62,8 +62,12 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			>
 		<?php endif; ?>
 
-		<?php if ( $show_status && $pet['status'] ) : ?>
-			<span class="pet-card__status pet-card__status--<?php echo esc_attr( sanitize_title( $pet['status'] ) ); ?>">
+		<?php
+		if ( $show_status && $pet['status'] ) :
+			// The color follows the status's slug, not its name (#267).
+			$status_slug = sanitize_html_class( (string) ( $pet['statusSlug'] ?? '' ) );
+			?>
+			<span class="pet-card__status<?php echo '' !== $status_slug ? ' pet-card__status--' . esc_attr( $status_slug ) : ''; ?>">
 				<?php echo esc_html( $pet['status'] ); ?>
 			</span>
 		<?php endif; ?>
