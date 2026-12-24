@@ -570,6 +570,9 @@ const { state, actions } = store( 'petsync', {
 
 		/* === Share dropdown === */
 
+		// _shareMenuOpen and _linkCopied live in each Pet Actions block's own
+		// context, which its render.php declares. A key it doesn't declare
+		// lands on Pet Details' context and every Pet Actions shares it (#281).
 		toggleShareMenu() {
 			const ctx = getContext();
 			ctx._shareMenuOpen = ! ( ctx._shareMenuOpen ?? false );

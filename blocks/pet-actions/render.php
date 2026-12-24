@@ -105,10 +105,21 @@ if ( 'overlay' === $display_mode && ! $has_photo ) {
 $display_class = 'pet-actions--display-' . $label_display;
 $mode_class    = 'pet-actions--' . $display_mode;
 
+// The share menu's state is this block's own. The pet comes from Pet Details'
+// context, but a key this context declares takes the writes to it, so two
+// Pet Actions on one page each open and close their own menu. On Pet
+// Details' context, one block's outside-click handler closed the other's
+// menu as it opened, and neither could open (#281).
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
 		'class'               => 'pet-actions ' . $display_class . ' ' . $mode_class,
 		'data-wp-interactive' => 'petsync',
+		'data-wp-context'     => wp_json_encode(
+			array(
+				'_shareMenuOpen' => false,
+				'_linkCopied'    => false,
+			)
+		),
 	)
 );
 ?>

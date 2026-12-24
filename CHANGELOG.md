@@ -102,6 +102,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   another level for a grid under a section heading. The pet page
   templates printed back to top after the footer, outside the page's
   landmarks; it's now inside the main content. (#270)
+- **Two Pet Actions blocks on one pet page each open their own share
+  menu.** With a second Pet Actions in Pet Details, such as one on the
+  photo and one beside the details, neither Share button opened its menu:
+  both blocks kept the menu's state in the pet's shared data, so one
+  block's click opened it and the other block's code closed it straight
+  away. Each block now keeps its own menu and "Copied!" state, and still
+  shares the pet's favorite and compare state. (#281)
 
 ## [3.5.0] - 2026-12-23
 
