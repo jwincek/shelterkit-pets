@@ -378,7 +378,7 @@ $filter_config = array(
 // quote in request-derived state (e.g. ?pet_search=') from breaking
 // out of the attribute. Do NOT hand-roll this with wp_json_encode().
 ?>
-<div class="pet-listing-grid__inner" <?php echo wp_interactivity_data_wp_context( $context ); /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() returns an escaped attribute. */ ?> data-wp-init="callbacks.init">
+<div class="pet-listing-grid__inner" <?php echo wp_interactivity_data_wp_context( $context ); /* phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() returns an escaped attribute. */ ?> data-wp-init="callbacks.init" data-wp-watch="callbacks.syncRenderedListing">
 	<?php
 	if ( $show_filters || $show_search || $show_favorites_toggle ) :
 		// Count active filters for the toggle badge.

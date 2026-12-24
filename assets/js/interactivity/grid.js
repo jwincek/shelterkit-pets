@@ -15,6 +15,7 @@
 import {
 	store,
 	getContext,
+	getServerContext,
 	getElement,
 	withSyncEvent,
 } from '@wordpress/interactivity';
@@ -225,6 +226,19 @@ function restoreFocus( ctx, doc, chips = [] ) {
 		.querySelector( '.pet-listing-grid__favorites-toggle' )
 		?.focus( { preventScroll: true } );
 }
+
+/**
+ * The keys of the grid's context that describe the listing the server
+ * rendered, not the visitor's choices: callbacks.syncRenderedListing keeps
+ * them in step with the server (#275).
+ */
+const RENDERED_LISTING_KEYS = [
+	'total',
+	'totalPages',
+	'page',
+	'petIds',
+	'filterCounts',
+];
 
 /* === Store Definition === */
 
@@ -704,6 +718,26 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 	},
 
 	callbacks: {
+		/**
+		 * Copy the listing the server rendered into the grid's context after
+		 * the router updates the grid in place (#275). WordPress merges the
+		 * new context into the old one without overwriting keys that are
+		 * already there. That keeps the filters the script set, but it left
+		 * the total and the pets on screen as they were on the first page,
+		 * so the empty message and the Favorites count followed that page.
+		 * Only the element that declares the context sees the server's new
+		 * values, so this watch is on .pet-listing-grid__inner.
+		 */
+		syncRenderedListing() {
+			const ctx = getContext();
+			const server = getServerContext();
+			for ( const key of RENDERED_LISTING_KEYS ) {
+				if ( server && key in server ) {
+					ctx[ key ] = server[ key ];
+				}
+			}
+		},
+
 		/**
 		 * Initialize grid — restore state from URL, cache pets.
 		 */
