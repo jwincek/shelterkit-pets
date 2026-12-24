@@ -157,17 +157,20 @@ $wrapper_attributes = get_block_wrapper_attributes(
 		><?php echo esc_html( $fav_count ?: '' ); ?></span>
 	</button>
 
-	<!-- ─── Modal overlay ─── -->
-	<div
+	<!--
+		─── Modal overlay ───
+		A native <dialog> opened with showModal(), as Pet Gallery's full-size
+		view is (#269). showModal() keeps keyboard focus inside the modal,
+		makes the page behind it inert, and closes it on Escape. role,
+		aria-modal and hidden are left out: the dialog provides them.
+	-->
+	<dialog
 		class="pet-favorites-modal__overlay"
-		data-wp-bind--hidden="!context.isOpen"
+		data-wp-watch="callbacks.syncDialog"
 		data-wp-class--is-open="context.isOpen"
 		data-wp-on--click="actions.handleOverlayClick"
-		data-wp-on--keydown="actions.handleKeydown"
-		role="dialog"
-		aria-modal="true"
+		data-wp-on--close="actions.handleDialogClose"
 		aria-label="<?php esc_attr_e( 'Your favorite pets', 'shelterkit-pets' ); ?>"
-		hidden
 	>
 		<div class="pet-favorites-modal__panel">
 
@@ -337,5 +340,5 @@ $wrapper_attributes = get_block_wrapper_attributes(
 				</button>
 			</div>
 		</div>
-	</div>
+	</dialog>
 </div>

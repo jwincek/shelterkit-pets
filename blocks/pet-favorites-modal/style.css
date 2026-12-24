@@ -105,13 +105,27 @@
 }
 
 
-/* === Overlay === */
+/* === Overlay ===
+ *
+ * A native <dialog> opened with showModal() (#269). That puts it in the
+ * browser's top layer, above every stacking context whatever their z-index,
+ * so it needs none. */
 
 .pet-favorites-modal__overlay {
 	position: fixed;
 	inset: 0;
-	z-index: 10000;
-	display: flex;
+
+	/* Reset the UA dialog box: fit-content sized with auto margins, a border,
+	   padding, an opaque background and the system text color. */
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	color: inherit;
+	overflow: hidden;
 	align-items: flex-end;
 	justify-content: center;
 	background: rgba(0, 0, 0, 0.5);
@@ -119,6 +133,21 @@
 	opacity: 0;
 	visibility: hidden;
 	transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+/*
+ * Scoped to [open]. Unscoped, `display: flex` would override the UA's
+ * `dialog:not([open]) { display: none }` and leave the closed modal on the
+ * page, invisible but in the way.
+ */
+.pet-favorites-modal__overlay[open] {
+	display: flex;
+}
+
+/* The overlay is the scrim, and closes the modal when clicked. The UA
+   backdrop would darken the page a second time. */
+.pet-favorites-modal__overlay::backdrop {
+	background: transparent;
 }
 
 .pet-favorites-modal__overlay.is-open {

@@ -601,6 +601,16 @@ const { state, actions } = store( 'petsync', {
 			if ( event.key === 'Escape' && ( ctx._shareMenuOpen ?? false ) ) {
 				ctx._shareMenuOpen = false;
 				event.preventDefault();
+
+				// Focus on one of the menu's items would go with the menu, and
+				// the next Tab would start from the top of the page (#269).
+				const { ref } = getElement();
+				const wrapper = ref?.closest( '.pet-actions__share-wrapper' );
+				if ( wrapper?.contains( ref.ownerDocument.activeElement ) ) {
+					wrapper
+						.querySelector( '.pet-actions__button--share' )
+						?.focus();
+				}
 			}
 		},
 

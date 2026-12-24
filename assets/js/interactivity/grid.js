@@ -149,6 +149,83 @@ function* doNavigate( ctx, href, page ) {
 	}
 }
 
+/**
+ * The selector for one active filter chip. The grid is drawn again after
+ * every change, so a chip is found again by its filter, not kept.
+ *
+ * @param {HTMLElement} chip A chip.
+ * @return {string} Its selector.
+ */
+function chipSelector( chip ) {
+	const { filterType: type = '', filterKey: key = '' } = chip.dataset;
+	return `.pet-listing-grid__filter-chip[data-filter-type="${ CSS.escape(
+		type
+	) }"][data-filter-key="${ CSS.escape( key ) }"]`;
+}
+
+/**
+ * Settles once the grid's bindings have caught up with an update: the
+ * Interactivity API applies them after the next frame, and a control that
+ * an update hides is only hidden then.
+ *
+ * @return {Promise<void>} Settles after the next frame.
+ */
+const afterBindings = () =>
+	new Promise( ( resolve ) =>
+		requestAnimationFrame( () => setTimeout( resolve, 0 ) )
+	);
+
+/**
+ * Put keyboard focus somewhere sensible once the grid has updated without
+ * the control that had it (#269): a removed filter chip, or a Clear all or
+ * reset button that has gone. The first of these chips still there takes
+ * it, or else the results count, a live region that reads out the new
+ * total. Focus the visitor has moved on meanwhile stays where it is.
+ *
+ * @param {Object}   ctx   The grid's context.
+ * @param {Document} doc   The page.
+ * @param {string[]} chips Chips to try first, as selectors.
+ */
+function restoreFocus( ctx, doc, chips = [] ) {
+	const active = doc.activeElement;
+	// Hidden counts as gone: the empty results' reset button is hidden, not
+	// removed, and browsers can leave focus on it.
+	const lost =
+		! active ||
+		active === doc.body ||
+		! active.isConnected ||
+		! active.getClientRects().length ||
+		!! active.closest( '.pet-listing-grid__active-filters' );
+	if ( ! lost ) {
+		return;
+	}
+
+	const region = doc.querySelector(
+		`[data-wp-router-region="${ ctx.routerRegionId || 'pet-grid' }"]`
+	);
+	if ( ! region ) {
+		return;
+	}
+
+	for ( const selector of chips ) {
+		const chip = region.querySelector( selector );
+		if ( chip ) {
+			chip.focus( { preventScroll: true } );
+			return;
+		}
+	}
+
+	const results = region.querySelector( '.pet-listing-grid__results-info' );
+	if ( results ) {
+		results.setAttribute( 'tabindex', '-1' );
+		results.focus( { preventScroll: true } );
+		return;
+	}
+	region
+		.querySelector( '.pet-listing-grid__favorites-toggle' )
+		?.focus( { preventScroll: true } );
+}
+
 /* === Store Definition === */
 
 const { state, actions, callbacks } = store( 'petsync/grid', {
@@ -543,6 +620,19 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 			const type = ref.dataset.filterType;
 			const key = ref.dataset.filterKey;
 
+			// Where focus goes once this chip is gone: the next chip, else
+			// the nearest one before it (#269).
+			const chips = [
+				...( ref
+					.closest( '.pet-listing-grid__active-filters' )
+					?.querySelectorAll( '[data-filter-type]' ) ?? [] ),
+			];
+			const at = chips.indexOf( ref );
+			const focusNext = [
+				...chips.slice( at + 1 ),
+				...chips.slice( 0, Math.max( at, 0 ) ).reverse(),
+			].map( chipSelector );
+
 			if ( type === 'filter' && ctx.filters ) {
 				ctx.filters[ key ] = '';
 			} else if ( type === 'compat' && ctx.compatFilters ) {
@@ -557,12 +647,15 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 
 			announce( text( 'filterRemoved' ) );
 			yield* doNavigate( ctx, null, 1 );
+			yield afterBindings();
+			restoreFocus( ctx, ref.ownerDocument, focusNext );
 		},
 
 		// === Reset ===
 
 		*resetFilters() {
 			const ctx = getContext();
+			const { ref } = getElement();
 
 			ctx.searchQuery = '';
 			ctx.sort = '';
@@ -582,6 +675,11 @@ const { state, actions, callbacks } = store( 'petsync/grid', {
 
 			// Server-side navigate to get unfiltered results and fresh counts.
 			yield* doNavigate( ctx, null, 1 );
+
+			// Every Clear all and reset button is gone or hidden once no
+			// filter is left, and focus with it (#269).
+			yield afterBindings();
+			restoreFocus( ctx, ref?.ownerDocument || document );
 		},
 
 		// === Sort ===
