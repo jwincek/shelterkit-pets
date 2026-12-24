@@ -543,7 +543,16 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 6px;
-	margin-bottom: var(--wp--preset--spacing--20, 0.5rem);
+	margin: 0 0 var(--wp--preset--spacing--20, 0.5rem);
+	padding: 0;
+	list-style: none;
+}
+
+/* Flex, so the chip isn't set on a line of the list item's own text, which
+   made the row taller than the chips. */
+.pet-listing-grid__active-filter {
+	display: flex;
+	margin: 0;
 }
 
 .pet-listing-grid__filter-chip {

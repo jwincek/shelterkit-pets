@@ -37,10 +37,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 	<!-- wp:petsync/pet-listing-grid {"columns":3,"showFilters":true,"align":"wide","badgeType":"age"} /-->
 
-
+	<!-- wp:template-part {"slug":"pet-floating-ui"} /-->
 </main>
 <!-- /wp:group -->
 
 <!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
-
-<!-- wp:template-part {"slug":"pet-floating-ui"} /-->
