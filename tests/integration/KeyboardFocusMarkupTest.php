@@ -95,7 +95,7 @@ final class KeyboardFocusMarkupTest extends PetTestCase {
 		$_GET['pet_search']          = 'Bis';
 		$html                        = $this->render( '<!-- wp:petsync/pet-listing-grid /-->' );
 
-		$this->assertSame( 1, preg_match( '/<div class="pet-listing-grid__active-filters"[^>]*>(.*?)<\/div>/s', $html, $list ), 'the chips' );
+		$this->assertSame( 1, preg_match( '/<ul class="pet-listing-grid__active-filters"[^>]*>(.*?)<\/ul>/s', $html, $list ), 'the chips' );
 		preg_match_all( '/<button\b[^>]*\bdata-wp-on--click="actions\.removeFilter"[^>]*>/', $list[1], $chips );
 		$this->assertCount( 3, $chips[0], 'a chip for each filter' );
 

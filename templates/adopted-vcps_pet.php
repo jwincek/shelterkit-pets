@@ -36,9 +36,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	<!-- /wp:group -->
 
 	<!-- wp:petsync/pet-slider {"align":"wide"} /-->
+
+	<!-- wp:template-part {"slug":"pet-floating-ui"} /-->
 </main>
 <!-- /wp:group -->
 
 <!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
-
-<!-- wp:template-part {"slug":"pet-floating-ui"} /-->

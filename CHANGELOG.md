@@ -93,6 +93,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   scrolled over a sticky header. Each block now keeps its layers to
   itself: they still sit on top of the block's own content, and nothing
   else. (#271)
+- **Filter chips, pet names and back to top read correctly to screen
+  readers.** Each chip under the pet listing's filters was announced as a
+  list item rather than a button that removes the filter. The chips are
+  now buttons in a list, with "Clear all" in it too. Pet Listing Grid's
+  pet names were level 3 headings with nothing at level 2 above them; they
+  are now level 2, and a new "Pet name heading level" setting picks
+  another level for a grid under a section heading. The pet page
+  templates printed back to top after the footer, outside the page's
+  landmarks; it's now inside the main content. (#270)
 
 ## [3.5.0] - 2026-12-23
 

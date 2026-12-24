@@ -34,6 +34,7 @@
 				showSearch = true,
 				showResultsCount = true,
 				badgeType = 'animal',
+				headingLevel = 2,
 				// Taxonomy filters
 				filterAnimal = true,
 				filterBreed = true,
@@ -87,6 +88,17 @@
 							],
 							onChange: function( value ) {
 								setAttributes( { badgeType: value } );
+							},
+						} ),
+						el( SelectControl, {
+							label: __( 'Pet name heading level', 'shelterkit-pets' ),
+							help: __( 'H2 under the page title. Under a section heading, pick one level below it.', 'shelterkit-pets' ),
+							value: String( headingLevel ),
+							options: [ 2, 3, 4, 5, 6 ].map( function( level ) {
+								return { label: 'H' + level, value: String( level ) };
+							} ),
+							onChange: function( value ) {
+								setAttributes( { headingLevel: parseInt( value, 10 ) } );
 							},
 						} ),
 						el( ToggleControl, {

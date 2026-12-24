@@ -39,6 +39,12 @@ $show_results_count    = $attributes['showResultsCount'] ?? true;
 $show_favorites_toggle = true; // Always show — client-side toggle, no attribute needed.
 $badge_type            = $attributes['badgeType'] ?? 'animal';
 
+// The pet names' heading level. h2 sits right under the page title, as on
+// the shipped archive and the Adoptable Pets pattern; h3 skipped a level
+// there (#270). A grid under a section heading can go one level down.
+$heading_level = (int) ( $attributes['headingLevel'] ?? 2 );
+$name_tag      = 'h' . ( in_array( $heading_level, array( 2, 3, 4, 5, 6 ), true ) ? $heading_level : 2 );
+
 // Filter visibility settings.
 $filter_animal = $attributes['filterAnimal'] ?? true;
 $filter_breed  = $attributes['filterBreed'] ?? true;
@@ -745,33 +751,42 @@ $filter_config = array(
 
 	if ( ! empty( $active_chips ) ) :
 		?>
-		<div class="pet-listing-grid__active-filters" role="list" aria-label="<?php esc_attr_e( 'Active filters', 'shelterkit-pets' ); ?>">
+		<?php
+		// A list of plain buttons, each in its own item: a role on the button
+		// itself would replace its button role, and a list may only hold
+		// items (#270). role="list" keeps the list a list in Safari, which
+		// drops the role from a list styled without bullets.
+		?>
+		<ul class="pet-listing-grid__active-filters" role="list" aria-label="<?php esc_attr_e( 'Active filters', 'shelterkit-pets' ); ?>">
 			<?php foreach ( $active_chips as $chip ) : ?>
-				<button
-					type="button"
-					class="pet-listing-grid__filter-chip"
-					data-filter-type="<?php echo esc_attr( $chip['type'] ); ?>"
-					data-filter-key="<?php echo esc_attr( $chip['key'] ); ?>"
-					data-wp-on--click="actions.removeFilter"
-					role="listitem"
-					aria-label="<?php echo esc_attr( sprintf( /* translators: %s: active filter label */ __( 'Remove filter: %s', 'shelterkit-pets' ), $chip['label'] ) ); ?>"
-				>
-					<span class="pet-listing-grid__filter-chip-label"><?php echo esc_html( $chip['label'] ); ?></span>
-					<span class="pet-listing-grid__filter-chip-remove" aria-hidden="true">&times;</span>
-				</button>
+				<li class="pet-listing-grid__active-filter">
+					<button
+						type="button"
+						class="pet-listing-grid__filter-chip"
+						data-filter-type="<?php echo esc_attr( $chip['type'] ); ?>"
+						data-filter-key="<?php echo esc_attr( $chip['key'] ); ?>"
+						data-wp-on--click="actions.removeFilter"
+						aria-label="<?php echo esc_attr( sprintf( /* translators: %s: active filter label */ __( 'Remove filter: %s', 'shelterkit-pets' ), $chip['label'] ) ); ?>"
+					>
+						<span class="pet-listing-grid__filter-chip-label"><?php echo esc_html( $chip['label'] ); ?></span>
+						<span class="pet-listing-grid__filter-chip-remove" aria-hidden="true">&times;</span>
+					</button>
+				</li>
 			<?php endforeach; ?>
 
 			<?php if ( count( $active_chips ) > 1 ) : ?>
-				<button
-					type="button"
-					class="pet-listing-grid__filter-chip pet-listing-grid__filter-chip--clear"
-					data-wp-on--click="actions.resetFilters"
-					aria-label="<?php esc_attr_e( 'Clear all filters', 'shelterkit-pets' ); ?>"
-				>
-					<?php esc_html_e( 'Clear all', 'shelterkit-pets' ); ?>
-				</button>
+				<li class="pet-listing-grid__active-filter">
+					<button
+						type="button"
+						class="pet-listing-grid__filter-chip pet-listing-grid__filter-chip--clear"
+						data-wp-on--click="actions.resetFilters"
+						aria-label="<?php esc_attr_e( 'Clear all filters', 'shelterkit-pets' ); ?>"
+					>
+						<?php esc_html_e( 'Clear all', 'shelterkit-pets' ); ?>
+					</button>
+				</li>
 			<?php endif; ?>
-		</div>
+		</ul>
 	<?php endif; ?>
 
 	<ul class="pet-listing-grid__grid" role="list">
@@ -853,12 +868,12 @@ $filter_config = array(
 					</a>
 
 					<div class="pet-listing-grid__card-content">
-						<h3 class="pet-listing-grid__card-name">
+						<<?php echo tag_escape( $name_tag ); ?> class="pet-listing-grid__card-name">
 							<a
 								href="<?php echo esc_url( $pet['url'] ); ?>"
 								class="pet-listing-grid__card-name-link pet-card__name"
 							><?php echo esc_html( $pet['name'] ); ?></a>
-						</h3>
+						</<?php echo tag_escape( $name_tag ); ?>>
 
 						<p class="pet-listing-grid__card-meta pet-card__meta">
 							<?php
