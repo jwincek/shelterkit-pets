@@ -43,6 +43,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   showed, empty, at the edge of the page until its script hid it. The
   server now works out the same values the scripts do for every Pets
   block, so each arrives as the script would show it. (#264)
+- **Every pet status shows its color.** The status badge on a pet's page
+  and Pet Card's status label took their color from the status's name, so
+  Adoption Pending and On Hold got none. The page's badge fell back to a
+  gray below the 4.5:1 contrast guideline, and Pet Card's label had no
+  background over the photo. Renaming a status lost its color the same
+  way. Both now follow the status's slug, and a status with no color of
+  its own, On Hold included, gets an opaque blue-grey. (#267)
 
 ## [3.5.0] - 2026-12-23
 

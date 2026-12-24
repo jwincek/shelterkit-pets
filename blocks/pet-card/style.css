@@ -46,6 +46,12 @@
 	font-weight: 600;
 	text-transform: uppercase;
 	letter-spacing: 0.5px;
+
+	/* A status with no color of its own, On Hold included, and any status a
+	 * shelter adds. The class comes from the status's slug, not its name, so
+	 * renaming a status keeps its color (#267). */
+	background: #546e7a;
+	color: #fff;
 }
 
 /* Status colors are fixed, because they mean something, and dark enough for

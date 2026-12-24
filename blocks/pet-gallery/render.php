@@ -121,10 +121,13 @@ $below_badges   = array();
 
 $status = $pet['status'] ?? '';
 if ( ( $attributes['showBadgeStatus'] ?? true ) && $status ) {
-	$status_slug      = sanitize_title( $status );
+	// The color follows the status's slug, not its name: "Adoption Pending"
+	// is `pending`, and a shelter can rename a status without losing its
+	// color (#267). A status with no color of its own gets the default one.
+	$status_slug      = sanitize_html_class( (string) ( $pet['statusSlug'] ?? '' ) );
 	$overlay_badges[] = array(
 		'label' => esc_html( $status ),
-		'class' => 'pet-gallery__badge--status pet-gallery__badge--status-' . $status_slug,
+		'class' => 'pet-gallery__badge--status' . ( '' !== $status_slug ? ' pet-gallery__badge--status-' . $status_slug : '' ),
 	);
 }
 
