@@ -53,6 +53,83 @@ function getArchiveUrl() {
 	);
 }
 
+/**
+ * The pets the comparison shows, in order: the block's own list.
+ *
+ * On the comparison page, the list comes from the link's ?compare=, which
+ * may be someone else's comparison, not the visitor's own (#268). The
+ * page's actions work on this list, never on one asked of the server: a
+ * request from the browser can't carry the link, so the server answers
+ * with the visitor's own list.
+ *
+ * @return {number[]} Pet IDs.
+ */
+function getPetsOnScreen() {
+	const pets = getContext().comparisonPets;
+	return Array.isArray( pets ) ? pets.map( ( pet ) => Number( pet.id ) ) : [];
+}
+
+/**
+ * A link with these pets in its ?compare=. The commas stay as they are, as
+ * the server writes them, so a shared link stays readable.
+ *
+ * @param {string}   base Link to start from.
+ * @param {number[]} ids  Pets to compare.
+ * @return {string} The link.
+ */
+function comparisonLink( base, ids ) {
+	const url = new URL( base, window.location.origin );
+	url.searchParams.delete( 'compare' );
+	url.search += `${ url.search ? '&' : '?' }compare=${ ids.join( ',' ) }`;
+	return url.toString();
+}
+
+/**
+ * Show these pets: reload the comparison with them, or go to the pet
+ * archive when fewer than two are left.
+ *
+ * Hard reloads, because the comparison block sits outside the grid's
+ * router region (it's a sibling block in the template). Router navigation
+ * only patches content inside its own region, so it can't update or
+ * remove the comparison block.
+ *
+ * @param {number[]} ids        Pets to compare.
+ * @param {string}   archiveUrl The pet archive.
+ */
+function showComparison( ids, archiveUrl ) {
+	window.location.href =
+		ids.length < 2
+			? archiveUrl
+			: comparisonLink( window.location.href, ids );
+}
+
+/**
+ * The visitor's own saved comparison, asked of the server, which keeps a
+ * logged-in visitor's list in their account. Null when it can't answer.
+ *
+ * @return {Promise<number[]|null>} Pet IDs.
+ */
+async function savedComparison() {
+	try {
+		const reply = await executeAbility( 'petsync/get-comparison', null, {
+			method: 'GET',
+		} );
+		return Array.isArray( reply?.ids ) ? reply.ids.map( Number ) : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Whether two lists hold the same pets, in any order.
+ *
+ * @param {number[]} a One list.
+ * @param {number[]} b The other.
+ * @return {boolean} The same pets.
+ */
+const samePets = ( a, b ) =>
+	a.length === b.length && a.every( ( id ) => b.includes( id ) );
+
 const { state, actions, callbacks } = store( 'petsync/comparison', {
 	state: {
 		/**
@@ -83,13 +160,11 @@ const { state, actions, callbacks } = store( 'petsync/comparison', {
 		 * Copy the current comparison URL to clipboard.
 		 */
 		*copyCompareUrl() {
+			// The pets on screen, not a link asked of the server, which
+			// would be the visitor's own list (#268).
+			const link = comparisonLink( getArchiveUrl(), getPetsOnScreen() );
 			try {
-				const result = yield executeAbility(
-					'petsync/get-comparison',
-					null,
-					{ method: 'GET' }
-				);
-				const copied = yield copyToClipboard( result.shareUrl );
+				const copied = yield copyToClipboard( link );
 				if ( copied ) {
 					getGlobalState().notification = text( 'linkCopied' );
 					setTimeout(
@@ -119,19 +194,24 @@ const { state, actions, callbacks } = store( 'petsync/comparison', {
 		},
 
 		/**
-		 * Remove a pet from comparison and refresh the comparison page.
-		 * Redirects to archive if fewer than 2 pets remain.
+		 * Remove a pet from the comparison on screen and show the rest.
 		 *
-		 * Uses hard reloads because the comparison block sits outside the
-		 * grid's router region (it's a sibling block in the template).
-		 * Router navigation only patches content inside its own region,
-		 * so it can't update or remove the comparison block.
+		 * The visitor's own saved comparison loses the pet too when it is
+		 * the list on screen. On a link to someone else's comparison it
+		 * stays as it is: removing a pet only narrows the link (#268). This
+		 * used to remove the pet from the visitor's own list and show what
+		 * was left of that, so a visitor with no list of their own lost
+		 * the whole comparison.
 		 */
 		*removeAndRefresh() {
 			const { petId, petName } = getPetIdFromContext();
 			if ( ! petId ) {
 				return;
 			}
+
+			const onScreen = getPetsOnScreen();
+			const remaining = onScreen.filter( ( id ) => id !== petId );
+			const archiveUrl = getArchiveUrl();
 
 			const gs = getGlobalState();
 			gs.comparison = gs.comparison.filter( ( id ) => id !== petId );
@@ -143,6 +223,16 @@ const { state, actions, callbacks } = store( 'petsync/comparison', {
 					? text( 'petRemovedFromComparison', petName )
 					: text( 'removedFromComparison' )
 			);
+
+			// Without a link, the list on screen is the visitor's own. With
+			// one, it is theirs only if their saved list holds the same pets.
+			if ( gs.comparisonFromUrl ) {
+				const saved = yield savedComparison();
+				if ( ! saved || ! samePets( saved, onScreen ) ) {
+					showComparison( remaining, archiveUrl );
+					return;
+				}
+			}
 
 			try {
 				const { value: result, isLatest } = yield updateList(
@@ -163,15 +253,7 @@ const { state, actions, callbacks } = store( 'petsync/comparison', {
 				console.error( 'Failed to remove from comparison:', error );
 			}
 
-			if ( gs.comparison.length < 2 ) {
-				window.location.href = getArchiveUrl();
-				return;
-			}
-
-			// Reload with updated ?compare= URL.
-			const url = new URL( window.location.href );
-			url.searchParams.set( 'compare', gs.comparison.join( ',' ) );
-			window.location.href = url.toString();
+			showComparison( remaining, archiveUrl );
 		},
 	},
 
