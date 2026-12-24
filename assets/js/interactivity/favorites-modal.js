@@ -14,7 +14,12 @@
  * @since 1.0.0
  */
 
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import {
+	store,
+	getContext,
+	getElement,
+	withScope,
+} from '@wordpress/interactivity';
 import { doToggleFavorite } from 'petsync-store';
 import {
 	announce,
@@ -315,6 +320,24 @@ function cleanupPopover() {
 /* Track in-flight unfavorite requests to prevent double-tap. */
 const inFlightUnfavorites = new Set();
 
+/**
+ * Whether a click opens its link somewhere else: a new tab or window with
+ * Ctrl, Cmd or Shift held, or a download with Alt. The visitor stays on
+ * this page, so the modal stays open.
+ *
+ * @param {MouseEvent} event The click.
+ * @return {boolean} Whether the link opens elsewhere.
+ */
+function opensElsewhere( event ) {
+	return (
+		event.button !== 0 ||
+		event.metaKey ||
+		event.ctrlKey ||
+		event.shiftKey ||
+		event.altKey
+	);
+}
+
 function bindGridDelegation( grid ) {
 	// Re-bind if the grid element changed (e.g. after router navigation).
 	if ( boundGrid === grid ) {
@@ -322,7 +345,7 @@ function bindGridDelegation( grid ) {
 	}
 	boundGrid = grid;
 
-	grid.addEventListener( 'click', ( e ) => {
+	const handleClick = ( e ) => {
 		// ── Unfavorite button ──
 		const unfavBtn = e.target.closest( '.js-unfavorite' );
 		if ( unfavBtn ) {
@@ -429,25 +452,20 @@ function bindGridDelegation( grid ) {
 			return;
 		}
 
-		// ── Card navigation link — close modal ──
-		const nav = e.target.closest( '.js-card-nav' );
-		if ( nav ) {
-			const ctx = getContext();
-			ctx.isOpen = false;
-			overflowLock.unlock();
-			return;
-		}
-
-		// ── Bonded partner link — close modal on navigation ──
-		const bondedLink = e.target.closest(
-			'.pet-favorites-modal__bonded-popover-link'
+		// ── A pet's or a bonded partner's link — close the modal on the
+		// way out, unless the link opens elsewhere ──
+		const link = e.target.closest(
+			'.js-card-nav, .pet-favorites-modal__bonded-popover-link'
 		);
-		if ( bondedLink ) {
-			const ctx = getContext();
-			ctx.isOpen = false;
-			overflowLock.unlock();
+		if ( link && ! opensElsewhere( e ) ) {
+			actions.closeModal();
 		}
-	} );
+	};
+
+	// withScope: a plain listener runs outside the Interactivity API, where
+	// getContext() throws and the store's actions can't find the modal
+	// (#277). This keeps the scope of syncCards, which binds the listener.
+	grid.addEventListener( 'click', withScope( handleClick ) );
 }
 
 /* ─── Focus on close ───

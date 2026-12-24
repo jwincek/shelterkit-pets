@@ -68,6 +68,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   focus to the Share button, and removing a filter chip or clearing the
   filters moves it to the next chip or to the results count. Each of
   these used to drop focus to the top of the page. (#269)
+- **Favorites modal cards fit the modal.** A pet with a long breed line,
+  such as "Boxer / Labrador Retriever Mix · Adult · Female", made every
+  card as wide as that line. At desktop width the modal cut off its second
+  column, and on a phone the right side of every card. Cards now fit, and
+  a long line ends in "…", as it was meant to. (#276)
+- **Clicking a pet in the favorites modal no longer throws an error.** A
+  pet's link, or a bonded partner's, logged "Cannot read properties of
+  undefined" in the browser console. The link still worked, but the modal
+  didn't close first. It now closes, unless the link opens in a new tab
+  or window. (#277)
 
 ## [3.5.0] - 2026-12-23
 
