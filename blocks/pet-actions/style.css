@@ -17,6 +17,12 @@
 	border: 1px solid var(--_border-color);
 	border-radius: var(--_radius);
 	background: var(--petsync-surface);
+
+	/* Keep the share menu's z-index (100) inside the block (#271), so it
+	   can't paint over the theme's menu dropdowns (z-index 2) or a sticky
+	   header. The overlay mode's own z-index is kept inside Pet Details'
+	   gallery column. */
+	isolation: isolate;
 }
 
 /* Internal dividers */

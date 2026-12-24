@@ -157,9 +157,17 @@ a.pet-details__breadcrumb-item:hover {
 	gap: var(--pet-single-gap);
 }
 
-/* Gallery column */
+/*
+ * Gallery column. Pet Actions' floating buttons are positioned against it,
+ * at z-index 2. Isolating the column keeps that level inside it at every
+ * width (#271): at 782px and up the sticky column already did, but below
+ * that the buttons competed with the whole page and painted over the
+ * theme's menu dropdowns. The gallery's full-size view is a <dialog> in the
+ * browser's top layer, so a stacking context here no longer traps it (#44).
+ */
 .pet-details__gallery-col {
 	position: relative;
+	isolation: isolate;
 }
 
 /* Gallery */

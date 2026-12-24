@@ -86,6 +86,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the button could say "(4 of 5)" over pets that weren't favorites,
   or "Showing favorites (4)" over none. Both now follow each update.
   (#275)
+- **Menu dropdowns stay on top of Pets' blocks.** Pet Slider's arrows and
+  badges painted over the theme's menu dropdowns. On narrower screens, so
+  did a pet page's buttons on the photo and Pet Comparison's remove
+  buttons, and Pet Actions' share menu could too. The remove buttons also
+  scrolled over a sticky header. Each block now keeps its layers to
+  itself: they still sit on top of the block's own content, and nothing
+  else. (#271)
 
 ## [3.5.0] - 2026-12-23
 
