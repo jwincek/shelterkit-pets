@@ -29,6 +29,11 @@
 	position: relative;
 	padding: 1rem 0;
 	overflow: hidden;
+
+	/* Keep the slider's stacking levels inside it (#271): its arrows
+	   (z-index 10) and badges (2) painted over the theme's menu dropdowns,
+	   which WordPress puts at z-index 2. */
+	isolation: isolate;
 }
 
 /* Header */

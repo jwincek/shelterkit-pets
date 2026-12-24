@@ -6,6 +6,11 @@
 .pet-comparison {
 	--comparison-columns: 2;
 	margin-block: 2rem;
+
+	/* Keep the remove buttons' z-index (10) inside the block (#271), so
+	   they can't paint over the theme's menu dropdowns (z-index 2) or a
+	   sticky header. */
+	isolation: isolate;
 }
 
 /* Header */
