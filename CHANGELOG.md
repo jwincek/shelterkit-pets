@@ -50,6 +50,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   background over the photo. Renaming a status lost its color the same
   way. Both now follow the status's slug, and a status with no color of
   its own, On Hold included, gets an opaque blue-grey. (#267)
+- **Narrowing a shared comparison keeps it.** Removing a pet from a
+  comparison someone shared took it out of the visitor's own saved
+  comparison instead, and showed what was left of that. A visitor with no
+  comparison of their own lost the whole thing and landed on the pet
+  archive, and one with a comparison of their own was shown that instead.
+  Share copied the visitor's own comparison too, not the one on screen.
+  Both now work on the pets on screen. The visitor's own saved comparison
+  only loses a pet when it holds the same pets. (#268)
 
 ## [3.5.0] - 2026-12-23
 
