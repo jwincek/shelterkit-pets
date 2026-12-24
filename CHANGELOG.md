@@ -78,6 +78,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   undefined" in the browser console. The link still worked, but the modal
   didn't close first. It now closes, unless the link opens in a new tab
   or window. (#277)
+- **The pet listing's counts follow the results on screen.** After a
+  filter, a search or "Show all pets" updated the listing without a page
+  load, the "No pets match your filters." message and the Favorites
+  button's count still followed the first page. A search with no results
+  showed no message, "Show all pets" left the message above every pet,
+  and the button could say "(4 of 5)" over pets that weren't favorites,
+  or "Showing favorites (4)" over none. Both now follow each update.
+  (#275)
 
 ## [3.5.0] - 2026-12-23
 
