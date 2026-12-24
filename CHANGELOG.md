@@ -58,6 +58,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Share copied the visitor's own comparison too, not the one on screen.
   Both now work on the pets on screen. The visitor's own saved comparison
   only loses a pet when it holds the same pets. (#268)
+- **Keyboard focus stays where a keyboard user can find it.** Pressing Tab
+  in the favorites modal moved on to the page behind it, and once focus
+  had left, Escape no longer closed the modal. The modal is now a native
+  dialog: focus stays inside, the page behind it can't be reached, and
+  Escape always closes it. Closing it returns focus to what opened it,
+  the Favorites Toggle included, and removing a favorite moves focus to
+  the next pet's button. Escape in Pet Actions' share menu now returns
+  focus to the Share button, and removing a filter chip or clearing the
+  filters moves it to the next chip or to the results count. Each of
+  these used to drop focus to the top of the page. (#269)
 
 ## [3.5.0] - 2026-12-23
 

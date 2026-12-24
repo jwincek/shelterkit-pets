@@ -337,10 +337,13 @@ function bindGridDelegation( grid ) {
 			inFlightUnfavorites.add( petId );
 			unfavBtn.disabled = true;
 
-			// Remember adjacent cards for focus management after removal.
+			// The pets either side, for focus once this card is gone. By
+			// pet, not by element: syncCards draws every card again (#269).
 			const card = unfavBtn.closest( '.pet-favorites-modal__card' );
-			const nextCard = card?.nextElementSibling;
-			const prevCard = card?.previousElementSibling;
+			const neighbors = [
+				card?.nextElementSibling?.dataset.petId,
+				card?.previousElementSibling?.dataset.petId,
+			].filter( Boolean );
 
 			// Drive the doToggleFavorite generator manually.
 			const gen = doToggleFavorite( petId, petName );
@@ -348,9 +351,15 @@ function bindGridDelegation( grid ) {
 				if ( result.done ) {
 					inFlightUnfavorites.delete( petId );
 					// Move focus to next card, previous card, or close button.
-					const nextBtn =
-						nextCard?.querySelector( '.js-unfavorite' ) ||
-						prevCard?.querySelector( '.js-unfavorite' );
+					const nextBtn = neighbors
+						.map( ( id ) =>
+							grid.querySelector(
+								`.js-unfavorite[data-pet-id="${ CSS.escape(
+									id
+								) }"]`
+							)
+						)
+						.find( Boolean );
 					if ( nextBtn ) {
 						nextBtn.focus();
 					} else {
@@ -441,6 +450,25 @@ function bindGridDelegation( grid ) {
 	} );
 }
 
+/* ─── Focus on close ───
+ * The modal returns focus to whatever opened it: the floating trigger, or
+ * the Favorites Toggle block, which opens it by clicking the trigger
+ * (#269). It used to go to the floating trigger every time. When nothing
+ * had focus, as after a mouse click in Safari, the floating trigger. */
+let opener = null;
+
+function returnFocus() {
+	const target = opener?.isConnected
+		? opener
+		: document.querySelector( '.pet-favorites-modal__trigger' );
+	opener = null;
+	// After the dialog has closed: until then, the page behind it is inert
+	// and nothing in it can take focus.
+	if ( target ) {
+		requestAnimationFrame( () => target.focus() );
+	}
+}
+
 /* ─── Modal cleanup helper ─── */
 
 function resetModalState( modalState ) {
@@ -479,42 +507,41 @@ const { state, actions, callbacks } = store( 'petsync/favorites-modal', {
 	actions: {
 		toggleModal() {
 			const ctx = getContext();
-			ctx.isOpen = ! ctx.isOpen;
-
 			if ( ctx.isOpen ) {
-				overflowLock.lock();
-				actions.refreshFavorites();
-				requestAnimationFrame( () => {
-					const close = document.querySelector(
-						'.pet-favorites-modal__close'
-					);
-					if ( close ) {
-						close.focus();
-					}
-				} );
-			} else {
-				overflowLock.unlock();
-				resetModalState( state );
-				const trigger = document.querySelector(
-					'.pet-favorites-modal__trigger'
-				);
-				if ( trigger ) {
-					trigger.focus();
-				}
+				actions.closeModal();
+				return;
 			}
+
+			// Whatever has focus opened the modal: this trigger, or a block
+			// that clicked it.
+			const doc = getElement().ref?.ownerDocument || document;
+			const active = doc.activeElement;
+			opener = active && active !== doc.body ? active : null;
+			ctx.isOpen = true;
+			overflowLock.lock();
+			actions.refreshFavorites();
+			// callbacks.syncDialog opens the dialog; this puts focus on Close
+			// once the modal shows.
+			requestAnimationFrame( () => {
+				const close = document.querySelector(
+					'.pet-favorites-modal__close'
+				);
+				if ( close ) {
+					close.focus();
+				}
+			} );
 		},
 
 		closeModal() {
 			const ctx = getContext();
+			// Closing twice would release the page's scroll lock twice.
+			if ( ! ctx.isOpen ) {
+				return;
+			}
 			ctx.isOpen = false;
 			overflowLock.unlock();
 			resetModalState( state );
-			const trigger = document.querySelector(
-				'.pet-favorites-modal__trigger'
-			);
-			if ( trigger ) {
-				trigger.focus();
-			}
+			returnFocus();
 		},
 
 		closeAndNavigate() {
@@ -534,8 +561,14 @@ const { state, actions, callbacks } = store( 'petsync/favorites-modal', {
 			}
 		},
 
-		handleKeydown( event ) {
-			if ( event.key === 'Escape' ) {
+		/**
+		 * The dialog closed by a route other than closeModal(): Escape,
+		 * which a modal dialog handles natively. This brings the store in
+		 * line, as Pet Gallery's handleDialogClose does. When closeModal()
+		 * closed it, isOpen is already false and this does nothing.
+		 */
+		handleDialogClose() {
+			if ( getContext().isOpen ) {
 				actions.closeModal();
 			}
 		},
@@ -661,6 +694,30 @@ const { state, actions, callbacks } = store( 'petsync/favorites-modal', {
 	},
 
 	callbacks: {
+		/**
+		 * Open and close the dialog with context.isOpen. Only showModal()
+		 * makes it modal: focus stays inside, the page behind it is inert,
+		 * and it sits in the browser's top layer, above every stacking
+		 * context. Both branches check dialog.open first: showModal() on an
+		 * open dialog throws.
+		 */
+		syncDialog() {
+			const { ref } = getElement();
+			if (
+				typeof HTMLDialogElement === 'undefined' ||
+				! ( ref instanceof HTMLDialogElement )
+			) {
+				return;
+			}
+
+			const { isOpen } = getContext();
+			if ( isOpen && ! ref.open ) {
+				ref.showModal();
+			} else if ( ! isOpen && ref.open ) {
+				ref.close();
+			}
+		},
+
 		syncBadgeVisibility() {
 			const { ref } = getElement();
 			if ( getGlobalState().favorites.length > 0 ) {
@@ -750,6 +807,22 @@ const { state, actions, callbacks } = store( 'petsync/favorites-modal', {
 				} )
 				.filter( Boolean );
 
+			// A control in a card that has focus is found again in the new
+			// card, by pet and position (#269). This runs a frame after the
+			// change, so it also keeps focus that an unfavorite moved to the
+			// next card.
+			const focused = ref.ownerDocument.activeElement;
+			const focusedCard = ref.contains( focused )
+				? focused.closest( '.pet-favorites-modal__card' )
+				: null;
+			const controls = ( card ) => [
+				...card.querySelectorAll( 'a[href], button' ),
+			];
+			const refocus = focusedCard && {
+				petId: focusedCard.dataset.petId,
+				at: controls( focusedCard ).indexOf( focused ),
+			};
+
 			// Clear all existing cards and rebuild from current data.
 			// Favourites lists are small (typically < 20 pets), so the
 			// performance cost of a full rebuild is negligible and eliminates
@@ -760,6 +833,17 @@ const { state, actions, callbacks } = store( 'petsync/favorites-modal', {
 
 			for ( const pet of desiredPets ) {
 				ref.appendChild( buildCardElement( pet ) );
+			}
+
+			if ( refocus && refocus.at >= 0 ) {
+				const card = ref.querySelector(
+					`.pet-favorites-modal__card[data-pet-id="${ CSS.escape(
+						String( refocus.petId )
+					) }"]`
+				);
+				if ( card ) {
+					controls( card )[ refocus.at ]?.focus();
+				}
 			}
 		},
 	},
